@@ -122,6 +122,11 @@ Hulpen in `tests/hulp/`: `laad.js` (de scripts uit het HTML-bestand, de kernen i
 
 **Bewijs dat de tests iets vangen (v1).** Er is geen vorige versie. In plaats daarvan is de volledige suite gedraaid op 14 kopieën van `timeline.html` met elk één opzettelijke fout (stil overschrijven, een leesfout als leeg, niet teruglezen, geen rem op leegmaken, een naam zonder `esc`, een kwartaal een maand te kort, CRLF kwijt, geen reservekopie, een onveilige standaardkeuze, opslaan zonder basis, namen die meeschuiven, een losse lettergrootte, een netwerkverzoek, een release note zonder handmatige actie). Alle 14 werden gevangen, door 1 tot 7 tests per fout.
 
+## Git
+
+- Tak `main`, remote `origin` op GitHub. Vastleggen gebeurt lokaal; pushen alleen op verzoek van de gebruiker (voor het eerst gedaan op 10 december 2026, na v1).
+- Niet in git (`.gitignore`): `.tmp/`, `CLAUDE.md`, `CLAUDE.local.md` en `.DS_Store`. De twee `.DS_Store`-bestanden die erin stonden, zijn op 10 december 2026 uit git gehaald (akkoord van de gebruiker); op schijf blijven ze staan.
+
 ## Handmatige acties
 
 - **v1:** bewerken werkt alleen in een browser met de File System Access API. Op deze computer is Brave de enige Chromium-browser; zet daar op `brave://flags` de instelling *File System Access API* aan en start Brave opnieuw, of gebruik Edge of Chrome.
@@ -144,4 +149,3 @@ Voorstellen die op een besluit wachten:
 
 - **Dode code in de testhulpen** (meegekomen uit het vorige project, door geen test gebruikt): `nieuwTab()` en `paginaDatum()` in `tests/hulp/browser.js`, `haal()` in de uitkomst van `kern()` in `tests/hulp/laad.js`, en de exports `PROFIELMAP` (browser.js), `NAAM`, `nepDom` en `minimaleOmgeving` (laad.js; alleen binnen het eigen bestand gebruikt).
 - **Voorbereid, nog niet gebruikt:** `verwijder` van de gegevenslaag met een `basis` (een projectbestand verwijderen); de pagina verwijdert nu alleen reservekopieën. Hoort bij "een project verwijderen" in de backlog.
-- **Git:** `.DS_Store` en `tests/.DS_Store` staan in git; voorstel: uit git halen en in `.gitignore` zetten.
