@@ -1,0 +1,91 @@
+'use strict';
+// De gouden uitkomsten: de volledige uitkomst van de belangrijkste berekening (het model en de HTML van de tijdlijn), van
+// elke bewerking op het projectbestand en van de vaste reeks op de gegevenslaag. tests/gouden.test.js vergelijkt de
+// uitkomst van nu met de vastgelegde bestanden in deze map.
+//
+//   node tests/gouden/maak.js            laat per bestand zien of het gelijk is, en zo niet hoeveel uitkomsten verschillen
+//   node tests/gouden/maak.js --schrijf  legt de uitkomst van nu vast
+//
+// Opnieuw vastleggen mag alleen als een andere uitkomst de bedoeling is (dat staat dan in de release notes), nooit om een
+// falende test te laten slagen.
+const fs = require('node:fs');
+const path = require('node:path');
+const { kern, kernMetMap } = require('../hulp/laad');
+const { nepReeks } = require('../hulp/nepmap');
+
+const PROJECT = [
+  '# Website vernieuwen', '', 'Vrije tekst van de gebruiker, die de pagina laat staan.', '',
+  '| Taak | Begin | Einde | Status | Eigenaar | Toelichting |',
+  '| --- | --- | --- | --- | --- | --- |',
+  '| Onderzoek | 2026-10 | 2026-12 | klaar | Anna | Interviews met gebruikers |',
+  '| Ontwerp | 2026-12 | 2027-03 | bezig | Anna | Eerste schetsen \\| tweede ronde |',
+  '| Bouw | 2027-Q2 | 2027-Q3 | gepland | Bram | |',
+  '| Testen | 2027-09 | 2027-Q4 | gepland | | Met <b>echte</b> gebruikers & "partners" |',
+  '| Livegang | 2028-01 | 2028-01 | gepland | Carla | |',
+  '| Nazorg | 2028-Q1 | 2027-12 | gepland | | Het einde ligt voor het begin |',
+  '| | volgend jaar | 2028-06 | later | | Geen naam, geen geldig begin |',
+  '', '## Notities', '', '- een eigen lijstje', ''
+].join('\n');
+const ANDERS = '﻿# Andere volgorde\r\n\r\n| Prio | Einde | Taak | Begin |\r\n|:--|--:|:-:|---|\r\n| 1 | 2027-06 | Een | 2027-04 | extra |\r\n| 2 | 2027-Q4 | Twee | 2027-Q3\r\n\r\nslot\r\n';
+const ZONDER = '# Zonder tabel\n\nAlleen tekst.';
+const VANDAAG = { jaar: 2026, maand: 11, dag: 29, dagen: 30 };
+const TAAK = { naam: 'Nieuwe taak', begin: '2027-5', einde: '2027-k3', status: 'bezig', eigenaar: 'Dana', toelichting: 'Een | streep\nen een nieuwe regel' };
+
+async function bereken() {
+  const K = kern().TIMELINE.kern.tijdlijn;
+  const project = K.ontleed(PROJECT, 'website.md');
+  const maanden = K.maakModel(project, { weergave: 'maanden', vandaag: VANDAAG });
+  const kwartalen = K.maakModel(project, { weergave: 'kwartalen', vandaag: VANDAAG });
+  const model = {
+    ontleed: project,
+    standaard: K.maakModel(project, { weergave: null, vandaag: VANDAAG }).weergave,
+    maanden: maanden,
+    kwartalen: kwartalen,
+    htmlMaanden: K.tekenTijdlijn(maanden, { bewerkbaar: true }),
+    htmlKwartalenBekijken: K.tekenTijdlijn(kwartalen, { bewerkbaar: false }),
+    projecten: K.tekenProjecten([{ naam: 'website.md', titel: 'Website vernieuwen', gewijzigd: true, leesfout: false }, { naam: 'stuk.md', titel: 'stuk.md', gewijzigd: false, leesfout: true }], 'website.md')
+  };
+
+  const bewerkingen = {};
+  const teksten = { project: PROJECT, anders: ANDERS, zonder: ZONDER, leeg: '', nieuw: K.nieuwProject('Nieuw project') };
+  Object.keys(teksten).forEach(function (naam) {
+    const t = teksten[naam], aantal = K.ontleed(t, naam + '.md').taken.length;
+    bewerkingen[naam + ': toevoegen'] = K.zetTaak(t, null, TAAK);
+    for (let nr = 0; nr < aantal; nr++) {
+      bewerkingen[naam + ': wijzig ' + nr] = K.zetTaak(t, nr, TAAK);
+      bewerkingen[naam + ': verwijder ' + nr] = K.verwijderTaak(t, nr);
+    }
+    // toevoegen, wijzigen en weer verwijderen: het bestand is terug bij het begin (op de tabel na die er eerst niet was)
+    const erbij = K.zetTaak(t, null, TAAK);
+    bewerkingen[naam + ': toevoegen en weer verwijderen'] = K.verwijderTaak(erbij, aantal);
+  });
+
+  const k = kernMetMap({}, {});
+  const reeks = k.gewoon(await nepReeks(k.ctx.__maakNepMap, k.TIMELINE, k.ctx));
+  return { 'model.json': model, 'bewerkingen.json': bewerkingen, 'gegevensreeks.json': reeks };
+}
+
+function lees(naam) {
+  try { return JSON.parse(fs.readFileSync(path.join(__dirname, naam), 'utf8')); } catch (e) { return null; }
+}
+// de sleutels van het hoogste niveau die verschillen (bij gegevensreeks: per stap)
+function verschillen(oud, nieuw) {
+  if (!oud) return ['(nog niet vastgelegd)'];
+  const lijst = function (o) { return Array.isArray(o.stappen) ? Object.assign({}, o, { stappen: undefined }, Object.fromEntries(o.stappen.map(function (s) { return ['stap: ' + s[0], s[1]]; }))) : o; };
+  const a = lijst(oud), b = lijst(nieuw);
+  return Array.from(new Set(Object.keys(a).concat(Object.keys(b)))).filter(function (k) { return JSON.stringify(a[k]) !== JSON.stringify(b[k]); });
+}
+
+module.exports = { bereken: bereken, lees: lees, verschillen: verschillen };
+
+if (require.main === module) {
+  bereken().then(function (alles) {
+    const schrijf = process.argv.indexOf('--schrijf') >= 0;
+    Object.keys(alles).forEach(function (naam) {
+      const v = verschillen(lees(naam), alles[naam]);
+      console.log(naam + ': ' + (v.length ? v.length + ' verschil(len): ' + v.join('; ') : 'gelijk'));
+      if (schrijf && v.length) fs.writeFileSync(path.join(__dirname, naam), JSON.stringify(alles[naam], null, 2) + '\n');
+    });
+    if (schrijf) console.log('vastgelegd');
+  }).catch(function (e) { console.error(e); process.exit(1); });
+}

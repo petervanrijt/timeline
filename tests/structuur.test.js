@@ -1,0 +1,253 @@
+'use strict';
+// De structuur van timeline.html: de offline-garanties, de opbouw in delen, de release notes, de CSS-afspraken en de
+// klikacties. Deze test leest alleen de tekst van het bestand.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { html, scripts } = require('./hulp/laad');
+
+const HTML = html();
+const DELEN = scripts();
+const deel = function (naam) { return DELEN.find(function (s) { return s.deel === naam; }).code; };
+const CODE = DELEN.map(function (s) { return s.code; }).join('\n');
+const CSS = (/<style>([\s\S]*?)<\/style>/.exec(HTML) || [])[1] || '';
+// de opmaak zonder scripts en stijl (voor wat in de HTML zelf staat)
+const OPMAAK = HTML.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style>[\s\S]*?<\/style>/g, '');
+const alle = function (re, tekst, groep) { const uit = []; let m; while ((m = re.exec(tekst))) uit.push(m[groep === undefined ? 1 : groep]); return uit; };
+const uniek = function (lijst) { return Array.from(new Set(lijst)).sort(); };
+
+/* ---- offline en veiligheid ---- */
+test('de Content-Security-Policy is precies de afgesproken', function () {
+  const csp = alle(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g, HTML);
+  assert.deepEqual(csp, ["default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'"]);
+  assert.ok(HTML.indexOf('Content-Security-Policy') < HTML.indexOf('<style>'), 'de CSP staat voor de stijl en de scripts');
+});
+
+test('geen netwerk: geen fetch, XMLHttpRequest, WebSocket, import of extern adres', function () {
+  [/\bfetch\s*\(/, /XMLHttpRequest/, /WebSocket/, /EventSource/, /sendBeacon/, /\bimport\s*\(/, /\bimport\s+[\w{*]/, /importScripts/, /https?:/i, /\bsrc\s*=\s*["']?\/\//, /\burl\s*\(/i, /@import/, /navigator\.serviceWorker/, /new\s+Worker/].forEach(function (re) {
+    assert.ok(!re.test(HTML), 'niet toegestaan in timeline.html: ' + re);
+  });
+  assert.deepEqual(alle(/<(link|iframe|object|embed|img|audio|video|source|base)\b/g, HTML), [], 'geen onderdelen die iets van buiten laden');
+  assert.equal(DELEN.filter(function (s) { return /\bsrc\s*=/.test(s.attrs); }).length, 0, 'elk script staat in het bestand zelf');
+});
+
+test('niets in de browser bewaren: geen localStorage, sessionStorage, IndexedDB, cookies of caches', function () {
+  [/localStorage/, /sessionStorage/, /indexedDB/i, /document\.cookie/, /\bcaches\b/, /navigator\.storage/, /openDatabase/].forEach(function (re) {
+    assert.ok(!re.test(HTML), 'niet toegestaan in timeline.html: ' + re);
+  });
+});
+
+test('geen alert, confirm of prompt, geen eval, en geen losse on-kenmerken', function () {
+  [/\balert\s*\(/, /\bconfirm\s*\(/, /\bprompt\s*\(/, /\beval\s*\(/, /new\s+Function/, /document\.write/, /insertAdjacentHTML/, /outerHTML/].forEach(function (re) {
+    assert.ok(!re.test(CODE), 'niet toegestaan in de scripts: ' + re);
+  });
+  assert.deepEqual(alle(/<[a-z][^>]*\s(on[a-z]+)\s*=/gi, OPMAAK), [], 'klikacties gaan via data-act, niet via on-kenmerken');
+  assert.ok(!/javascript:/i.test(HTML));
+});
+
+test('innerHTML krijgt alleen HTML die de kern heeft opgebouwd (met esc)', function () {
+  const toewijzingen = alle(/\.innerHTML\s*=\s*([^;]+);/g, CODE);
+  assert.ok(toewijzingen.length >= 4);
+  toewijzingen.forEach(function (t) { assert.match(t.trim(), /^teken[A-Z]\w*\(/, 'innerHTML = ' + t); });
+  // de kern ontsnapt elke tekst die ze in HTML zet: in de teken-functies staat geen aaneenschakeling zonder esc van een veld
+  // met tekst van de gebruiker
+  const kern = deel('tijdlijn-kern');
+  ['naam', 'eigenaar', 'toelichting', 'titel', 'tekst', 'fout', 'periode', 'label', 'sleutel'].forEach(function (veld) {
+    const ruw = alle(new RegExp("'\\s*\\+\\s*((?:r|p|k)\\." + veld + ")\\s*\\+\\s*'", 'g'), kern);
+    assert.deepEqual(ruw, [], 'tekst van de gebruiker zonder esc in de kern');
+  });
+});
+
+/* ---- opbouw in delen ---- */
+test('de delen: gedeeld, de kernen en het schermdeel, elk in strikte modus', function () {
+  assert.deepEqual(DELEN.map(function (s) { return s.deel; }), ['gedeeld', 'gegevens-kern', 'tijdlijn-kern', 'tijdlijn']);
+  DELEN.forEach(function (s) { assert.match(s.code, /^\s*'use strict';/, s.deel); });
+});
+
+test('de kernen zijn DOM-vrij', function () {
+  ['gegevens-kern', 'tijdlijn-kern'].forEach(function (naam) {
+    [/\bdocument\b/, /\bwindow\b/, /addEventListener/, /querySelector/, /getElementById/, /\bsetTimeout\b/, /\bsetInterval\b/, /\bnavigator\b/, /\blocation\b/].forEach(function (re) {
+      assert.ok(!re.test(deel(naam)), naam + ' gebruikt ' + re);
+    });
+  });
+  assert.equal(alle(/\bwindow\b/g, deel('gedeeld'), 0).length, 1, 'gedeeld zet alleen window.TIMELINE');
+});
+
+test('bestanden gaan alleen via de gegevenslaag', function () {
+  const scherm = deel('tijdlijn');
+  [/getFileHandle/, /getDirectoryHandle/, /createWritable/, /removeEntry/, /\.entries\s*\(/, /\.getFile\s*\(/, /arrayBuffer/, /FileReader/, /TextDecoder/, /\.text\s*\(/].forEach(function (re) {
+    assert.ok(!re.test(scherm), 'het schermdeel gebruikt ' + re);
+    assert.ok(!re.test(deel('tijdlijn-kern')), 'de kern van de tijdlijn gebruikt ' + re);
+  });
+  // in de gegevenslaag zelf is er één plek die schrijft en één die verwijdert bij het herstel
+  const laag = deel('gegevens-kern');
+  assert.equal(alle(/createWritable/g, laag, 0).length, 1);
+  assert.equal(alle(/removeEntry\(/g, laag, 0).length, 2);
+});
+
+test('namen die het schermdeel uit de kern ophaalt, worden ook gebruikt; en ze bestaan in de kern', function () {
+  const scherm = deel('tijdlijn');
+  const m = /const \{([^}]+)\} = TIMELINE\.kern\.tijdlijn;/.exec(scherm);
+  assert.ok(m, 'het schermdeel haalt zijn namen op met const { … } = TIMELINE.kern.tijdlijn;');
+  const namen = m[1].split(',').map(function (n) { return n.trim(); }).filter(Boolean);
+  assert.ok(namen.length >= 10);
+  const rest = scherm.replace(m[0], '');
+  const geboden = alle(/(\w+):\s*\w+/g, /TIMELINE\.kern\.tijdlijn = \{([\s\S]*?)\};/.exec(deel('tijdlijn-kern'))[1]);
+  namen.forEach(function (n) {
+    assert.ok(new RegExp('\\b' + n + '\\b').test(rest), n + ' wordt opgehaald maar niet gebruikt');
+    assert.ok(geboden.indexOf(n) >= 0, n + ' bestaat niet in TIMELINE.kern.tijdlijn');
+  });
+  // en omgekeerd: wat de kern aanbiedt, wordt door het schermdeel of door de kern zelf gebruikt
+  geboden.forEach(function (n) {
+    const inKern = alle(new RegExp('\\b' + n + '\\b', 'g'), deel('tijdlijn-kern'), 0).length;
+    assert.ok(namen.indexOf(n) >= 0 || inKern > 3, n + ' wordt nergens gebruikt');
+  });
+});
+
+/* ---- klikacties en elementen ---- */
+function tabel(naam) {
+  const m = new RegExp('const ' + naam + ' = \\{([\\s\\S]*?)\\n  \\};|const ' + naam + ' = \\{([^\\n]*)\\};').exec(deel('tijdlijn'));
+  assert.ok(m, 'de tabel ' + naam + ' staat in het schermdeel');
+  return alle(/'([a-z-]+)':/g, m[1] || m[2]);
+}
+
+test('elke klikactie (data-act) heeft een functie, en elke functie in de tabel wordt gebruikt', function () {
+  const gebruikt = uniek(alle(/data-act="([^"]+)"/g, HTML));
+  assert.deepEqual(uniek(tabel('ACTIES')), gebruikt);
+  assert.ok(gebruikt.length >= 10);
+});
+
+test('elk formulier (data-indien) heeft een functie, en omgekeerd; een formulier heeft zelf geen data-act', function () {
+  assert.deepEqual(uniek(tabel('INDIENEN')), uniek(alle(/data-indien="([^"]+)"/g, HTML)));
+  assert.equal(alle(/<form\b[^>]*data-act=/g, HTML, 0).length, 0, 'anders zou elke klik in het formulier de actie starten');
+  assert.equal(alle(/<form\b/g, HTML, 0).length, alle(/<form\b[^>]*data-indien=/g, HTML, 0).length);
+});
+
+test('elke id die het schermdeel opvraagt bestaat, en geen id komt twee keer voor', function () {
+  const ids = alle(/\sid="([^"]+)"/g, OPMAAK);
+  assert.deepEqual(ids.filter(function (id, i) { return ids.indexOf(id) !== i; }), [], 'dubbele id');
+  const gevraagd = uniek(alle(/\bel\('([a-z0-9-]+)'\)/g, deel('tijdlijn')));
+  assert.ok(gevraagd.length >= 20);
+  assert.deepEqual(gevraagd.filter(function (id) { return ids.indexOf(id) < 0; }), [], 'opgevraagd maar niet in de HTML');
+  // labels en aria-verwijzingen wijzen naar een bestaande id
+  alle(/\s(?:for|aria-labelledby|aria-describedby)="([^"]+)"/g, OPMAAK).forEach(function (id) { assert.ok(ids.indexOf(id) >= 0, 'verwijzing naar ' + id); });
+});
+
+test('knoppen hebben een type, en elk invoerveld heeft een label', function () {
+  alle(/<button\b([^>]*)>/g, OPMAAK).forEach(function (attrs) { assert.match(attrs, /\stype="(button|submit)"/, '<button' + attrs + '>'); });
+  const labels = alle(/<label for="([^"]+)"/g, OPMAAK);
+  alle(/<(?:input|select|textarea)\b([^>]*)>/g, OPMAAK).forEach(function (attrs) {
+    const id = (/\sid="([^"]+)"/.exec(attrs) || [])[1];
+    assert.ok(/aria-label="/.test(attrs) || /type="file"/.test(attrs) || labels.indexOf(id) >= 0, 'veld zonder label: ' + attrs);
+  });
+});
+
+/* ---- release notes en hulp ---- */
+test('de release notes: vaste vorm, nieuwste bovenaan, elke versie precies 1 hoger', function () {
+  const sectie = /<dialog id="releasenotes"[\s\S]*?<\/dialog>/.exec(HTML);
+  assert.ok(sectie, 'er is een onderdeel #releasenotes');
+  const vorm = /<div class="release"><h2><span class="versie">v(\d+)<\/span> ([^<]+) <span class="datum">(\d{1,2}) (jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec) (\d{4})<\/span><\/h2><ul>((?:<li>(?:(?!<\/li>).)*<\/li>)+)<\/ul><\/div>/g;
+  const versies = [];
+  let m;
+  while ((m = vorm.exec(sectie[0]))) versies.push({ nr: +m[1], titel: m[2], punten: alle(/<li>((?:(?!<\/li>).)*)<\/li>/g, m[6]) });
+  assert.equal(versies.length, alle(/class="release"/g, sectie[0], 0).length, 'elke vermelding heeft de vaste vorm');
+  assert.ok(versies.length >= 1);
+  versies.forEach(function (v, i) {
+    assert.equal(v.nr, versies.length - i, 'de versies lopen af met stappen van 1, tot v1');
+    assert.ok(v.titel.trim().length > 3, 'v' + v.nr + ' heeft een titel');
+    const n = v.punten.length;
+    assert.ok(n >= 3, 'v' + v.nr + ': minstens één wijziging, de tests en de handmatige actie');
+    assert.match(v.punten[n - 1], /^Handmatige actie: .+/, 'v' + v.nr + ' eindigt met de handmatige actie');
+    assert.match(v.punten[n - 2], /^Tests: .+/, 'v' + v.nr + ' noemt de tests');
+    v.punten.slice(0, n - 2).forEach(function (p) { assert.match(p, /^<span class="soort (nieuw|herstel)">\1<\/span>.+/, 'v' + v.nr + ': ' + p); });
+  });
+});
+
+test('de hulp staat in de pagina, in de je-vorm, en noemt elke knop', function () {
+  const hulp = (/<dialog id="hulp"[\s\S]*?<\/dialog>/.exec(HTML) || [''])[0];
+  assert.ok(hulp.length > 1000);
+  assert.ok(!/\b(u|uw)\b/i.test(hulp.replace(/<[^>]+>/g, ' ')), 'de hulp spreekt je aan met je, niet met u');
+  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen om te bekijken', '.concept', '2027-Q2', 'Edge', 'Chrome'].forEach(function (woord) {
+    assert.ok(hulp.indexOf(woord) >= 0, 'de hulp noemt ' + woord);
+  });
+  // elke knop met een vaste tekst in de werkbalken komt in de hulp voor
+  alle(/<button type="button" class="knop[^"]*"[^>]*data-act="(?:map-kies|bestanden-kies|project-nieuw|taak-nieuw|weggooien|opslaan)"[^>]*>([^<]+)<\/button>/g, OPMAAK).forEach(function (tekst) {
+    assert.ok(hulp.indexOf(tekst) >= 0 || tekst === 'Andere bestanden kiezen', 'de hulp noemt de knop ' + tekst);
+  });
+});
+
+/* ---- CSS ---- */
+// de regels van de stijl, per omgeving (buiten of binnen een @media): [{ omgeving, selector, inhoud }]
+function cssRegels() {
+  const tekst = CSS.replace(/\/\*[\s\S]*?\*\//g, ''), uit = [];
+  let i = 0, omgeving = '';
+  while (i < tekst.length) {
+    const open = tekst.indexOf('{', i), dicht = tekst.indexOf('}', i);
+    if (open < 0 || (dicht >= 0 && dicht < open)) { if (dicht < 0) break; omgeving = ''; i = dicht + 1; continue; }
+    const kop = tekst.slice(i, open).trim().replace(/\s+/g, ' ');
+    if (kop.charAt(0) === '@') { omgeving = kop; i = open + 1; continue; }
+    const eind = tekst.indexOf('}', open);
+    uit.push({ omgeving: omgeving, selector: kop, inhoud: tekst.slice(open + 1, eind) });
+    i = eind + 1;
+  }
+  return uit;
+}
+
+test('CSS: geen dubbele selectors', function () {
+  const regels = cssRegels(), gezien = {};
+  assert.ok(regels.length > 80);
+  regels.forEach(function (r) {
+    const sleutel = r.omgeving + ' | ' + r.selector;
+    assert.ok(!gezien[sleutel], 'dubbele selector: ' + sleutel);
+    gezien[sleutel] = true;
+  });
+  assert.deepEqual(uniek(regels.map(function (r) { return r.omgeving; })), ['', '@media (max-width: 720px)', '@media (prefers-color-scheme: dark)', '@media print']);
+});
+
+test('CSS: lettergroottes alleen via de vaste schaal', function () {
+  const schaal = alle(/--tekst-(\d+):\s*(\d+)px;/g, CSS, 0);
+  assert.deepEqual(schaal, ['--tekst-11: 11px;', '--tekst-12: 12px;', '--tekst-13: 13px;', '--tekst-14: 14px;', '--tekst-16: 16px;', '--tekst-18: 18px;', '--tekst-22: 22px;']);
+  alle(/font-size:\s*([^;}]+)/g, CSS).forEach(function (waarde) { assert.match(waarde.trim(), /^var\(--tekst-(11|12|13|14|16|18|22)\)$/, 'font-size: ' + waarde); });
+  alle(/[^-]font:\s*([^;}]+)/g, CSS).forEach(function (waarde) { assert.equal(waarde.trim(), 'inherit', 'font: ' + waarde); });
+  assert.ok(!/font-size/.test(OPMAAK) && !/fontSize|font-size/.test(CODE), 'geen lettergrootte buiten de stijl');
+  // elke maat van de schaal wordt gebruikt
+  [11, 12, 13, 14, 16, 18, 22].forEach(function (n) { assert.ok(CSS.indexOf('var(--tekst-' + n + ')') >= 0, '--tekst-' + n + ' wordt gebruikt'); });
+});
+
+test('CSS: kleuren alleen via variabelen, met voor elke kleur een donkere variant', function () {
+  const buiten = CSS.split('\n').filter(function (regel) { return !/^\s*--[\w-]+:/.test(regel); }).join('\n');
+  assert.deepEqual(alle(/(#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\()/g, buiten), [], 'een losse kleur buiten de variabelen');
+  assert.ok(!/(#[0-9a-fA-F]{3,8}\b|rgba?\()/.test(OPMAAK.replace(/&#\d+;/g, '')), 'geen kleur in de HTML');
+  const blok = function (re) { return alle(/^\s*(--[\w-]+):\s*(?:#|rgba?\(|0 )/gm, (re.exec(CSS) || ['', ''])[1]); };
+  const licht = blok(/^:root \{([\s\S]*?)\n\}/m), donker = blok(/prefers-color-scheme: dark\) \{\s*:root \{([\s\S]*?)\}/);
+  assert.ok(licht.length >= 25);
+  assert.deepEqual(uniek(donker), uniek(licht), 'licht en donker hebben dezelfde kleurvariabelen');
+});
+
+test('CSS: elke variabele die wordt gebruikt bestaat, en elke variabele wordt gebruikt', function () {
+  const gezet = uniek(alle(/(--[\w-]+)\s*:/g, CSS).concat(alle(/(--tl-[\w-]+):/g, CODE)));
+  const gebruikt = uniek(alle(/var\((--[\w-]+)\)/g, CSS));
+  assert.deepEqual(gebruikt.filter(function (v) { return gezet.indexOf(v) < 0; }), [], 'gebruikt maar nergens gezet');
+  assert.deepEqual(gezet.filter(function (v) { return gebruikt.indexOf(v) < 0; }), [], 'gezet maar nergens gebruikt');
+});
+
+test('CSS: elke klasse in de stijl komt voor in de pagina, en omgekeerd', function () {
+  const inStijl = uniek(alle(/\.([a-z][\w-]*)/g, cssRegels().map(function (r) { return r.selector; }).join(' ')));
+  const inPagina = uniek(alle(/class="([^"]*)"/g, OPMAAK).concat(alle(/class="([^"']*)["']/g, CODE)).join(' ').split(/\s+/).filter(Boolean)
+    .concat(['fout', 'actief', 'onleesbaar', 'nu', 'met-vandaag', 'primair', 'gevaar', 'status-gepland', 'status-bezig', 'status-klaar'].filter(function (k) { return CODE.indexOf(k) >= 0; })));
+  assert.deepEqual(inStijl.filter(function (k) { return inPagina.indexOf(k) < 0; }), [], 'klasse in de stijl die de pagina niet gebruikt');
+  // 'status-' is het begin van een samengestelde naam ('status-' + status): elke status moet zijn eigen klasse hebben
+  const zonderStijl = ['release', 'nieuw', 'herstel', 'versie', 'datum', 'projectkop-tekst', 'status-'];
+  assert.deepEqual(inPagina.filter(function (k) { return inStijl.indexOf(k) < 0 && zonderStijl.indexOf(k) < 0; }), [], 'klasse in de pagina zonder stijl');
+  const statussen = alle(/'([a-z]+)'/g, /const STATUSSEN = \[([^\]]+)\]/.exec(CODE)[1]);
+  assert.deepEqual(statussen, ['gepland', 'bezig', 'klaar']);
+  statussen.forEach(function (s) { assert.ok(inStijl.indexOf('status-' + s) >= 0, 'de status ' + s + ' heeft een klasse in de stijl'); });
+});
+
+/* ---- de bronbestanden ---- */
+test('geen onzichtbare tekens in het HTML-bestand (een BOM schrijf je als \\uFEFF)', function () {
+  assert.deepEqual(alle(/([﻿​‌‍⁠­])/g, HTML).map(function (c) { return 'U+' + c.charCodeAt(0).toString(16); }), []);
+  assert.ok(!/\t/.test(HTML), 'geen tabs');
+  assert.ok(!/[ \t]+\n/.test(HTML), 'geen spaties aan het eind van een regel');
+  assert.match(HTML, /^<!DOCTYPE html>\n<html lang="nl">/);
+  assert.match(HTML, /<title>Timeline<\/title>/);
+});

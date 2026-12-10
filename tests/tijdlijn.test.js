@@ -1,0 +1,383 @@
+'use strict';
+// De kern van de tijdlijn (TIMELINE.kern.tijdlijn): perioden, het projectbestand ontleden en wijzigen, het model en de HTML.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { kern } = require('./hulp/laad');
+
+const K = kern().TIMELINE.kern.tijdlijn;
+const esc = kern().TIMELINE.hulp.esc;
+const JAN27 = 2027 * 12;   // januari 2027, in maanden geteld vanaf het jaar 0
+
+const PROJECT = [
+  '# Website vernieuwen', '', 'Vrije tekst van de gebruiker.', '',
+  '| Taak | Begin | Einde | Status | Eigenaar | Toelichting |',
+  '| --- | --- | --- | --- | --- | --- |',
+  '| Ontwerp | 2027-01 | 2027-03 | bezig | Anna | Eerste schetsen |',
+  '| Bouw | 2027-Q2 | 2027-Q3 | gepland | Bram | |',
+  '| Oplevering | 2028-01 | 2028-01 | klaar | | |',
+  '', 'Nog een alinea.', ''
+].join('\n');
+const BUITEN = { jaar: 2026, maand: 11, dag: 29, dagen: 30 };   // vandaag valt buiten de tijdlijn van PROJECT
+const TAAK = { naam: 'Testen', begin: '2027-09', einde: '2027-Q4', status: 'gepland', eigenaar: 'Carla', toelichting: '' };
+
+test('esc ontsnapt de vier tekens en verdraagt null', function () {
+  assert.equal(esc('<a href="x">&</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;');
+  assert.equal(esc(null), '');
+  assert.equal(esc(undefined), '');
+  assert.equal(esc(12), '12');
+});
+
+test('leesPeriode: een maand of een kwartaal', function () {
+  assert.deepEqual(K.leesPeriode('2027-03'), { soort: 'maand', jaar: 2027, nr: 3, van: JAN27 + 2, tot: JAN27 + 2 });
+  assert.deepEqual(K.leesPeriode(' 2027-3 '), { soort: 'maand', jaar: 2027, nr: 3, van: JAN27 + 2, tot: JAN27 + 2 });
+  assert.deepEqual(K.leesPeriode('2027-12'), { soort: 'maand', jaar: 2027, nr: 12, van: JAN27 + 11, tot: JAN27 + 11 });
+  assert.deepEqual(K.leesPeriode('2027-Q2'), { soort: 'kwartaal', jaar: 2027, nr: 2, van: JAN27 + 3, tot: JAN27 + 5 });
+  assert.deepEqual(K.leesPeriode('2027-q4'), { soort: 'kwartaal', jaar: 2027, nr: 4, van: JAN27 + 9, tot: JAN27 + 11 });
+  assert.deepEqual(K.leesPeriode('2027-K1'), { soort: 'kwartaal', jaar: 2027, nr: 1, van: JAN27, tot: JAN27 + 2 });
+});
+
+test('leesPeriode: wat geen periode is, geeft null', function () {
+  ['', '2027', '2027-00', '2027-13', '2027-Q0', '2027-Q5', '27-03', '2027-03-15', 'maart 2027', '1899-01', '2201-01', '2027-Q', '2027-1x', null, undefined].forEach(function (x) {
+    assert.equal(K.leesPeriode(x), null, String(x));
+  });
+});
+
+test('periodeTekst en periodeLabel', function () {
+  assert.equal(K.periodeTekst(K.leesPeriode('2027-3')), '2027-03');
+  assert.equal(K.periodeTekst(K.leesPeriode('2027-k2')), '2027-Q2');
+  assert.equal(K.periodeLabel(K.leesPeriode('2027-03')), 'mrt 2027');
+  assert.equal(K.periodeLabel(K.leesPeriode('2027-Q2')), 'Q2 2027');
+});
+
+test('periodeBereik: van begin tot en met einde, zo kort als het kan', function () {
+  const bereik = function (b, e) { return K.periodeBereik(K.leesPeriode(b), K.leesPeriode(e)); };
+  assert.equal(bereik('2027-03', '2027-03'), 'mrt 2027');
+  assert.equal(bereik('2027-Q2', '2027-Q2'), 'Q2 2027');
+  assert.equal(bereik('2027-01', '2027-03'), 'jan – mrt 2027');
+  assert.equal(bereik('2027-Q1', '2027-Q3'), 'Q1 – Q3 2027');
+  assert.equal(bereik('2027-09', '2027-Q4'), 'sep – Q4 2027');
+  assert.equal(bereik('2027-Q1', '2027-01'), 'Q1 – jan 2027', 'een kwartaal en een maand zijn niet dezelfde periode');
+  assert.equal(bereik('2026-11', '2027-01'), 'nov 2026 – jan 2027');
+  assert.equal(bereik('2026-Q4', '2028-Q1'), 'Q4 2026 – Q1 2028');
+});
+
+test('periodeDelen: het deel en het jaar voor het venster; zonder periode de maand van vandaag', function () {
+  assert.deepEqual(K.periodeDelen('2027-03', BUITEN), { deel: '03', jaar: 2027 });
+  assert.deepEqual(K.periodeDelen('2028-Q4', BUITEN), { deel: 'Q4', jaar: 2028 });
+  assert.deepEqual(K.periodeDelen('', BUITEN), { deel: '11', jaar: 2026 });
+  assert.deepEqual(K.periodeDelen('onzin', { jaar: 2027, maand: 3, dag: 1, dagen: 31 }), { deel: '03', jaar: 2027 });
+});
+
+test('ontleed: de titel en de taken uit de tabel', function () {
+  const p = K.ontleed(PROJECT, 'website.md');
+  assert.equal(p.titel, 'Website vernieuwen');
+  assert.equal(p.taken.length, 3);
+  assert.deepEqual(p.taken[0], { nr: 0, regel: 6, naam: 'Ontwerp', begin: '2027-01', einde: '2027-03', status: 'bezig', eigenaar: 'Anna', toelichting: 'Eerste schetsen', van: JAN27, tot: JAN27 + 2, fout: '' });
+  assert.deepEqual(p.taken[1], { nr: 1, regel: 7, naam: 'Bouw', begin: '2027-Q2', einde: '2027-Q3', status: 'gepland', eigenaar: 'Bram', toelichting: '', van: JAN27 + 3, tot: JAN27 + 8, fout: '' });
+  assert.equal(p.taken[2].status, 'klaar');
+  assert.deepEqual(p.tabel, { kop: 4, na: 9, index: { taak: 0, begin: 1, einde: 2, status: 3, eigenaar: 4, toelichting: 5 } });
+});
+
+test('ontleed: zonder titel geldt de bestandsnaam; zonder tabel zijn er geen taken', function () {
+  assert.deepEqual(K.ontleed('zomaar tekst\n', 'Mijn plan.MD'), { titel: 'Mijn plan', taken: [], tabel: null });
+  assert.deepEqual(K.ontleed('', 'leeg.md'), { titel: 'leeg', taken: [], tabel: null });
+  assert.equal(K.ontleed('#Geen kop\n## Ook niet\n# Wel\n', 'x.md').titel, 'Wel');
+});
+
+test('ontleed: CRLF, een BOM, kolommen in een andere volgorde, onbekende kolommen en een regel zonder sluitstreep', function () {
+  const tekst = '\uFEFF# Plan\r\n\r\n| Prio | Einde | Taak | Begin |\r\n|:--|--:|:-:|---|\r\n| 1 | 2027-06 | Een | 2027-04 | extra |\r\n| 2 | 2027-Q4 | Twee | 2027-Q3\r\n';
+  const p = K.ontleed(tekst, 'plan.md');
+  assert.equal(p.titel, 'Plan');
+  assert.deepEqual(p.tabel.index, { taak: 2, begin: 3, einde: 1, status: -1, eigenaar: -1, toelichting: -1 });
+  assert.deepEqual(p.taken.map(function (t) { return [t.naam, t.begin, t.einde, t.status, t.fout]; }), [['Een', '2027-04', '2027-06', 'gepland', ''], ['Twee', '2027-Q3', '2027-Q4', 'gepland', '']]);
+});
+
+test('ontleed: alleen de eerste tabel met Taak, Begin en Einde telt; de tabel stopt bij een regel zonder streep', function () {
+  const tekst = '| Naam | Waarde |\n| --- | --- |\n| a | b |\n\n| taak | BEGIN | einde |\n| --- | --- | --- |\n| Een | 2027-01 | 2027-02 |\ngeen tabel meer\n| Twee | 2027-03 | 2027-04 |\n';
+  const p = K.ontleed(tekst, 'x.md');
+  assert.deepEqual(p.taken.map(function (t) { return t.naam; }), ['Een']);
+  assert.equal(p.tabel.kop, 4);
+  // een kop zonder scheidingsregel is geen tabel
+  assert.equal(K.ontleed('| Taak | Begin | Einde |\n| Een | 2027-01 | 2027-02 |\n', 'x.md').tabel, null);
+});
+
+test('ontleed: een streep in de tekst (\\|), een onbekende status en perioden die niet kloppen', function () {
+  const tekst = '| Taak | Begin | Einde | Status |\n| --- | --- | --- | --- |\n| A \\| B | 2027-01 | 2027-02 | BEZIG |\n| C | maart | 2027-02 | later |\n| D | 2027-05 | 2027-13 | |\n| E | 2027-05 | 2027-Q1 | klaar |\n';
+  const t = K.ontleed(tekst, 'x.md').taken;
+  assert.equal(t[0].naam, 'A | B');
+  assert.equal(t[0].status, 'bezig');
+  assert.equal(t[1].status, 'gepland');
+  assert.equal(t[1].fout, 'Niet te plaatsen: het begin ‘maart’ is geen maand of kwartaal.');
+  assert.equal(t[2].fout, 'Niet te plaatsen: het einde ‘2027-13’ is geen maand of kwartaal.');
+  assert.equal(t[3].fout, 'Niet te plaatsen: het einde ligt voor het begin.');
+  assert.deepEqual([t[1].van, t[1].tot], [null, JAN27 + 1]);
+});
+
+test('zetTaak: een taak toevoegen wijzigt alleen de tabel; de rest van het bestand blijft', function () {
+  const na = K.zetTaak(PROJECT, null, TAAK), voor = PROJECT.split('\n'), regels = na.split('\n');
+  assert.equal(regels.length, voor.length + 1);
+  assert.equal(regels[9], '| Testen | 2027-09 | 2027-Q4 | gepland | Carla | |');
+  assert.deepEqual(regels.slice(0, 9), voor.slice(0, 9));
+  assert.deepEqual(regels.slice(10), voor.slice(9));
+  assert.equal(K.ontleed(na, 'x.md').taken[3].naam, 'Testen');
+});
+
+test('zetTaak: een taak wijzigen raakt alleen haar eigen regel', function () {
+  const na = K.zetTaak(PROJECT, 1, { naam: 'Bouw en test', begin: '2027-4', einde: '2027-k4', status: 'bezig', eigenaar: 'Bram', toelichting: 'Twee  teams\nnaast elkaar' });
+  const voor = PROJECT.split('\n'), regels = na.split('\n');
+  assert.equal(regels[7], '| Bouw en test | 2027-04 | 2027-Q4 | bezig | Bram | Twee teams naast elkaar |');
+  regels[7] = voor[7];
+  assert.deepEqual(regels, voor);
+});
+
+test('zetTaak: dezelfde waarden laten de regel zoals de gebruiker hem schreef', function () {
+  const tekst = '| Taak     | Begin   | Einde   |\n|----------|---------|---------|\n| Ontwerp  | 2027-01 | 2027-03 |\n';
+  assert.equal(K.zetTaak(tekst, 0, { naam: 'Ontwerp', begin: '2027-01', einde: '2027-03', status: 'gepland', eigenaar: '', toelichting: '' }), '| Taak | Begin | Einde | Status |\n| ---------- | --------- | --------- | --- |\n| Ontwerp | 2027-01 | 2027-03 | gepland |\n', 'alleen de status komt erbij; de scheidingsregel houdt haar streepjes');
+  const metStatus = '| Taak     | Begin   | Einde   | Status |\n|----------|---------|---------|---|\n| Ontwerp  | 2027-01 | 2027-03 | klaar |\n';
+  assert.equal(K.zetTaak(metStatus, 0, { naam: 'Ontwerp', begin: '2027-01', einde: '2027-03', status: 'klaar', eigenaar: '', toelichting: '' }), metStatus);
+});
+
+test('zetTaak: zonder tabel komt ze achteraan, met een lege regel ervoor', function () {
+  const tabel = '| Taak | Begin | Einde | Status | Eigenaar | Toelichting |\n| --- | --- | --- | --- | --- | --- |\n| Testen | 2027-09 | 2027-Q4 | gepland | Carla | |\n';
+  assert.equal(K.zetTaak('', null, TAAK), tabel);
+  assert.equal(K.zetTaak('# Plan\n', null, TAAK), '# Plan\n\n' + tabel);
+  assert.equal(K.zetTaak('# Plan', null, TAAK), '# Plan\n\n' + tabel);
+  assert.equal(K.zetTaak('# Plan\n\n', null, TAAK), '# Plan\n\n' + tabel);
+  assert.equal(K.zetTaak('# Plan\r\n', null, TAAK), '# Plan\r\n\r\n' + tabel.replace(/\n/g, '\r\n'));
+  assert.equal(K.ontleed(K.zetTaak(K.nieuwProject('Plan'), null, TAAK), 'x.md').taken.length, 1);
+});
+
+test('zetTaak: CRLF, een BOM, onbekende kolommen en de volgorde van de kolommen blijven', function () {
+  const tekst = '\uFEFF| Prio | Einde | Taak | Begin |\r\n|:--|--:|:-:|---|\r\n| 1 | 2027-06 | Een | 2027-04 | extra |\r\n| 2 | 2027-Q4 | Twee | 2027-Q3 |\r\n\r\nslot\r\n';
+  const na = K.zetTaak(tekst, 0, { naam: 'Eén', begin: '2027-05', einde: '2027-06', status: 'klaar', eigenaar: '', toelichting: '' });
+  // de status had nog geen kolom: die komt erbij, in de kop en de scheidingsregel; de BOM en elke CRLF blijven, en de cel
+  // 'extra' voorbij de kop (die de pagina niet kent) schuift op in plaats van te worden overschreven
+  assert.equal(na, '\uFEFF| Prio | Einde | Taak | Begin | Status |\r\n| :-- | --: | :-: | --- | --- |\r\n| 1 | 2027-06 | Eén | 2027-05 | klaar | extra |\r\n| 2 | 2027-Q4 | Twee | 2027-Q3 |\r\n\r\nslot\r\n');
+});
+
+test('zetTaak: een onbekende cel voorbij de kop blijft staan als er geen kolom bijkomt', function () {
+  const tekst = '| Taak | Begin | Einde | Status |\n| --- | --- | --- | --- |\n| Een | 2027-04 | 2027-06 | gepland | extra | nog een |\n';
+  assert.equal(K.zetTaak(tekst, 0, { naam: 'Een', begin: '2027-04', einde: '2027-07', status: 'gepland', eigenaar: '', toelichting: '' }), '| Taak | Begin | Einde | Status |\n| --- | --- | --- | --- |\n| Een | 2027-04 | 2027-07 | gepland | extra | nog een |\n');
+});
+
+test('zetTaak: toevoegen aan een tabel aan het eind van het bestand, zonder regeleinde', function () {
+  const kop = '| Taak | Begin | Einde |\n| --- | --- | --- |\n| A | 2027-01 | 2027-02 |';
+  const taak = { naam: 'B', begin: '2027-03', einde: '2027-04', status: '', eigenaar: '', toelichting: '' };
+  // de status krijgt altijd een waarde, dus de kolom Status komt erbij
+  assert.equal(K.zetTaak(kop, null, taak), '| Taak | Begin | Einde | Status |\n| --- | --- | --- | --- |\n| A | 2027-01 | 2027-02 |\n| B | 2027-03 | 2027-04 | gepland |');
+  assert.equal(K.zetTaak(kop.replace(/\n/g, '\r\n'), null, taak), '| Taak | Begin | Einde | Status |\r\n| --- | --- | --- | --- |\r\n| A | 2027-01 | 2027-02 |\r\n| B | 2027-03 | 2027-04 | gepland |');
+});
+
+test('zetTaak en ontleed: een streep en een backslash in de tekst komen heel terug', function () {
+  ['a | b', 'a \\| b', 'eind\\', '| vooraan', 'x || y', 'pad\\map'].forEach(function (naam) {
+    const na = K.zetTaak(K.nieuwProject('P'), null, { naam: naam, begin: '2027-01', einde: '2027-02', status: 'bezig', eigenaar: naam, toelichting: naam });
+    const t = K.ontleed(na, 'p.md').taken;
+    assert.equal(t.length, 1, naam);
+    assert.deepEqual([t[0].naam, t[0].eigenaar, t[0].toelichting, t[0].status], [naam, naam, naam, 'bezig'], naam);
+  });
+});
+
+test('zetTaak en verwijderTaak: een taak die niet bestaat is een fout', function () {
+  assert.throws(function () { K.zetTaak(PROJECT, 3, TAAK); }, /taak 3 bestaat niet/);
+  assert.throws(function () { K.zetTaak('# Zonder tabel\n', 0, TAAK); }, /taak 0 bestaat niet/);
+  assert.throws(function () { K.verwijderTaak(PROJECT, 7); }, /taak 7 bestaat niet/);
+});
+
+test('verwijderTaak: alleen de regel van de taak verdwijnt', function () {
+  const voor = PROJECT.split('\n');
+  voor.splice(7, 1);
+  assert.equal(K.verwijderTaak(PROJECT, 1), voor.join('\n'));
+  // de laatste regel zonder regeleinde: het bestand eindigt weer zonder regeleinde, ook met CRLF
+  assert.equal(K.verwijderTaak('| Taak | Begin | Einde |\r\n| --- | --- | --- |\r\n| A | 2027-01 | 2027-02 |', 0), '| Taak | Begin | Einde |\r\n| --- | --- | --- |');
+  assert.equal(K.verwijderTaak('| Taak | Begin | Einde |\n| --- | --- | --- |\n| A | 2027-01 | 2027-02 |\n', 0), '| Taak | Begin | Einde |\n| --- | --- | --- |\n');
+});
+
+test('nieuwProject, projectTitel en bestandsnaam', function () {
+  assert.equal(K.nieuwProject('  Mijn   plan '), '# Mijn plan\n\n| Taak | Begin | Einde | Status | Eigenaar | Toelichting |\n| --- | --- | --- | --- | --- | --- |\n');
+  assert.deepEqual(K.ontleed(K.nieuwProject('Mijn plan'), 'x.md').taken, []);
+  assert.equal(K.projectTitel('  Mijn \n  plan '), 'Mijn plan');
+  assert.equal(K.projectTitel('   '), '');
+  assert.equal(K.bestandsnaam('Website vernieuwen', []), 'website-vernieuwen.md');
+  assert.equal(K.bestandsnaam('Één café & Co. (2027)!', []), 'een-cafe-co-2027.md');
+  assert.equal(K.bestandsnaam('???', []), 'project.md');
+  assert.equal(K.bestandsnaam('Plan', ['plan.md', 'PLAN-2.MD']), 'plan-3.md');
+  assert.equal(K.bestandsnaam('Plan', ['plan.md.concept']), 'plan-2.md', 'ook een reservekopie houdt de naam bezet');
+  assert.equal(K.bestandsnaam('x'.repeat(200), []).length, 63);
+  assert.equal(K.bestandsnaam('constructor', []), 'constructor.md');
+});
+
+test('controleerTaak: geldige invoer wordt netjes gemaakt', function () {
+  assert.deepEqual(K.controleerTaak({ naam: '  Ontwerp  maken ', begin: '2027-3', einde: '2027-q2', status: 'bezig', eigenaar: ' Anna ', toelichting: 'een\ntwee' }), {
+    ok: true, fouten: {}, taak: { naam: 'Ontwerp maken', begin: '2027-03', einde: '2027-Q2', status: 'bezig', eigenaar: 'Anna', toelichting: 'een twee' }
+  });
+  assert.equal(K.controleerTaak({ naam: 'x', begin: '2027-Q1', einde: '2027-01', status: 'onzin' }).taak.status, 'gepland');
+  assert.equal(K.controleerTaak({ naam: 'x', begin: '2027-Q1', einde: '2027-01', status: 'onzin' }).ok, true, 'het einde mag in dezelfde periode liggen');
+});
+
+test('controleerTaak: fouten per veld', function () {
+  assert.deepEqual(K.controleerTaak({ naam: ' ', begin: '-03', einde: '27-Q1', status: 'klaar' }).fouten, {
+    naam: 'Geef de taak een naam.', begin: 'Vul bij het begin een jaar in tussen 1900 en 2200.', einde: 'Vul bij het einde een jaar in tussen 1900 en 2200.'
+  });
+  const r = K.controleerTaak({ naam: 'x', begin: '2027-Q2', einde: '2027-03', status: 'klaar' });
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.fouten, { einde: 'Het einde ligt voor het begin.' });
+});
+
+test('maakModel: hele jaren, kolommen per maand en posities in procenten', function () {
+  const m = K.maakModel(K.ontleed(PROJECT, 'x.md'), { weergave: null, vandaag: BUITEN });
+  assert.equal(m.weergave, 'maanden', 'tot en met twee jaar: maanden');
+  assert.deepEqual([m.start, m.eind], [JAN27, JAN27 + 23]);
+  assert.deepEqual(m.jaren, [2027, 2028]);
+  assert.equal(m.kolommen.length, 24);
+  assert.deepEqual(m.kolommen[2], { label: 'mrt', titel: 'maart 2027', nu: false });
+  assert.deepEqual(m.kolommen[23], { label: 'dec', titel: 'december 2028', nu: false });
+  assert.deepEqual(m.rijen.map(function (r) { return [r.naam, r.periode, r.links, r.breedte]; }), [
+    ['Ontwerp', 'jan – mrt 2027', 0, 12.5], ['Bouw', 'Q2 – Q3 2027', 12.5, 25], ['Oplevering', 'jan 2028', 50, 4.1667]
+  ]);
+  assert.equal(m.vandaag, null);
+  assert.equal(m.samenvatting, '3 taken · 2027 – 2028');
+});
+
+test('maakModel: kwartalen, en de lijn van vandaag', function () {
+  const m = K.maakModel(K.ontleed(PROJECT, 'x.md'), { weergave: 'kwartalen', vandaag: { jaar: 2027, maand: 7, dag: 16, dagen: 31 } });
+  assert.equal(m.weergave, 'kwartalen');
+  assert.deepEqual(m.kolommen.map(function (k) { return k.label; }), ['Q1', 'Q2', 'Q3', 'Q4', 'Q1', 'Q2', 'Q3', 'Q4']);
+  assert.deepEqual(m.kolommen.map(function (k) { return k.nu; }), [false, false, true, false, false, false, false, false]);
+  assert.equal(m.kolommen[5].titel, 'Q2 2028');
+  assert.equal(m.vandaag, 27.0833, 'halverwege juli 2027: zes en een halve maand van de 24');
+  // de posities hangen niet van de weergave af
+  assert.deepEqual(m.rijen.map(function (r) { return [r.links, r.breedte]; }), [[0, 12.5], [12.5, 25], [50, 4.1667]]);
+});
+
+test('maakModel: de standaardweergave, een leeg project en taken die niet te plaatsen zijn', function () {
+  assert.equal(K.standaardWeergave(12), 'maanden');
+  assert.equal(K.standaardWeergave(24), 'maanden');
+  assert.equal(K.standaardWeergave(36), 'kwartalen');
+  const lang = K.ontleed('| Taak | Begin | Einde |\n| --- | --- | --- |\n| A | 2026-12 | 2029-01 |\n| B | onzin | 2040-01 |\n', 'x.md');
+  const m = K.maakModel(lang, { weergave: null, vandaag: BUITEN });
+  assert.equal(m.weergave, 'kwartalen');
+  assert.deepEqual(m.jaren, [2026, 2027, 2028, 2029], 'de taak die niet te plaatsen is, rekt de tijdlijn niet op');
+  assert.equal(m.kolommen.length, 16);
+  assert.equal(m.rijen[1].fout, 'Niet te plaatsen: het begin ‘onzin’ is geen maand of kwartaal.');
+  assert.deepEqual([m.rijen[1].links, m.rijen[1].breedte, m.rijen[1].periode], [0, 0, '']);
+  assert.equal(m.samenvatting, '2 taken · 2026 – 2029');
+  const leeg = K.maakModel(K.ontleed('# Leeg\n', 'x.md'), { weergave: null, vandaag: BUITEN });
+  assert.deepEqual([leeg.jaren, leeg.kolommen.length, leeg.rijen.length, leeg.samenvatting], [[2026], 12, 0, '0 taken · 2026']);
+  assert.equal(leeg.kolommen[10].nu, true);
+  assert.equal(leeg.vandaag, 91.25, '29 november: 10 maanden en 28,5 van de 30 dagen, van de 12 maanden');
+  assert.equal(K.maakModel(K.ontleed('| Taak | Begin | Einde |\n|---|---|---|\n| A | 2027-01 | 2027-01 |\n', 'x.md'), { weergave: null, vandaag: BUITEN }).samenvatting, '1 taak · 2027');
+});
+
+test('tekenTijdlijn: bewerkbaar met knoppen, anders zonder; posities in de stijl', function () {
+  const m = K.maakModel(K.ontleed(PROJECT, 'x.md'), { weergave: 'kwartalen', vandaag: { jaar: 2027, maand: 7, dag: 16, dagen: 31 } });
+  const h = K.tekenTijdlijn(m, { bewerkbaar: true });
+  assert.match(h, /^<div class="tl met-vandaag" data-weergave="kwartalen" style="--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:27\.0833%">/);
+  assert.equal((h.match(/class="tl-rij"/g) || []).length, 3);
+  assert.equal((h.match(/class="tl-kolom/g) || []).length - (h.match(/class="tl-kolommen/g) || []).length, 8);
+  assert.match(h, /<button type="button" class="tl-taak" data-act="taak-bewerk" data-nr="1" title="Taak wijzigen">Bouw<\/button>/);
+  assert.match(h, /<div class="tl-balk status-gepland" data-act="taak-bewerk" data-nr="1" style="left:calc\(12\.5% \+ 2px\);width:calc\(25% - 4px\)" title="Bouw\nQ2 – Q3 2027\nGepland · Bram"><span>Q2 – Q3 2027<\/span><\/div>/);
+  assert.match(h, /<span class="tl-meta"><span class="status status-bezig">Bezig<\/span><span class="tl-wanneer">jan – mrt 2027<\/span><span class="tl-eigenaar">Anna<\/span><\/span>/);
+  assert.match(h, /<span class="status status-klaar">Klaar<\/span><span class="tl-wanneer">jan 2028<\/span><\/span>/, 'zonder eigenaar');
+  assert.match(h, /<span class="tl-toelichting" title="Eerste schetsen">Eerste schetsen<\/span>/);
+  const lezen = K.tekenTijdlijn(m, { bewerkbaar: false });
+  assert.ok(!/data-act|<button/.test(lezen), 'alleen bekijken: niets om op te klikken');
+  assert.match(lezen, /<span class="tl-taak" title="Bouw\nQ2 – Q3 2027\nGepland · Bram">Bouw<\/span>/);
+});
+
+test('tekenTijdlijn: een leeg project, een taak zonder naam en een taak die niet te plaatsen is', function () {
+  const leeg = K.maakModel(K.ontleed('# Leeg\n', 'x.md'), { weergave: null, vandaag: BUITEN });
+  assert.match(K.tekenTijdlijn(leeg, { bewerkbaar: true }), /<div class="tl-leeg">Nog geen taken\. Klik op Taak toevoegen/);
+  assert.match(K.tekenTijdlijn(leeg, { bewerkbaar: false }), /<div class="tl-leeg">Dit project heeft nog geen taken\.<\/div>/);
+  const m = K.maakModel(K.ontleed('| Taak | Begin | Einde |\n|---|---|---|\n| | 2027-01 | 2027-02 |\n| Fout | x | y |\n', 'x.md'), { weergave: null, vandaag: BUITEN });
+  const h = K.tekenTijdlijn(m, { bewerkbaar: true });
+  assert.match(h, />\(zonder naam\)<\/button>/);
+  assert.match(h, /<span class="tl-fout">Niet te plaatsen: het begin ‘x’ is geen maand of kwartaal\.<\/span>/);
+  assert.equal((h.match(/class="tl-balk/g) || []).length, 1);
+  assert.ok(!/met-vandaag|--tl-vandaag/.test(h), 'vandaag valt buiten de tijdlijn');
+});
+
+test('alle tekst van de gebruiker wordt ontsnapt voordat ze in HTML komt', function () {
+  const vuil = '<img src=x onerror="alert(1)">&"';
+  const tekst = K.zetTaak(K.nieuwProject(vuil), null, { naam: vuil, begin: '2027-01', einde: '2027-02', status: 'bezig', eigenaar: vuil, toelichting: vuil });
+  const p = K.ontleed(tekst, 'x.md');
+  assert.equal(p.titel, vuil);
+  assert.equal(p.taken[0].naam, vuil);
+  const fout = K.zetTaak(tekst, null, { naam: 'f', begin: '<b>', einde: '2027-02', status: 'bezig', eigenaar: '', toelichting: '' });
+  [K.tekenTijdlijn(K.maakModel(K.ontleed(fout, 'x.md'), { weergave: null, vandaag: BUITEN }), { bewerkbaar: true }),
+    K.tekenTijdlijn(K.maakModel(K.ontleed(fout, 'x.md'), { weergave: null, vandaag: BUITEN }), { bewerkbaar: false }),
+    K.tekenProjecten([{ naam: vuil + '.md', titel: vuil, gewijzigd: true, leesfout: false }, { naam: vuil + '2.md', titel: vuil, gewijzigd: false, leesfout: true }], vuil + '.md'),
+    K.tekenVraagKnoppen([{ sleutel: vuil, tekst: vuil, soort: vuil }])
+  ].forEach(function (h, i) {
+    assert.ok(!/<img|<b>/.test(h), 'geen ruwe tag in uitvoer ' + i);
+    assert.ok(h.indexOf('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&amp;&quot;') >= 0, 'ontsnapte tekst in uitvoer ' + i);
+  });
+});
+
+test('tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze en tekenVraagKnoppen', function () {
+  assert.equal(K.tekenProjecten([], null), '<p class="zacht">Nog geen projecten.</p>');
+  const h = K.tekenProjecten([{ naam: 'a.md', titel: 'Aap', gewijzigd: true, leesfout: false }, { naam: 'b.md', titel: 'Beer', gewijzigd: false, leesfout: false }, { naam: 'c.md', titel: 'c.md', gewijzigd: false, leesfout: true }], 'b.md');
+  assert.match(h, /<button type="button" class="projectknop" data-act="project-open" data-naam="a\.md"><span class="projectnaam">Aap<\/span><span class="stip" title="Niet opgeslagen">●<\/span><\/button>/);
+  assert.match(h, /<button type="button" class="projectknop actief" data-act="project-open" data-naam="b\.md" aria-current="true"><span class="projectnaam">Beer<\/span><\/button>/);
+  assert.match(h, /<span class="projectknop onleesbaar" title="[^"]+">c\.md \(niet te lezen\)<\/span>/);
+  const keuze = K.tekenPeriodeKeuze();
+  assert.equal((keuze.match(/<option /g) || []).length, 16);
+  assert.match(keuze, /<option value="03">maart<\/option>/);
+  assert.match(keuze, /<option value="Q2">Q2 \(apr–jun\)<\/option>/);
+  assert.equal(K.tekenStatusKeuze(), '<option value="gepland">Gepland</option><option value="bezig">Bezig</option><option value="klaar">Klaar</option>');
+  assert.deepEqual(K.STATUSSEN, ['gepland', 'bezig', 'klaar']);
+  assert.equal(K.tekenVraagKnoppen([{ sleutel: 'annuleer', tekst: 'Annuleren', soort: '' }, { sleutel: 'weg', tekst: 'Weggooien', soort: 'gevaar' }]),
+    '<button type="button" class="knop" data-act="vraag-antwoord" data-antwoord="annuleer" id="vraag-annuleer">Annuleren</button><button type="button" class="knop gevaar" data-act="vraag-antwoord" data-antwoord="weg" id="vraag-weg">Weggooien</button>');
+  assert.equal(K.CONCEPT, '.concept');
+});
+
+// Grote en rare invoer: een regel van 10.000 tekens en 10.000 regels mogen de ontleder niet laten vastlopen.
+function binnen(ms, naam, f) {
+  const start = process.hrtime.bigint();
+  const r = f();
+  const duur = Number(process.hrtime.bigint() - start) / 1e6;
+  assert.ok(duur < ms, naam + ' duurde ' + Math.round(duur) + ' ms (grens ' + ms + ' ms)');
+  return r;
+}
+
+test('grote invoer: 10.000 taken ontleden, wijzigen en tekenen blijft snel', function () {
+  const kop = '# Groot\n\n| Taak | Begin | Einde | Status | Eigenaar | Toelichting |\n| --- | --- | --- | --- | --- | --- |\n';
+  let rijen = '';
+  for (let i = 0; i < 10000; i++) rijen += '| Taak ' + i + ' | ' + (2020 + i % 10) + '-' + (i % 12 + 1) + ' | ' + (2021 + i % 10) + '-Q' + (i % 4 + 1) + ' | bezig | Iemand | Toelichting ' + i + ' |\n';
+  const tekst = kop + rijen;
+  const p = binnen(1000, 'ontleed', function () { return K.ontleed(tekst, 'groot.md'); });
+  assert.equal(p.taken.length, 10000);
+  assert.equal(p.taken.filter(function (t) { return t.fout; }).length, 0);
+  const na = binnen(1000, 'zetTaak', function () { return K.zetTaak(tekst, 9999, TAAK); });
+  assert.equal(K.ontleed(na, 'groot.md').taken[9999].naam, 'Testen');
+  binnen(1000, 'verwijderTaak', function () { return K.verwijderTaak(tekst, 5000); });
+  const h = binnen(3000, 'maakModel en tekenTijdlijn', function () { return K.tekenTijdlijn(K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN }), { bewerkbaar: true }); });
+  assert.equal((h.match(/class="tl-rij"/g) || []).length, 10000);
+});
+
+test('rare invoer: regels van 10.000 tekens lopen niet vast', function () {
+  const kop = '| Taak | Begin | Einde |\n| --- | --- | --- |\n';
+  const gevallen = {
+    'een cel van 10.000 tekens': kop + '| ' + 'x'.repeat(10000) + ' | ' + '2'.repeat(10000) + ' | ' + '-'.repeat(10000) + ' |\n',
+    '10.000 strepen': kop + '|'.repeat(10000) + '\n',
+    '10.000 backslashes en strepen': kop + '| ' + '\\|'.repeat(5000) + ' | 2027-01 | 2027-02 |\n',
+    '10.000 spaties': kop + '| a' + ' '.repeat(10000) + 'b | 2027-01 | 2027-02 |\n',
+    'een scheidingsregel van 10.000 streepjes die net niet klopt': '| Taak | Begin | Einde |\n| ' + '-'.repeat(10000) + 'x | --- | --- |\n| A | 2027-01 | 2027-02 |\n',
+    'een titel van 10.000 tekens met spaties': '# ' + ' a'.repeat(5000) + '\n' + kop,
+    '10.000 lege regels': '\n'.repeat(10000) + kop + '| A | 2027-01 | 2027-02 |\n',
+    '10.000 regels met een streep die geen tabel zijn': '| nee |\n'.repeat(10000),
+    '10.000 regels CRLF zonder tabel': 'tekst\r\n'.repeat(10000)
+  };
+  Object.keys(gevallen).forEach(function (naam) {
+    const tekst = gevallen[naam];
+    const p = binnen(1000, naam + ': ontleed', function () { return K.ontleed(tekst, 'x.md'); });
+    const na = binnen(1000, naam + ': zetTaak', function () { return K.zetTaak(tekst, null, TAAK); });
+    assert.ok(K.ontleed(na, 'x.md').taken.some(function (t) { return t.naam === 'Testen'; }), naam + ': de nieuwe taak staat erin');
+    binnen(1000, naam + ': tekenen', function () { return K.tekenTijdlijn(K.maakModel(p, { weergave: null, vandaag: BUITEN }), { bewerkbaar: true }); });
+  });
+  binnen(200, 'leesPeriode en controleerTaak', function () {
+    assert.equal(K.leesPeriode('2'.repeat(10000) + '-03'), null);
+    assert.equal(K.leesPeriode(' '.repeat(10000) + '2027-03' + ' '.repeat(10000)).nr, 3);
+    assert.equal(K.controleerTaak({ naam: ' x'.repeat(5000), begin: '2027-01', einde: '2027-02', status: 'bezig', eigenaar: '', toelichting: '\n'.repeat(10000) }).ok, true);
+    assert.equal(K.bestandsnaam('é '.repeat(5000), []), 'e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e.md');
+  });
+});

@@ -1,0 +1,539 @@
+{
+  "stappen": [
+    [
+      "lijst",
+      {
+        "uitkomst": "gelezen",
+        "namen": [
+          "ansi.md",
+          "bezet.md",
+          "bom.md",
+          "crlf.md",
+          "emoji.md",
+          "groot.md",
+          "leeg.md",
+          "lf.md",
+          "lf.md.concept",
+          "notitie.txt",
+          "onleesbaar.md",
+          "utf16.md"
+        ]
+      }
+    ],
+    [
+      "lees lf.md",
+      {
+        "uitkomst": "gelezen",
+        "tekst": "# LF\n\n| Taak | Begin | Einde |\n| --- | --- | --- |\n| A | 2027-01 | 2027-03 |\n",
+        "lm": 1000
+      }
+    ],
+    [
+      "lees crlf.md",
+      {
+        "uitkomst": "gelezen",
+        "tekst": "# CRLF\r\n\r\nvrije tekst\r\n",
+        "lm": 1000
+      }
+    ],
+    [
+      "lees bom.md",
+      {
+        "uitkomst": "gelezen",
+        "tekst": "﻿# BOM\n",
+        "lm": 1000
+      }
+    ],
+    [
+      "lees leeg.md",
+      {
+        "uitkomst": "gelezen",
+        "tekst": "",
+        "lm": 1000
+      }
+    ],
+    [
+      "lees emoji.md",
+      {
+        "uitkomst": "gelezen",
+        "tekst": "Café 😀 ë\n",
+        "lm": 1000
+      }
+    ],
+    [
+      "lees ansi.md",
+      {
+        "uitkomst": "leesfout",
+        "reden": "geen-utf8",
+        "fout": "TypeError"
+      }
+    ],
+    [
+      "lees utf16.md",
+      {
+        "uitkomst": "leesfout",
+        "reden": "geen-utf8",
+        "fout": "TypeError"
+      }
+    ],
+    [
+      "lees bezet.md",
+      {
+        "uitkomst": "leesfout",
+        "reden": "onleesbaar",
+        "fout": "NotReadableError"
+      }
+    ],
+    [
+      "lees onleesbaar.md",
+      {
+        "uitkomst": "leesfout",
+        "reden": "onleesbaar",
+        "fout": "NotReadableError"
+      }
+    ],
+    [
+      "lees bestaat-niet.md",
+      {
+        "uitkomst": "bestaat-niet"
+      }
+    ],
+    [
+      "lees archief",
+      {
+        "uitkomst": "leesfout",
+        "reden": "onleesbaar",
+        "fout": "TypeMismatchError"
+      }
+    ],
+    [
+      "schrijf nieuw",
+      {
+        "uitkomst": "geschreven",
+        "tekst": "# Nieuw\n",
+        "lm": 1001
+      }
+    ],
+    [
+      "zonder basis op een bestaand bestand: conflict",
+      {
+        "uitkomst": "conflict",
+        "tekst": "# LF\n\n| Taak | Begin | Einde |\n| --- | --- | --- |\n| A | 2027-01 | 2027-03 |\n"
+      }
+    ],
+    [
+      "dezelfde tekst: ongewijzigd, ook met een verkeerde basis",
+      {
+        "uitkomst": "ongewijzigd",
+        "tekst": "# Nieuw\n",
+        "lm": 1001
+      }
+    ],
+    [
+      "met de juiste basis",
+      {
+        "uitkomst": "geschreven",
+        "tekst": "# Nieuw\n\ntekst\n",
+        "lm": 1002
+      }
+    ],
+    [
+      "CRLF blijft",
+      {
+        "uitkomst": "gelezen",
+        "tekst": "# CRLF\r\n\r\nvrije tekst\r\nmeer\r\n",
+        "lm": 1003
+      }
+    ],
+    [
+      "BOM blijft",
+      {
+        "uitkomst": "gelezen",
+        "tekst": "﻿# BOM\n\nx\n",
+        "lm": 1004
+      }
+    ],
+    [
+      "een leeg bestand vullen",
+      {
+        "uitkomst": "geschreven",
+        "tekst": "# Leeg\n",
+        "lm": 1005
+      }
+    ],
+    [
+      "van buitenaf gewijzigd: conflict",
+      {
+        "uitkomst": "conflict",
+        "tekst": "buiten\n"
+      }
+    ],
+    [
+      "na het conflict staat de versie van buiten er nog",
+      {
+        "uitkomst": "gelezen",
+        "tekst": "buiten\n",
+        "lm": 1006
+      }
+    ],
+    [
+      "met wat er nu staat als basis",
+      {
+        "uitkomst": "geschreven",
+        "tekst": "mijn\n",
+        "lm": 1007
+      }
+    ],
+    [
+      "van buitenaf verwijderd: conflict met null",
+      {
+        "uitkomst": "conflict",
+        "tekst": null
+      }
+    ],
+    [
+      "leegmaken: geweigerd",
+      {
+        "uitkomst": "geweigerd",
+        "reden": "leegmaken"
+      }
+    ],
+    [
+      "bijna leegmaken: geweigerd",
+      {
+        "uitkomst": "geweigerd",
+        "reden": "leegmaken"
+      }
+    ],
+    [
+      "bijna leegmaken met magLeeg",
+      {
+        "uitkomst": "geschreven",
+        "tekst": "# Groot\n",
+        "lm": 1008
+      }
+    ],
+    [
+      "onleesbaar niet overschrijven",
+      {
+        "uitkomst": "leesfout",
+        "reden": "onleesbaar",
+        "fout": "NotReadableError"
+      }
+    ],
+    [
+      "bezet niet overschrijven",
+      {
+        "uitkomst": "leesfout",
+        "reden": "onleesbaar",
+        "fout": "NotReadableError"
+      }
+    ],
+    [
+      "geen UTF-8 niet overschrijven",
+      {
+        "uitkomst": "leesfout",
+        "reden": "geen-utf8",
+        "fout": "TypeError"
+      }
+    ],
+    [
+      "geen UTF-8 staat er nog",
+      {
+        "bytes": [
+          67,
+          97,
+          102,
+          233,
+          10
+        ]
+      }
+    ],
+    [
+      "schrijffout",
+      {
+        "uitkomst": "schrijffout",
+        "fout": "NotAllowedError",
+        "hersteld": true
+      }
+    ],
+    [
+      "na de schrijffout ongewijzigd",
+      {
+        "uitkomst": "gelezen",
+        "tekst": "# Nieuw\n\ntekst\n",
+        "lm": 1002
+      }
+    ],
+    [
+      "schrijffout bij een nieuw bestand",
+      {
+        "uitkomst": "schrijffout",
+        "fout": "NotAllowedError",
+        "hersteld": true
+      }
+    ],
+    [
+      "er blijft geen leeg bestand achter",
+      {
+        "uitkomst": "bestaat-niet"
+      }
+    ],
+    [
+      "afgekapt, twee keer: de oude inhoud terug",
+      [
+        {
+          "uitkomst": "schrijffout",
+          "fout": "teruglezen",
+          "hersteld": true
+        },
+        {
+          "uitkomst": "gelezen",
+          "tekst": "# Nieuw\n\ntekst\n",
+          "lm": 1011
+        }
+      ]
+    ],
+    [
+      "afgekapt, blijvend: niet hersteld",
+      [
+        {
+          "uitkomst": "schrijffout",
+          "fout": "teruglezen",
+          "hersteld": false
+        },
+        {
+          "uitkomst": "gelezen",
+          "tekst": "# N",
+          "lm": 1014
+        }
+      ]
+    ],
+    [
+      "herstel na het afkappen",
+      {
+        "uitkomst": "geschreven",
+        "tekst": "# Nieuw\n\ntekst\n",
+        "lm": 1015
+      }
+    ],
+    [
+      "afgekapt, één keer: de tweede poging slaagt",
+      [
+        {
+          "uitkomst": "geschreven",
+          "tekst": "tweede poging\n",
+          "lm": 1017
+        },
+        {
+          "uitkomst": "gelezen",
+          "tekst": "tweede poging\n",
+          "lm": 1017
+        }
+      ]
+    ],
+    [
+      "eigen: zonder vergelijking",
+      {
+        "uitkomst": "geschreven",
+        "tekst": "concept 2\n",
+        "lm": 1018
+      }
+    ],
+    [
+      "verwijder met een verkeerde basis: conflict",
+      {
+        "uitkomst": "conflict",
+        "tekst": "geen project\n"
+      }
+    ],
+    [
+      "verwijder met de juiste basis",
+      {
+        "uitkomst": "verwijderd"
+      }
+    ],
+    [
+      "verwijder wat niet bestaat",
+      {
+        "uitkomst": "ongewijzigd"
+      }
+    ],
+    [
+      "verwijder eigen",
+      {
+        "uitkomst": "verwijderd"
+      }
+    ],
+    [
+      "verwijderfout",
+      {
+        "uitkomst": "schrijffout",
+        "fout": "NotAllowedError",
+        "hersteld": true
+      }
+    ],
+    [
+      "verwijder onleesbaar: niet",
+      {
+        "uitkomst": "leesfout",
+        "reden": "onleesbaar",
+        "fout": "NotReadableError"
+      }
+    ],
+    [
+      "om de beurt",
+      [
+        {
+          "uitkomst": "geschreven",
+          "tekst": "een\n",
+          "lm": 1019
+        },
+        {
+          "uitkomst": "conflict",
+          "tekst": "een\n"
+        },
+        {
+          "uitkomst": "gelezen",
+          "tekst": "een\n",
+          "lm": 1019
+        }
+      ]
+    ],
+    [
+      "logboek van één schrijfactie",
+      [
+        {
+          "moment": "getFileHandle",
+          "pad": "log.md"
+        },
+        {
+          "moment": "getFileHandle",
+          "pad": "log.md"
+        },
+        {
+          "moment": "createWritable",
+          "pad": "log.md"
+        },
+        {
+          "moment": "write",
+          "pad": "log.md"
+        },
+        {
+          "moment": "close",
+          "pad": "log.md"
+        },
+        {
+          "moment": "getFileHandle",
+          "pad": "log.md"
+        },
+        {
+          "moment": "getFile",
+          "pad": "log.md"
+        },
+        {
+          "moment": "lees",
+          "pad": "log.md"
+        }
+      ]
+    ],
+    [
+      "alleen lezen",
+      [
+        {
+          "uitkomst": "geweigerd",
+          "reden": "alleen-lezen"
+        },
+        {
+          "uitkomst": "geweigerd",
+          "reden": "alleen-lezen"
+        },
+        {
+          "uitkomst": "gelezen",
+          "tekst": "een\n",
+          "lm": 1019
+        }
+      ]
+    ],
+    [
+      "map niet te doorlopen",
+      {
+        "uitkomst": "leesfout",
+        "reden": "onleesbaar",
+        "fout": "NotReadableError"
+      }
+    ],
+    [
+      "lijst aan het eind",
+      {
+        "uitkomst": "gelezen",
+        "namen": [
+          "ansi.md",
+          "bezet.md",
+          "bom.md",
+          "crlf.md",
+          "groot.md",
+          "leeg.md",
+          "lf.md",
+          "log.md",
+          "nieuw.md",
+          "onleesbaar.md",
+          "rij.md",
+          "utf16.md"
+        ]
+      }
+    ]
+  ],
+  "bestanden": {
+    "ansi.md": {
+      "bytes": [
+        67,
+        97,
+        102,
+        233,
+        10
+      ]
+    },
+    "bezet.md": "BEZET",
+    "bom.md": "﻿# BOM\n\nx\n",
+    "crlf.md": "# CRLF\r\n\r\nvrije tekst\r\nmeer\r\n",
+    "groot.md": "# Groot\n",
+    "leeg.md": "# Leeg\n",
+    "lf.md": "mijn\n",
+    "log.md": "x\n",
+    "nieuw.md": "tweede poging\n",
+    "onleesbaar.md": "ONLEESBAAR",
+    "rij.md": "een\n",
+    "utf16.md": {
+      "bytes": [
+        255,
+        254,
+        97,
+        0,
+        10,
+        0
+      ]
+    }
+  },
+  "geschreven": [
+    "nieuw.md",
+    "nieuw.md",
+    "crlf.md",
+    "bom.md",
+    "leeg.md",
+    "lf.md",
+    "groot.md",
+    "nieuw.md",
+    "nieuw.md",
+    "nieuw.md",
+    "nieuw.md",
+    "nieuw.md",
+    "nieuw.md",
+    "nieuw.md",
+    "nieuw.md",
+    "nieuw.md",
+    "lf.md.concept",
+    "rij.md",
+    "log.md"
+  ]
+}

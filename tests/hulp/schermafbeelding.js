@@ -1,0 +1,55 @@
+'use strict';
+// Schermafbeeldingen van de pagina met synthetische voorbeeldgegevens, om zichtbare wijzigingen zelf te bekijken:
+//
+//   node tests/hulp/schermafbeelding.js [map]     standaard .tmp/schermafbeeldingen
+//
+// Maakt per stand een PNG: het startscherm, de tijdlijn in maanden en kwartalen (licht en donker), de telefoonbreedte
+// (400 px), het taakvenster en een vraag. Gebruikt dezelfde browser en dezelfde vaste klok als de browsertests.
+const fs = require('node:fs');
+const path = require('node:path');
+const { openPagina, browserPad } = require('./browser');
+const { openMetNepMap } = require('./nepmap');
+
+const VOORBEELD = {
+  'kantoor-verhuizen.md': '# Kantoor verhuizen\n\n| Taak | Begin | Einde | Status | Eigenaar | Toelichting |\n| --- | --- | --- | --- | --- | --- |\n| Locatie kiezen | 2026-09 | 2026-11 | klaar | Anna | Drie panden bezocht |\n| Huurcontract | 2026-11 | 2027-01 | bezig | Bram | Wacht op de jurist |\n| Inrichting ontwerpen | 2027-Q1 | 2027-Q2 | gepland | Carla | Werkplekken en vergaderruimtes |\n| Verbouwing | 2027-04 | 2027-09 | gepland | Dirk | |\n| ICT en netwerk | 2027-07 | 2027-10 | gepland | Emre | Bekabeling, wifi en telefonie |\n| Verhuizing | 2027-Q4 | 2027-Q4 | gepland | Anna | In twee weekenden |\n| Oude pand opleveren | 2028-01 | 2028-02 | gepland | Bram | |\n',
+  'website-vernieuwen.md': '# Website vernieuwen\n\n| Taak | Begin | Einde | Status | Eigenaar | Toelichting |\n| --- | --- | --- | --- | --- | --- |\n| Onderzoek | 2026-10 | 2026-12 | klaar | Fenna | Interviews met klanten |\n| Ontwerp | 2026-12 | 2027-03 | bezig | Fenna | |\n| Bouw | 2027-Q2 | 2027-Q3 | gepland | Gijs | |\n| Livegang | 2027-10 | 2027-10 | gepland | Gijs | |\n',
+  'stuk.md': { bytes: [0x43, 0x61, 0x66, 0xE9] }
+};
+
+async function foto(p, map, naam) {
+  // twee beeldjes wachten, zodat de browser de pagina in deze stand heeft getekend
+  await p.evalJs('new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); })');
+  const r = await p.cdp('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(path.join(map, naam + '.png'), Buffer.from(r.result.data, 'base64'));
+  console.log(path.join(map, naam + '.png'));
+}
+
+async function reeks(map, naam, breedte, hoogte, donker) {
+  const p = await openPagina(breedte, hoogte, { donker: donker });
+  try {
+    if (!donker) await foto(p, map, naam + '-start');
+    await openMetNepMap(p, VOORBEELD);
+    await p.evalJs("document.getElementById('weergave-maanden').click(); 0");
+    await foto(p, map, naam + '-maanden');
+    await p.evalJs("document.getElementById('weergave-kwartalen').click(); 0");
+    await foto(p, map, naam + '-kwartalen');
+    await p.evalJs("document.querySelector('.tl-taak[data-nr=\"1\"]').click(); 0");
+    await p.wachtTot("document.getElementById('taakvenster').open");
+    await foto(p, map, naam + '-taakvenster');
+    await p.evalJs("document.getElementById('taak-verwijder').click(); 0");
+    await p.wachtTot("document.getElementById('vraag').open");
+    await foto(p, map, naam + '-vraag');
+    await p.evalJs("document.getElementById('vraag-annuleer').click(); document.getElementById('taakvenster').close(); document.querySelector('[data-act=\"hulp-open\"]').click(); 0");
+    await foto(p, map, naam + '-hulp');
+    if (p.fouten.length) throw new Error('fouten in de pagina: ' + p.fouten.join(' | '));
+  } finally { await p.sluit(); }
+}
+
+(async function () {
+  if (!browserPad()) { console.log('geen Chromium-browser gevonden: geen schermafbeeldingen'); return; }
+  const map = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', '.tmp', 'schermafbeeldingen'));
+  fs.mkdirSync(map, { recursive: true });
+  await reeks(map, 'licht', 1280, 800, false);
+  await reeks(map, 'donker', 1280, 800, true);
+  await reeks(map, 'telefoon', 400, 800, false);
+})().catch(function (e) { console.error(e); process.exit(1); });

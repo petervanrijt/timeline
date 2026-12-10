@@ -204,85 +204,103 @@ const NEPMAP = `window.__maakNepMap = function (bestanden, mappen) {
   }
   return map('testmap', []);
 };`;
-// De pagina bepaalt bij het laden of de browser showDirectoryPicker kent (zonder venster niet). Daarom wordt de nep-map
-// vóór het laden klaargezet, de pagina opnieuw geladen en de map gekozen.
-// opties.mapOnleesbaar: namen van mappen die al bij het openen niet te doorlopen zijn (zie window.__mapOnleesbaar).
+// De pagina bepaalt bij het laden of de browser showDirectoryPicker kent. Daarom wordt de nep-map vóór het laden
+// klaargezet, de pagina opnieuw geladen en de map gekozen met de knop Map kiezen, zoals een gebruiker dat doet.
+// opties.mapOnleesbaar: namen van mappen die al bij het openen niet te doorlopen zijn (zie window.__mapOnleesbaar);
+// staat 'testmap' (de gekozen map zelf) erbij, dan wacht de test zelf op wat de pagina dan laat zien.
+// Staat er na het openen een vraag (bijvoorbeeld over een reservekopie), dan handelt de test die zelf af.
 async function openMetNepMap(p, bestanden, mappen, opties) {
   const onleesbaar = {}; ((opties && opties.mapOnleesbaar) || []).forEach(function (n) { onleesbaar[n] = true; });
   await p.cdp('Page.addScriptToEvaluateOnNewDocument', { source: NEPMAP + `
     window.__mapOnleesbaar = ${JSON.stringify(onleesbaar)};
-    window.__map = window.__maakNepMap(${JSON.stringify(bestanden)}, ${JSON.stringify(mappen || {})});
+    window.__map = window.__maakNepMap(${JSON.stringify(bestanden || {})}, ${JSON.stringify(mappen || {})});
     window.showDirectoryPicker = async function () { return window.__map; };` });
-  await p.cdp('Page.reload', {}); await p.wacht(1500);
-  await p.evalJs(`WIB.document.kiesMap(); 0`);
-  // v231: ontbreken werkdruk.md of instellingen.md, dan vraagt de pagina eerst of ze die mag aanmaken.
-  // opties.antwoord: 'ja' (aanmaken), 'anders' (andere map kiezen) of 'nee' (annuleren); zonder antwoord blijft de vraag staan.
-  if (opties && opties.antwoord) {
-    for (let i = 0; i < 30 && !(await p.evalJs(`!document.getElementById('vraag').hidden`)); i++) await p.wacht(100);
-    await p.evalJs(`document.getElementById('vraag-${({ ja: 'ja', anders: 'anders', nee: 'nee' })[opties.antwoord]}').click(); 0`);
-  }
-  await p.wacht(1200);
+  await p.evalJs('window.__oudePagina = true; 0');
+  await p.cdp('Page.reload', {});
+  await p.wachtTot("!window.__oudePagina && !!window.__map && document.readyState === 'complete' && !!(window.TIMELINE && window.TIMELINE.tijdlijn)", 20000);
+  await p.evalJs(`document.querySelector('#start [data-act="map-kies"]').click(); 0`);
+  if (!onleesbaar.testmap) await p.wachtTot("document.body.dataset.map === 'schrijven'");
 }
-// Stap 0 van het plan voor de gegevenslaag: één vaste reeks handelingen op de nagebootste map, met de gedeelde functies
-// van de pagina (WIB.hulp.leesBestand, tekstVan, schrijf). Draait ongewijzigd in Node (kernMetMap, tests/gegevens.test.js)
-// en in de browser (tests/gegevensacties.browser.test.js); beide moeten precies dezelfde uitkomst geven. De functie gebruikt
-// niets van buiten zichzelf, want in de browser gaat ze als tekst naar binnen (nepReeks.toString()).
+
+// Eén vaste reeks handelingen op de nagebootste map, via de gegevenslaag van de pagina (TIMELINE.gegevens). Draait
+// ongewijzigd in Node (kernMetMap, tests/gegevens.test.js) en in de browser (tests/tijdlijn.browser.test.js); beide moeten
+// precies dezelfde uitkomst geven, en die ligt vast in tests/gouden/gegevensreeks.json. De functie gebruikt niets van buiten
+// zichzelf, want in de browser gaat ze als tekst naar binnen (nepReeks.toString()).
 // maak(bestanden, mappen) maakt de map (window.__maakNepMap); win is window (in Node: de vm-omgeving).
-async function nepReeks(maak, WIB, win) {
+async function nepReeks(maak, TIMELINE, win) {
   const uit = [];
+  const kopie = function (x) { return x === undefined ? null : JSON.parse(JSON.stringify(x)); };
   const stap = async function (naam, f) {
-    try { const r = await f(); uit.push([naam, r === undefined ? null : r]); } catch (e) { uit.push([naam, 'fout: ' + (e && e.name)]); }
+    try { uit.push([naam, kopie(await f())]); } catch (e) { uit.push([naam, 'fout: ' + (e && e.name)]); }
   };
-  const lees = async function (dir, n) { const r = await WIB.hulp.leesBestand(dir, n); return r ? { tekst: r.tekst, lm: r.lm } : null; };
-  const kopie = function (x) { return JSON.parse(JSON.stringify(x)); };
+  const LF = '# LF\n\n| Taak | Begin | Einde |\n| --- | --- | --- |\n| A | 2027-01 | 2027-03 |\n';
+  const GROOT = '# Groot\n\n' + new Array(31).join('| Taak | 2027-01 | 2027-02 | gepland | | |\n');
   const map = maak({
-    'lf.md': 'a\nb\n', 'crlf.md': 'a\r\nb\r\n', 'gemengd.md': 'a\r\nb\nc\r\n', 'bom.md': '﻿a\nb\n', 'losse-cr.md': 'a\rb\r\n',
-    'tabs.md': '\ta\tb\n', 'zonder-eind.md': 'a\nb', 'leeg.md': '', 'emoji.md': 'Café 😀 ë\n',
+    'lf.md': LF, 'crlf.md': '# CRLF\r\n\r\nvrije tekst\r\n', 'bom.md': '\uFEFF# BOM\n', 'leeg.md': '', 'groot.md': GROOT, 'emoji.md': 'Café 😀 ë\n',
     'ansi.md': { bytes: [0x43, 0x61, 0x66, 0xE9, 0x0A] }, 'utf16.md': { bytes: [0xFF, 0xFE, 0x61, 0x00, 0x0A, 0x00] },
-    'bezet.md': 'BEZET', 'onleesbaar.md': 'ONLEESBAAR', 'a.md': 'boven'
-  }, { notities: { 'a.md': 'onder', 'ONB-001.md': '# ONB-001\n' }, 'notities/ONB-001': { 'offerte.pdf': { bytes: [37, 80, 0, 255] } } });
-  for (const n of ['lf.md', 'crlf.md', 'gemengd.md', 'bom.md', 'losse-cr.md', 'tabs.md', 'zonder-eind.md', 'leeg.md', 'emoji.md', 'ansi.md', 'utf16.md', 'bezet.md', 'onleesbaar.md', 'bestaat-niet.md']) {
-    await stap('lees ' + n, function () { return lees(map, n); });
+    'bezet.md': 'BEZET', 'onleesbaar.md': 'ONLEESBAAR', 'lf.md.concept': 'niet opgeslagen\n', 'notitie.txt': 'geen project\n'
+  }, { archief: { 'oud.md': '# Oud\n' } });
+  const laag = TIMELINE.gegevens.open(map);
+
+  await stap('lijst', function () { return laag.lijst(); });
+  for (const n of ['lf.md', 'crlf.md', 'bom.md', 'leeg.md', 'emoji.md', 'ansi.md', 'utf16.md', 'bezet.md', 'onleesbaar.md', 'bestaat-niet.md', 'archief']) {
+    await stap('lees ' + n, function () { return laag.lees(n); });
   }
-  // schrijven: nieuw, vervangen, achteraan met en zonder voorvoegsel, bytes; de wijzigingstijd loopt op
-  await stap('schrijf nieuw', async function () { const h = await map.getFileHandle('nieuw.md', { create: true }); const f = await WIB.hulp.schrijf(h, 'een\r\n'); return [f.lastModified, f.size]; });
-  await stap('achteraan, voorvoegsel', async function () { const h = await map.getFileHandle('nieuw.md'); await WIB.hulp.schrijf(h, 'twee\n', { achteraan: true, voorvoegsel: '\n' }); return lees(map, 'nieuw.md'); });
-  await stap('achteraan op leeg bestand: geen voorvoegsel', async function () { const h = await map.getFileHandle('leeg.md'); await WIB.hulp.schrijf(h, 'eerste\n', { achteraan: true, voorvoegsel: '\n' }); return lees(map, 'leeg.md'); });
-  await stap('vervangen met BOM', async function () { const h = await map.getFileHandle('lf.md'); await WIB.hulp.schrijf(h, '﻿x\n'); return lees(map, 'lf.md'); });
-  await stap('bytes schrijven', async function () { const h = await map.getFileHandle('b.bin', { create: true }); await WIB.hulp.schrijf(h, new win.Blob([new Uint8Array([1, 2, 255])])); return kopie(map.bestanden['b.bin']); });
-  // fouten
-  await stap('schrijffout', async function () { win.__schrijfFout = { 'crlf.md': true }; try { const h = await map.getFileHandle('crlf.md'); await WIB.hulp.schrijf(h, 'weg'); } finally { win.__schrijfFout = {}; } });
-  await stap('na schrijffout ongewijzigd', function () { return lees(map, 'crlf.md'); });
-  await stap('getFileHandle zonder create', function () { return map.getFileHandle('nee.md').then(function () { return 'gevonden'; }); });
-  // van buitenaf
-  await stap('zetVanBuiten', function () { map.zetVanBuiten('tabs.md', 'buiten\n'); return lees(map, 'tabs.md'); });
-  await stap('zetVanBuiten met tijd', function () { map.zetVanBuiten('tabs.md', 'buiten 2\n', 5000000); return lees(map, 'tabs.md'); });
-  // submappen
-  await stap('submap lezen', async function () { const d = await map.getDirectoryHandle('notities'); return lees(d, 'a.md'); });
-  await stap('dezelfde naam in twee mappen deelt standaard één tijd', async function () {
-    const d = await map.getDirectoryHandle('notities'); await WIB.hulp.schrijf(await d.getFileHandle('a.md'), 'onder 2');
-    return [(await lees(map, 'a.md')).lm === (await lees(d, 'a.md')).lm];
-  });
-  await stap('doorlopen', async function () { const d = await map.getDirectoryHandle('notities'); const it = d.entries(), r = []; for (;;) { const x = await it.next(); if (x.done) break; r.push([x.value[0], x.value[1].kind]); } return r; });
-  await stap('map aanmaken en erin schrijven', async function () { const d = await map.getDirectoryHandle('nieuwe-map', { create: true }); await WIB.hulp.schrijf(await d.getFileHandle('x.md', { create: true }), 'x'); return kopie(map.inMap('nieuwe-map')); });
-  await stap('niet-lege map weghalen zonder recursive', async function () { await map.removeEntry('nieuwe-map'); });
-  await stap('niet-lege map weghalen met recursive', async function () { await map.removeEntry('nieuwe-map', { recursive: true }); return map.inMap('nieuwe-map'); });
-  await stap('verwijderfout', async function () { win.__verwijderFout = { 'a.md': true }; try { await map.removeEntry('a.md'); } finally { win.__verwijderFout = {}; } });
-  await stap('bestand weghalen', async function () { await map.removeEntry('a.md'); return lees(map, 'a.md'); });
-  await stap('weghalen wat niet bestaat', async function () { await map.removeEntry('a.md'); });
-  await stap('onleesbare map doorlopen', async function () { win.__mapOnleesbaar = { notities: true }; try { const d = await map.getDirectoryHandle('notities'); await d.entries().next(); } finally { win.__mapOnleesbaar = {}; } });
-  // de uitbreidingen van stap 0
-  await stap('logboek', async function () {
-    win.__nepLog = [];
-    try { await lees(map, 'emoji.md'); const d = await map.getDirectoryHandle('notities'); await WIB.hulp.schrijf(await d.getFileHandle('ONB-001.md'), 'n', { achteraan: true }); return kopie(win.__nepLog); } finally { win.__nepLog = undefined; }
-  });
-  await stap('afkap', async function () { win.__nepAfkap = { 'notities/ONB-001.md': 3 }; try { const d = await map.getDirectoryHandle('notities'); await WIB.hulp.schrijf(await d.getFileHandle('ONB-001.md'), '123456'); return lees(d, 'ONB-001.md'); } finally { win.__nepAfkap = undefined; } });
-  await stap('haak gooit bij close', async function () { win.__nepHaak = async function (m, p) { if (m === 'close' && p === 'emoji.md') throw new win.DOMException('x', 'NoModificationAllowedError'); }; try { await WIB.hulp.schrijf(await map.getFileHandle('emoji.md'), 'weg'); } finally { win.__nepHaak = undefined; } });
-  await stap('tijd per pad', async function () {
-    win.__nepTijdPerPad = true;
-    try { const d = await map.getDirectoryHandle('notities'); await WIB.hulp.schrijf(await map.getFileHandle('a.md', { create: true }), 'boven 2'); return [(await lees(map, 'a.md')).lm === (await lees(d, 'a.md')).lm]; } finally { win.__nepTijdPerPad = undefined; }
-  });
+  // schrijven: nieuw, ongewijzigd, met de juiste basis; regeleinden en een BOM blijven
+  await stap('schrijf nieuw', function () { return laag.schrijf('nieuw.md', '# Nieuw\n', { basis: null }); });
+  await stap('zonder basis op een bestaand bestand: conflict', function () { return laag.schrijf('lf.md', 'x\n', {}); });
+  await stap('dezelfde tekst: ongewijzigd, ook met een verkeerde basis', function () { return laag.schrijf('nieuw.md', '# Nieuw\n', { basis: 'iets anders' }); });
+  await stap('met de juiste basis', function () { return laag.schrijf('nieuw.md', '# Nieuw\n\ntekst\n', { basis: '# Nieuw\n' }); });
+  await stap('CRLF blijft', async function () { await laag.schrijf('crlf.md', '# CRLF\r\n\r\nvrije tekst\r\nmeer\r\n', { basis: '# CRLF\r\n\r\nvrije tekst\r\n' }); return laag.lees('crlf.md'); });
+  await stap('BOM blijft', async function () { await laag.schrijf('bom.md', '\uFEFF# BOM\n\nx\n', { basis: '\uFEFF# BOM\n' }); return laag.lees('bom.md'); });
+  await stap('een leeg bestand vullen', function () { return laag.schrijf('leeg.md', '# Leeg\n', { basis: '' }); });
+  // van buitenaf gewijzigd of verwijderd: nooit stil overschrijven
+  await stap('van buitenaf gewijzigd: conflict', function () { map.zetVanBuiten('lf.md', 'buiten\n'); return laag.schrijf('lf.md', 'mijn\n', { basis: LF }); });
+  await stap('na het conflict staat de versie van buiten er nog', function () { return laag.lees('lf.md'); });
+  await stap('met wat er nu staat als basis', function () { return laag.schrijf('lf.md', 'mijn\n', { basis: 'buiten\n' }); });
+  await stap('van buitenaf verwijderd: conflict met null', async function () { await map.removeEntry('emoji.md'); return laag.schrijf('emoji.md', 'x\n', { basis: 'Café 😀 ë\n' }); });
+  // de rem op leegmaken
+  await stap('leegmaken: geweigerd', function () { return laag.schrijf('groot.md', '', { basis: GROOT }); });
+  await stap('bijna leegmaken: geweigerd', function () { return laag.schrijf('groot.md', '# Groot\n', { basis: GROOT }); });
+  await stap('bijna leegmaken met magLeeg', function () { return laag.schrijf('groot.md', '# Groot\n', { basis: GROOT, magLeeg: true }); });
+  // een leesfout is geen leeg bestand: wat niet te lezen is, wordt niet overschreven
+  await stap('onleesbaar niet overschrijven', function () { return laag.schrijf('onleesbaar.md', 'x\n', { basis: null }); });
+  await stap('bezet niet overschrijven', function () { return laag.schrijf('bezet.md', 'x\n', { basis: '' }); });
+  await stap('geen UTF-8 niet overschrijven', function () { return laag.schrijf('ansi.md', 'x\n', { eigen: true }); });
+  await stap('geen UTF-8 staat er nog', function () { return map.bestanden['ansi.md']; });
+  // schrijffouten
+  await stap('schrijffout', async function () { win.__schrijfFout = { 'nieuw.md': true }; try { return await laag.schrijf('nieuw.md', 'weg\n', { basis: '# Nieuw\n\ntekst\n' }); } finally { win.__schrijfFout = {}; } });
+  await stap('na de schrijffout ongewijzigd', function () { return laag.lees('nieuw.md'); });
+  await stap('schrijffout bij een nieuw bestand', async function () { win.__schrijfFout = { 'vers.md': true }; try { return await laag.schrijf('vers.md', 'x\n', { basis: null }); } finally { win.__schrijfFout = {}; } });
+  await stap('er blijft geen leeg bestand achter', function () { return laag.lees('vers.md'); });
+  // teruglezen en vergelijken: __nepAfkap laat close slagen met te weinig tekens; de haak zet dat na n keer sluiten uit
+  const afkap = async function (aantal, tekst) {
+    let n = 0;
+    win.__nepAfkap = { 'nieuw.md': 3 };
+    win.__nepHaak = async function (moment, pad) { if (moment === 'close' && pad === 'nieuw.md' && ++n === aantal) win.__nepAfkap = undefined; };
+    try { return [await laag.schrijf('nieuw.md', tekst, { basis: '# Nieuw\n\ntekst\n' }), await laag.lees('nieuw.md')]; } finally { win.__nepAfkap = undefined; win.__nepHaak = undefined; }
+  };
+  await stap('afgekapt, twee keer: de oude inhoud terug', function () { return afkap(3, 'afgekapt\n'); });
+  await stap('afgekapt, blijvend: niet hersteld', function () { return afkap(99, 'afgekapt\n'); });
+  await stap('herstel na het afkappen', function () { return laag.schrijf('nieuw.md', '# Nieuw\n\ntekst\n', { eigen: true }); });
+  await stap('afgekapt, één keer: de tweede poging slaagt', function () { return afkap(2, 'tweede poging\n'); });
+  // hulpbestanden van de pagina zelf, en verwijderen
+  await stap('eigen: zonder vergelijking', function () { return laag.schrijf('lf.md.concept', 'concept 2\n', { eigen: true }); });
+  await stap('verwijder met een verkeerde basis: conflict', function () { return laag.verwijder('notitie.txt', { basis: 'anders' }); });
+  await stap('verwijder met de juiste basis', function () { return laag.verwijder('notitie.txt', { basis: 'geen project\n' }); });
+  await stap('verwijder wat niet bestaat', function () { return laag.verwijder('notitie.txt', { basis: 'geen project\n' }); });
+  await stap('verwijder eigen', function () { return laag.verwijder('lf.md.concept', { eigen: true }); });
+  await stap('verwijderfout', async function () { win.__verwijderFout = { 'leeg.md': true }; try { return await laag.verwijder('leeg.md', { basis: '# Leeg\n' }); } finally { win.__verwijderFout = {}; } });
+  await stap('verwijder onleesbaar: niet', function () { return laag.verwijder('onleesbaar.md', { eigen: true }); });
+  // om de beurt per bestand: de tweede ziet wat de eerste schreef
+  await stap('om de beurt', function () { return Promise.all([laag.schrijf('rij.md', 'een\n', { basis: null }), laag.schrijf('rij.md', 'twee\n', { basis: null }), laag.lees('rij.md')]); });
+  await stap('logboek van één schrijfactie', async function () { win.__nepLog = []; try { await laag.schrijf('log.md', 'x\n', { basis: null }); return win.__nepLog; } finally { win.__nepLog = undefined; } });
+  // alleen lezen, en een map die niet te doorlopen is
+  await stap('alleen lezen', async function () { const lees = TIMELINE.gegevens.open(map, { alleenLezen: true }); return [await lees.schrijf('rij.md', 'x\n', { basis: 'een\n' }), await lees.verwijder('rij.md', { eigen: true }), await lees.lees('rij.md')]; });
+  await stap('map niet te doorlopen', async function () { win.__mapOnleesbaar = { testmap: true }; try { return await laag.lijst(); } finally { win.__mapOnleesbaar = {}; } });
+  await stap('lijst aan het eind', function () { return laag.lijst(); });
+
   const sorteer = function (o) { return Object.keys(o).sort().reduce(function (u, k) { u[k] = o[k]; return u; }, {}); };
-  return { stappen: uit, bestanden: sorteer(kopie(map.bestanden)), notities: sorteer(kopie(map.inMap('notities'))), bijlagen: kopie(map.inMap('notities/ONB-001')), geschreven: kopie(win.__geschreven) };
+  return { stappen: uit, bestanden: sorteer(kopie(map.bestanden)), geschreven: kopie(win.__geschreven) };
 }
 module.exports = { NEPMAP: NEPMAP, openMetNepMap: openMetNepMap, nepReeks: nepReeks };

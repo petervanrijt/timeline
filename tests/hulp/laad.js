@@ -1,40 +1,24 @@
 'use strict';
-// Hulp voor de tests: leest index.html (tot v358 werkdruk-in-beeld.html), haalt de scripts eruit en voert ze uit in een
-// afgeschermde Node-omgeving (vm). Er is geen browser, jsdom of ander extern pakket nodig.
+// Hulp voor de tests: leest timeline.html, haalt de scripts eruit en voert ze uit in een afgeschermde Node-omgeving (vm).
+// Er is geen browser, jsdom of ander extern pakket nodig.
 //
 // - html()          : de volledige tekst van het HTML-bestand
 // - scripts()       : alle uitvoerbare <script>-blokken als { deel, attrs, code, regel }
-// - kern()          : een omgeving met alleen de DOM-vrije delen (gedeeld, rekenkern en de *-kern-blokken);
-//                     geeft { ctx, WIB, haal(naam) } terug. haal('parseMarkdown') haalt een naam uit de
-//                     rekenkern (die declareert zijn namen op het hoogste niveau van het script).
-// - kernMetMap(b, m): als kern(), met de nagebootste map uit nepmap.js erin (stap 0 van het plan voor de gegevenslaag);
-//                     geeft { ctx, WIB, map, gewoon } terug
-// - nepDom()        : een toegeeflijke nep-DOM, waarmee de complete pagina kan worden opgebouwd (rooktest).
+// - kern()          : een omgeving met alleen de DOM-vrije delen (KERN_DELEN); geeft { ctx, TIMELINE, haal(naam) } terug.
+//                     TIMELINE is omhuld: uitkomsten zijn gewone Node-objecten (voor assert.deepEqual).
+// - kernMetMap(b, m): als kern(), met de nagebootste map uit nepmap.js erin; geeft { ctx, TIMELINE, map, gewoon } terug.
+//                     TIMELINE is hier niet omhuld; zet een uitkomst zelf om met gewoon().
+// - pagina()        : de complete pagina, opgebouwd in een toegeeflijke nep-DOM (rooktest); geeft { ctx, TIMELINE, element }.
+// - nepDom()        : de nep-DOM zelf.
 
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-// WIB_BESTAND: een ander HTML-bestand testen (bijvoorbeeld een kopie); standaard het bestand in de projectmap
-const BESTAND = process.env.WIB_BESTAND || path.join(__dirname, '..', '..', 'index.html');
+// TIMELINE_BESTAND: een ander HTML-bestand testen (bijvoorbeeld een kopie van de vorige versie); standaard het bestand in de projectmap
+const BESTAND = process.env.TIMELINE_BESTAND || path.join(__dirname, '..', '..', 'timeline.html');
+const NAAM = path.basename(BESTAND);
 let cache = null;
-
-// WIB_DEKKING=<map> (24 november 2026): meet welke code de tests in dit proces uitvoeren (V8, blokdetail, via de inspector
-// in dit proces) en schrijf dat bij het einde van het proces naar <map> (zie tests/hulp/dekking.js). Zonder de variabele
-// gebeurt hier niets. Dekt alles wat met vm onder de naam "index.html#<deel>" draait (laad.js, laden.test.js).
-if (process.env.WIB_DEKKING) {
-  const dekking = require('./dekking');
-  const sessie = new (require('node:inspector').Session)();
-  sessie.connect();
-  sessie.post('Profiler.enable');
-  sessie.post('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
-  // de inspector antwoordt in hetzelfde proces synchroon, dus dit kan nog in process.on('exit')
-  dekking.bijAfsluiten(function () {
-    let r = null;
-    sessie.post('Profiler.takePreciseCoverage', function (e, res) { if (!e) r = res; });
-    if (r) dekking.verwerk('node', r.result); else dekking.verloren('node: geen opname bij afsluiten');
-  });
-}
 
 function html() {
   if (cache === null) cache = fs.readFileSync(BESTAND, 'utf8');
@@ -55,8 +39,19 @@ function scripts() {
   return uit;
 }
 
-// Minimale omgeving voor de DOM-vrije delen. Het gedeelde script (WIB.venster, WIB.bewaking) meldt bij het
-// laden alleen luisteraars en een timer aan; die worden hier opgevangen en doen niets.
+// De klok van de tests: 29 november 2026, 12:00 (dezelfde als in tests/hulp/browser.js). new Date() zonder argumenten geeft
+// dit moment; met argumenten werkt Date gewoon.
+const KLOK_BASIS = [2026, 10, 29, 12, 0, 0];
+class VasteDate extends Date {
+  constructor() {
+    if (arguments.length) super(...arguments);
+    else super(KLOK_BASIS[0], KLOK_BASIS[1], KLOK_BASIS[2], KLOK_BASIS[3], KLOK_BASIS[4], KLOK_BASIS[5]);
+  }
+  static now() { return new VasteDate().getTime(); }
+}
+
+// Minimale omgeving voor de DOM-vrije delen. setTimeout en setInterval doen hier niets: de functie die je meegeeft wordt
+// nooit aangeroepen. Kerncode die op een timer wacht, krijgt in een test een eigen klok of timer mee.
 function minimaleOmgeving() {
   const document = {
     addEventListener: function () { }, removeEventListener: function () { },
@@ -73,18 +68,18 @@ function minimaleOmgeving() {
   return ctx;
 }
 
-// v284: gegevens-kern (de gegevenslaag) staat na gedeeld; het wordt alleen geladen als het bestaat, zodat een kopie van een
-// oudere versie (WIB_BESTAND) nog te testen is
-const KERN_DELEN = ['gedeeld', 'gegevens-kern', 'rekenkern', 'document-kern', 'werkdruk-kern', 'notities-kern'];
-const ALS_HET_BESTAAT = ['gegevens-kern'];
+// De kernen, in de volgorde van het HTML-bestand. Een nieuwe kern komt hier bij, en in de uitkomst van kern().
+// ALS_HET_BESTAAT: delen die mogen ontbreken, zodat een kopie van een oudere versie (TIMELINE_BESTAND) testbaar blijft.
+const KERN_DELEN = ['gedeeld', 'gegevens-kern', 'tijdlijn-kern'];
+const ALS_HET_BESTAAT = [];
 
 function laadKern(ctx) {
   const alle = scripts();
   KERN_DELEN.forEach(function (deel) {
     const s = alle.find(function (x) { return x.deel === deel; });
     if (!s && ALS_HET_BESTAAT.indexOf(deel) >= 0) return;
-    if (!s) throw new Error('script met data-deel="' + deel + '" niet gevonden in index.html');
-    vm.runInContext(s.code, ctx, { filename: 'index.html#' + deel, lineOffset: s.regel - 1 });
+    if (!s) throw new Error('script met data-deel="' + deel + '" niet gevonden in ' + NAAM);
+    vm.runInContext(s.code, ctx, { filename: NAAM + '#' + deel, lineOffset: s.regel - 1 });
   });
 }
 
@@ -93,17 +88,16 @@ function kern() {
   laadKern(ctx);
   return {
     ctx: ctx,
-    WIB: { kern: { document: omhul(ctx.WIB.kern.document), werkdruk: omhul(ctx.WIB.kern.werkdruk), notities: omhul(ctx.WIB.kern.notities) }, hulp: omhul(ctx.WIB.hulp) },
+    TIMELINE: { kern: { tijdlijn: omhul(ctx.TIMELINE.kern.tijdlijn) }, hulp: omhul(ctx.TIMELINE.hulp), gegevens: omhul(ctx.TIMELINE.gegevens) },
     haal: function (naam) { return omhul(vm.runInContext(naam, ctx)); }
   };
 }
 
-// Stap 0 van het plan voor de gegevenslaag: dezelfde omgeving als kern(), met de nagebootste map uit tests/hulp/nepmap.js
-// erin (ongewijzigd, dezelfde tekst als in de browser). Daarvoor zijn DOMException en de echte Blob nodig; de Blob van
-// minimaleOmgeving kan niets. WIB is hier niet omhuld (ctx.WIB), zodat objecten met functies bruikbaar blijven; zet een
-// uitkomst met gewoon() om naar gewone Node-objecten voor assert.deepEqual.
-// bestanden en mappen: zoals bij openMetNepMap. Geeft { ctx, WIB, map, gewoon } terug; ctx.window is ctx, dus
-// ctx.__nepHaak, ctx.__nepLog, ctx.__nepAfkap, ctx.__schrijfFout enzovoort werken zoals window.… in de browser.
+// Dezelfde omgeving als kern(), met de nagebootste map uit tests/hulp/nepmap.js erin (dezelfde tekst als in de browser).
+// Daarvoor zijn DOMException en de echte Blob nodig; de Blob van minimaleOmgeving kan niets. TIMELINE is hier niet omhuld,
+// zodat objecten met functies bruikbaar blijven; zet een uitkomst met gewoon() om naar gewone Node-objecten.
+// bestanden en mappen: zoals bij openMetNepMap. ctx.window is ctx, dus ctx.__nepHaak, ctx.__nepLog, ctx.__nepAfkap,
+// ctx.__schrijfFout enzovoort werken zoals window.… in de browser.
 function kernMetMap(bestanden, mappen) {
   const { NEPMAP } = require('./nepmap');
   const ctx = vm.createContext(Object.assign(minimaleOmgeving(), { DOMException: DOMException, Blob: Blob }));
@@ -112,7 +106,26 @@ function kernMetMap(bestanden, mappen) {
   vm.runInContext(NEPMAP, ctx, { filename: 'tests/hulp/nepmap.js#NEPMAP' });
   // de bestanden gaan als JSON naar binnen, net als in de browser (openMetNepMap)
   const map = vm.runInContext('window.__maakNepMap(' + JSON.stringify(bestanden || {}) + ', ' + JSON.stringify(mappen || {}) + ')', ctx);
-  return { ctx: ctx, WIB: ctx.WIB, map: map, gewoon: gewoon };
+  return { ctx: ctx, TIMELINE: ctx.TIMELINE, map: map, gewoon: gewoon };
+}
+
+// De complete pagina in een nep-DOM, met de vaste klok. element(id) geeft het nep-element met die id (steeds hetzelfde),
+// zodat een test kan nalezen wat de pagina erin zette (innerHTML, textContent, hidden). Met opties.metMap komt ook de
+// nagebootste map erin (ctx.__maakNepMap).
+function pagina(opties) {
+  const nep = nepDom(), elementen = {};
+  const document = nep();
+  const element = function (id) { if (!elementen[id]) elementen[id] = nep(); return elementen[id]; };
+  document.getElementById = element;
+  document.querySelector = function () { return nep(); };
+  document.addEventListener = function () { };
+  const ctx = vm.createContext(Object.assign(minimaleOmgeving(), {
+    document: document, Date: VasteDate, DOMException: DOMException, Blob: Blob, addEventListener: function () { }
+  }));
+  ctx.window = ctx;
+  if (opties && opties.metMap) vm.runInContext(require('./nepmap').NEPMAP, ctx, { filename: 'tests/hulp/nepmap.js#NEPMAP' });
+  scripts().forEach(function (s) { vm.runInContext(s.code, ctx, { filename: NAAM + '#' + (s.deel || 'zonder-deel'), lineOffset: s.regel - 1 }); });
+  return { ctx: ctx, TIMELINE: ctx.TIMELINE, document: document, element: element };
 }
 
 // Objecten uit de vm-omgeving hebben eigen prototypes (Array, Object), waardoor assert.deepEqual ze afwijst.
@@ -142,11 +155,10 @@ function omhul(x) {
 // dat ook als functie of constructor te gebruiken is. Daarmee kan de hele pagina in Node worden opgebouwd;
 // een fout bij het opbouwen (bijvoorbeeld een naam die niet bestaat) wordt zo zichtbaar.
 function nepDom() {
-  const opgeslagen = new WeakMap();
   function nep() {
     const eigen = {};
     const doel = function () { };
-    const p = new Proxy(doel, {
+    return new Proxy(doel, {
       get: function (t, k) {
         if (k in eigen) return eigen[k];
         if (k === Symbol.toPrimitive) return function (hint) { return hint === 'number' ? 0 : ''; };
@@ -164,10 +176,8 @@ function nepDom() {
       apply: function () { return nep(); },
       construct: function () { return nep(); }
     });
-    opgeslagen.set(p, eigen);
-    return p;
   }
   return nep;
 }
 
-module.exports = { html: html, scripts: scripts, kern: kern, kernMetMap: kernMetMap, nepDom: nepDom, minimaleOmgeving: minimaleOmgeving, BESTAND: BESTAND };
+module.exports = { html: html, scripts: scripts, kern: kern, kernMetMap: kernMetMap, pagina: pagina, nepDom: nepDom, minimaleOmgeving: minimaleOmgeving, BESTAND: BESTAND, NAAM: NAAM, KLOK_BASIS: KLOK_BASIS };
