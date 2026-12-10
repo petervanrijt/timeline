@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Timeline</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --tekst-11: 11px;
+  --tekst-12: 12px;
+  --tekst-13: 13px;
+  --tekst-14: 14px;
+  --tekst-16: 16px;
+  --tekst-18: 18px;
+  --tekst-22: 22px;
+  --r1: 4px;
+  --r2: 8px;
+  --r3: 12px;
+  --r4: 16px;
+  --r5: 24px;
+  --rond: 6px;
+  --rond-groot: 10px;
+  --naam-breedte: 260px;
+  --kolom-min: 30px;
+  --bg: #f3f5f8;
+  --vlak: #ffffff;
+  --vlak-hover: #eef2f6;
+  --invoer: #ffffff;
+  --tekst: #1b2733;
+  --zacht: #5b6b7c;
+  --lijn: #dfe5ec;
+  --lijn-sterk: #b7c2ce;
+  --accent: #1f5fbf;
+  --accent-hover: #184e9f;
+  --accent-tekst: #ffffff;
+  --accent-zacht: #e4edfa;
+  --accent-donker: #174a96;
+  --gevaar: #b3261e;
+  --gevaar-hover: #8f1e18;
+  --gevaar-tekst: #ffffff;
+  --vandaag: #d9480f;
+  --gepland-vlak: #e6ebf2;
+  --gepland-rand: #8c9fb8;
+  --gepland-tekst: #2b3f58;
+  --bezig-vlak: #1f5fbf;
+  --bezig-rand: #1f5fbf;
+  --bezig-tekst: #ffffff;
+  --klaar-vlak: #2b7a57;
+  --klaar-rand: #2b7a57;
+  --klaar-tekst: #ffffff;
+  --schaduw: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 16px rgba(16, 24, 40, .06);
+  --schaduw-groot: 0 12px 40px rgba(16, 24, 40, .28);
+  --sluier: rgba(16, 24, 40, .45);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { height: 100%; }
+body { margin: 0; min-height: 100%; display: flex; flex-direction: column; background: var(--bg); color: var(--tekst); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: var(--tekst-14); line-height: 1.45; }
+h1, h2, h3, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.zacht { color: var(--zacht); }
+body[data-browser="map"] .alleen-bestanden { display: none; }
+body[data-browser="bestanden"] .alleen-map { display: none; }
+
+.balk { display: flex; align-items: center; gap: var(--r3); padding: var(--r2) var(--r4); background: var(--vlak); border-bottom: 1px solid var(--lijn); }
+.merk { display: flex; align-items: center; gap: var(--r2); font-size: var(--tekst-16); font-weight: 650; }
+.merk svg { width: 22px; height: 22px; color: var(--accent); }
+.melding { flex: 1; min-width: 0; text-align: right; color: var(--zacht); font-size: var(--tekst-13); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.melding.fout { color: var(--gevaar); font-weight: 600; }
+
+.knop { display: inline-flex; align-items: center; justify-content: center; gap: var(--r1); min-height: 32px; padding: 0 var(--r3); border: 1px solid var(--lijn-sterk); border-radius: var(--rond); background: var(--vlak); cursor: pointer; white-space: nowrap; }
+.knop:hover { background: var(--vlak-hover); }
+.knop:disabled { opacity: .45; cursor: default; }
+.knop.primair { background: var(--accent); border-color: var(--accent); color: var(--accent-tekst); font-weight: 600; }
+.knop.primair:hover { background: var(--accent-hover); }
+.knop.gevaar { background: var(--gevaar); border-color: var(--gevaar); color: var(--gevaar-tekst); font-weight: 600; }
+.knop.gevaar:hover { background: var(--gevaar-hover); }
+.knop.stil { border-color: transparent; background: transparent; color: var(--zacht); }
+.knop.stil:hover { background: var(--vlak-hover); color: var(--tekst); }
+.knop.links { margin-right: auto; }
+
+.indeling { flex: 1; display: flex; min-height: 0; }
+.zijbalk { flex: 0 0 240px; display: flex; flex-direction: column; gap: var(--r3); padding: var(--r4); background: var(--vlak); border-right: 1px solid var(--lijn); }
+.zijbalk h2 { font-size: var(--tekst-12); text-transform: uppercase; letter-spacing: .06em; color: var(--zacht); }
+.mapnaam { font-size: var(--tekst-12); color: var(--zacht); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.projectlijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.projectknop { display: flex; align-items: center; gap: var(--r2); width: 100%; padding: var(--r2) var(--r3); border: 0; border-radius: var(--rond); background: transparent; text-align: left; cursor: pointer; }
+.projectknop:hover { background: var(--vlak-hover); }
+.projectknop.actief { background: var(--accent-zacht); color: var(--accent-donker); font-weight: 600; }
+.projectknop.onleesbaar { color: var(--zacht); font-style: italic; cursor: default; }
+.projectnaam { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stip { color: var(--vandaag); font-size: var(--tekst-11); }
+.zijbalk-acties { margin-top: auto; display: flex; flex-direction: column; gap: var(--r2); }
+
+main { flex: 1; min-width: 0; padding: var(--r5); }
+.kaart { background: var(--vlak); border: 1px solid var(--lijn); border-radius: var(--rond-groot); box-shadow: var(--schaduw); }
+.start { max-width: 560px; margin: 8vh auto 0; padding: var(--r5); display: flex; flex-direction: column; gap: var(--r3); }
+.start h1 { font-size: var(--tekst-22); line-height: 1.2; }
+.start-keuze { display: flex; flex-direction: column; align-items: flex-start; gap: var(--r2); }
+.let-op { padding: var(--r2) var(--r3); border-left: 3px solid var(--vandaag); background: var(--vlak-hover); border-radius: var(--rond); }
+.projectkop { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--r3) var(--r4); margin-bottom: var(--r4); }
+.projectkop-tekst { flex: 1; min-width: 200px; }
+.projectkop h1 { font-size: var(--tekst-22); line-height: 1.2; }
+.projectacties { display: flex; flex-wrap: wrap; align-items: center; gap: var(--r2); }
+.schakel { display: inline-flex; border: 1px solid var(--lijn-sterk); border-radius: var(--rond); overflow: hidden; }
+.schakel button { min-height: 30px; padding: 0 var(--r3); border: 0; background: var(--vlak); cursor: pointer; }
+.schakel button[aria-pressed="true"] { background: var(--accent); color: var(--accent-tekst); font-weight: 600; }
+
+.tl-rol { overflow-x: auto; }
+.tl { position: relative; min-width: calc(var(--naam-breedte) + var(--tl-kolommen) * var(--kolom-min)); }
+.tl[data-weergave="kwartalen"] { --kolom-min: 56px; }
+.tl-kop, .tl-rij { display: flex; }
+.tl-hoek, .tl-naam { flex: 0 0 var(--naam-breedte); position: sticky; left: 0; z-index: 2; min-width: 0; padding: var(--r2) var(--r3); background: var(--vlak); border-right: 1px solid var(--lijn-sterk); }
+.tl-hoek { display: flex; align-items: flex-end; border-bottom: 1px solid var(--lijn-sterk); border-top-left-radius: var(--rond-groot); font-size: var(--tekst-12); text-transform: uppercase; letter-spacing: .06em; color: var(--zacht); }
+.tl-schaal { flex: 1; min-width: 0; border-bottom: 1px solid var(--lijn-sterk); }
+.tl-jaren, .tl-kolommen { display: flex; position: relative; }
+.tl-jaar { flex: 1 0 0; min-width: 0; padding: var(--r2) var(--r2) 0; border-left: 1px solid var(--lijn-sterk); font-weight: 650; }
+.tl-jaar:first-child, .tl-kolom:first-child { border-left-color: transparent; }
+.tl-kolom { flex: 1 0 0; min-width: 0; padding: 2px 0 var(--r1); border-left: 1px solid var(--lijn); text-align: center; font-size: var(--tekst-12); color: var(--zacht); overflow: hidden; }
+.tl-kolom.nu { color: var(--vandaag); font-weight: 700; }
+.tl-rij { min-height: 54px; border-bottom: 1px solid var(--lijn); }
+.tl-rij:last-child { border-bottom: 0; }
+.tl-rij:last-child .tl-naam { border-bottom-left-radius: var(--rond-groot); }
+.tl-naam { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; }
+.tl-taak { max-width: 100%; padding: 0; border: 0; background: none; text-align: left; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.tl-taak { cursor: pointer; }
+button.tl-taak:hover { color: var(--accent); text-decoration: underline; }
+.tl-meta { display: flex; align-items: center; gap: var(--r2); max-width: 100%; font-size: var(--tekst-12); color: var(--zacht); }
+.tl-wanneer, .tl-eigenaar, .tl-toelichting { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-wanneer + .tl-eigenaar::before { content: "· "; }
+.tl-toelichting { max-width: 100%; font-size: var(--tekst-12); color: var(--zacht); }
+.status-gepland { --s-vlak: var(--gepland-vlak); --s-rand: var(--gepland-rand); --s-tekst: var(--gepland-tekst); }
+.status-bezig { --s-vlak: var(--bezig-vlak); --s-rand: var(--bezig-rand); --s-tekst: var(--bezig-tekst); }
+.status-klaar { --s-vlak: var(--klaar-vlak); --s-rand: var(--klaar-rand); --s-tekst: var(--klaar-tekst); }
+.status { flex: none; padding: 0 var(--r2); border: 1px solid var(--s-rand); border-radius: 999px; background: var(--s-vlak); color: var(--s-tekst); font-size: var(--tekst-11); font-weight: 600; line-height: 1.6; }
+.tl-spoor { flex: 1; min-width: 0; position: relative; background-image: linear-gradient(to right, var(--lijn-sterk) 1px, transparent 1px), linear-gradient(to right, var(--lijn) 1px, transparent 1px); background-size: calc(100% / var(--tl-jaren)) 100%, calc(100% / var(--tl-kolommen)) 100%; }
+.tl.met-vandaag .tl-spoor::before, .tl.met-vandaag .tl-kolommen::before { content: ""; position: absolute; top: 0; bottom: -1px; left: var(--tl-vandaag); width: 2px; margin-left: -1px; background: var(--vandaag); z-index: 1; }
+/* De periode staat alleen in de balk als ze past: past ze niet naast het onzichtbare blokje van ::before, dan valt ze naar een
+   tweede regel, en die valt buiten de balk. */
+.tl-balk { position: absolute; top: 50%; height: 24px; margin-top: -12px; min-width: 6px; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; padding: 0 var(--r2); border: 1px solid var(--s-rand); border-radius: 5px; background: var(--s-vlak); color: var(--s-tekst); font-size: var(--tekst-12); font-weight: 600; white-space: nowrap; overflow: hidden; }
+.tl-balk::before { content: ""; width: 0; height: 22px; }
+.tl-balk[data-act] { cursor: pointer; }
+.tl-balk span { flex: none; }
+.tl-fout { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; padding: 0 var(--r3); color: var(--gevaar); font-size: var(--tekst-12); }
+.tl-leeg { padding: var(--r5); text-align: center; color: var(--zacht); }
+.legenda { display: flex; flex-wrap: wrap; align-items: center; gap: var(--r2) var(--r4); margin-top: var(--r3); font-size: var(--tekst-12); color: var(--zacht); }
+.legenda-vandaag::before { content: ""; display: inline-block; width: 2px; height: 14px; margin-right: var(--r2); background: var(--vandaag); vertical-align: middle; }
+
+dialog { width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--lijn); border-radius: var(--rond-groot); background: var(--vlak); color: var(--tekst); box-shadow: var(--schaduw-groot); }
+dialog.breed { width: min(760px, calc(100vw - 32px)); }
+dialog::backdrop { background: var(--sluier); }
+.venster { display: flex; flex-direction: column; gap: var(--r3); padding: var(--r5); }
+.venster h2 { font-size: var(--tekst-18); line-height: 1.25; }
+.venster-knoppen { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--r2); margin-top: var(--r2); }
+.veld { display: flex; flex-direction: column; gap: var(--r1); min-width: 0; }
+.veld label { font-size: var(--tekst-13); font-weight: 600; }
+.veld input, .veld select, .veld textarea { min-height: 34px; padding: var(--r1) var(--r2); border: 1px solid var(--lijn-sterk); border-radius: var(--rond); background: var(--invoer); }
+.veld [aria-invalid="true"] { border-color: var(--gevaar); }
+.veld-rij { display: flex; gap: var(--r3); }
+.veld-rij > .veld { flex: 1; }
+.periode { display: flex; gap: var(--r2); }
+.periode select { flex: 1; min-width: 0; }
+.periode input { width: 84px; }
+.formfout { min-height: 1.45em; color: var(--gevaar); font-size: var(--tekst-13); }
+.tekstblok h3 { margin-top: var(--r2); font-size: var(--tekst-14); }
+.tekstblok ul { margin: 0; padding-left: var(--r5); }
+.tekstblok li { margin: var(--r1) 0; }
+.tekstblok pre { margin: 0; padding: var(--r3); overflow-x: auto; border: 1px solid var(--lijn); border-radius: var(--rond); background: var(--bg); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--tekst-12); }
+.tekstblok code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--tekst-13); }
+.release h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--r2); font-size: var(--tekst-14); }
+.release .versie { padding: 0 var(--r2); border-radius: 999px; background: var(--accent-zacht); color: var(--accent-donker); font-size: var(--tekst-12); }
+.release .datum { margin-left: auto; color: var(--zacht); font-size: var(--tekst-12); font-weight: 400; }
+.soort { margin-right: var(--r1); padding: 0 var(--r2); border: 1px solid var(--lijn-sterk); border-radius: 999px; font-size: var(--tekst-11); font-weight: 600; }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f151c;
+    --vlak: #18212b;
+    --vlak-hover: #212d3a;
+    --invoer: #111922;
+    --tekst: #e6ebf1;
+    --zacht: #9aa8b8;
+    --lijn: #2a3643;
+    --lijn-sterk: #435366;
+    --accent: #6ea8ff;
+    --accent-hover: #8dbbff;
+    --accent-tekst: #0b1420;
+    --accent-zacht: #1d3354;
+    --accent-donker: #b9d4ff;
+    --gevaar: #ff8a80;
+    --gevaar-hover: #ffa49c;
+    --gevaar-tekst: #2a0b08;
+    --vandaag: #ff922b;
+    --gepland-vlak: #263444;
+    --gepland-rand: #6a819c;
+    --gepland-tekst: #d5deea;
+    --bezig-vlak: #2f6fd6;
+    --bezig-rand: #5c93ea;
+    --bezig-tekst: #ffffff;
+    --klaar-vlak: #23704f;
+    --klaar-rand: #3f9a74;
+    --klaar-tekst: #ffffff;
+    --schaduw: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
+    --schaduw-groot: 0 12px 40px rgba(0, 0, 0, .6);
+    --sluier: rgba(0, 0, 0, .6);
+  }
+}
+@media (max-width: 720px) {
+  :root { --naam-breedte: 170px; }
+  .balk { flex-wrap: wrap; padding: var(--r2) var(--r3); }
+  .merk { flex: 1; }
+  .melding { order: 3; flex-basis: 100%; text-align: left; }
+  .indeling { flex-direction: column; }
+  .zijbalk { flex: none; padding: var(--r3); border-right: 0; border-bottom: 1px solid var(--lijn); }
+  .zijbalk-acties { margin-top: 0; flex-direction: row; flex-wrap: wrap; }
+  main { padding: var(--r3); }
+  .start { margin-top: var(--r3); padding: var(--r4); }
+  .venster { padding: var(--r4); }
+  .veld-rij { flex-direction: column; }
+  .tl-meta { flex-wrap: wrap; row-gap: 0; }
+  .tl-wanneer + .tl-eigenaar::before { content: none; }
+}
+@media print {
+  .balk, .zijbalk, .projectacties, dialog { display: none !important; }
+  body { background: none; }
+  main { padding: 0; }
+  .kaart { box-shadow: none; }
+  .tl-rol { overflow: visible; }
+  .tl { min-width: 0; }
+  .tl-rij { break-inside: avoid; }
+  .tl-balk, .status, .tl-spoor { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body data-map="geen" data-browser="map">
+
+<header class="balk">
+  <div class="merk">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6h9M8 12h13M5 18h8"/></svg>
+    <span>Timeline</span>
+  </div>
+  <span id="melding" class="melding" role="status" aria-live="polite"></span>
+  <button type="button" class="knop stil" data-act="hulp-open">Hulp</button>
+  <button type="button" class="knop stil" id="versie" data-act="versies-open" title="Wat is er nieuw?">v1</button>
+</header>
+
+<div class="indeling">
+  <aside class="zijbalk" id="zijbalk" hidden>
+    <h2>Projecten</h2>
+    <div class="mapnaam" id="mapnaam"></div>
+    <div id="projecten"></div>
+    <div class="zijbalk-acties">
+      <button type="button" class="knop" id="knop-project-nieuw" data-act="project-nieuw">Nieuw project</button>
+      <button type="button" class="knop stil alleen-map" data-act="map-kies">Andere map kiezen</button>
+      <button type="button" class="knop stil alleen-bestanden" data-act="bestanden-kies">Andere bestanden kiezen</button>
+    </div>
+  </aside>
+
+  <main>
+    <section id="start" class="start kaart">
+      <h1>Zet je projecten op een tijdlijn</h1>
+      <p>Elk project is één leesbaar markdown-bestand in een map die je zelf kiest. Je kunt de bestanden ook buiten deze pagina openen en bewerken.</p>
+      <div class="start-keuze alleen-map">
+        <button type="button" class="knop primair" data-act="map-kies">Map kiezen</button>
+        <p class="zacht">Nog geen map? Maak een lege map aan en kies die. Daarna voeg je je eerste project toe.</p>
+      </div>
+      <div class="start-keuze alleen-bestanden">
+        <p class="let-op">Deze browser kan niet in een map schrijven. Je kunt hier tijdlijnen bekijken, maar niet wijzigen. Gebruik Edge of Chrome om te bewerken. Werk je in Brave? Zet dan op de pagina brave://flags de instelling File System Access API aan en start Brave opnieuw.</p>
+        <button type="button" class="knop primair" data-act="bestanden-kies">Bestanden kiezen om te bekijken</button>
+        <input type="file" id="bestanden" multiple accept=".md,text/markdown" hidden>
+      </div>
+    </section>
+
+    <section id="geen-project" class="start kaart" hidden>
+      <h1>Nog geen projecten</h1>
+      <p>In deze map staat nog geen tijdlijn. Klik links op Nieuw project om er een te maken.</p>
+    </section>
+
+    <section id="project" hidden>
+      <div class="projectkop">
+        <div class="projectkop-tekst">
+          <h1 id="project-titel"></h1>
+          <p class="zacht" id="project-info"></p>
+        </div>
+        <div class="projectacties">
+          <div class="schakel" role="group" aria-label="Weergave">
+            <button type="button" id="weergave-maanden" data-act="weergave" data-weergave="maanden" aria-pressed="false">Maanden</button>
+            <button type="button" id="weergave-kwartalen" data-act="weergave" data-weergave="kwartalen" aria-pressed="false">Kwartalen</button>
+          </div>
+          <button type="button" class="knop" id="knop-taak-nieuw" data-act="taak-nieuw">Taak toevoegen</button>
+          <button type="button" class="knop" id="knop-weggooien" data-act="weggooien" disabled>Wijzigingen weggooien</button>
+          <button type="button" class="knop primair" id="knop-opslaan" data-act="opslaan" disabled>Opslaan</button>
+        </div>
+      </div>
+      <div class="kaart tl-rol" id="tijdlijn"></div>
+      <div class="legenda">
+        <span class="status status-gepland">Gepland</span>
+        <span class="status status-bezig">Bezig</span>
+        <span class="status status-klaar">Klaar</span>
+        <span class="legenda-vandaag">Vandaag</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="taakvenster" aria-labelledby="taakvenster-titel">
+  <form class="venster" data-indien="taak-bewaar" novalidate>
+    <h2 id="taakvenster-titel">Taak toevoegen</h2>
+    <div class="veld">
+      <label for="taak-naam">Naam</label>
+      <input id="taak-naam" type="text" maxlength="200" autocomplete="off">
+    </div>
+    <div class="veld-rij">
+      <div class="veld">
+        <label for="taak-begin-deel">Begin</label>
+        <div class="periode">
+          <select id="taak-begin-deel"></select>
+          <input id="taak-begin-jaar" type="number" min="1900" max="2200" step="1" aria-label="Jaar van het begin">
+        </div>
+      </div>
+      <div class="veld">
+        <label for="taak-einde-deel">Einde (tot en met)</label>
+        <div class="periode">
+          <select id="taak-einde-deel"></select>
+          <input id="taak-einde-jaar" type="number" min="1900" max="2200" step="1" aria-label="Jaar van het einde">
+        </div>
+      </div>
+    </div>
+    <div class="veld-rij">
+      <div class="veld">
+        <label for="taak-status">Status</label>
+        <select id="taak-status"></select>
+      </div>
+      <div class="veld">
+        <label for="taak-eigenaar">Eigenaar</label>
+        <input id="taak-eigenaar" type="text" maxlength="100" autocomplete="off">
+      </div>
+    </div>
+    <div class="veld">
+      <label for="taak-toelichting">Toelichting</label>
+      <textarea id="taak-toelichting" rows="2" maxlength="500"></textarea>
+    </div>
+    <p id="taak-fout" class="formfout" role="alert"></p>
+    <div class="venster-knoppen">
+      <button type="button" class="knop gevaar links" id="taak-verwijder" data-act="taak-verwijder">Verwijderen</button>
+      <button type="button" class="knop" data-act="venster-sluit">Annuleren</button>
+      <button type="submit" class="knop primair" id="taak-bewaar">Toevoegen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="projectvenster" aria-labelledby="projectvenster-titel">
+  <form class="venster" data-indien="project-bewaar" novalidate>
+    <h2 id="projectvenster-titel">Nieuw project</h2>
+    <div class="veld">
+      <label for="project-naam">Naam van het project</label>
+      <input id="project-naam" type="text" maxlength="120" autocomplete="off">
+    </div>
+    <p class="zacht">De pagina zet meteen een nieuw bestand in je map.</p>
+    <p id="project-fout" class="formfout" role="alert"></p>
+    <div class="venster-knoppen">
+      <button type="button" class="knop" data-act="venster-sluit">Annuleren</button>
+      <button type="submit" class="knop primair">Aanmaken</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="vraag" aria-labelledby="vraag-kop" aria-describedby="vraag-uitleg">
+  <div class="venster">
+    <h2 id="vraag-kop"></h2>
+    <p id="vraag-uitleg"></p>
+    <div class="venster-knoppen" id="vraag-knoppen"></div>
+  </div>
+</dialog>
+
+<dialog id="hulp" class="breed" aria-labelledby="hulp-titel">
+  <div class="venster tekstblok">
+    <h2 id="hulp-titel">Hulp</h2>
+
+    <h3>Beginnen</h3>
+    <p>Klik op Map kiezen en kies de map waarin je tijdlijnen staan. De browser vraagt of de pagina de bestanden in die map mag bekijken en wijzigen; die toestemming geldt tot je de pagina sluit. Een lege map is ook goed.</p>
+
+    <h3>Projecten</h3>
+    <ul>
+      <li>Links staan je projecten. Elk project is één <code>.md</code>-bestand in de map; klik op een project om de tijdlijn te zien.</li>
+      <li>Met Nieuw project maak je een project aan. De pagina zet het bestand meteen in je map.</li>
+      <li>Een stip achter de naam betekent dat het project wijzigingen heeft die nog niet zijn opgeslagen.</li>
+      <li>Met Andere map kiezen open je een andere map.</li>
+    </ul>
+
+    <h3>Taken</h3>
+    <ul>
+      <li>Klik op Taak toevoegen en vul een naam, het begin en het einde in. Bij begin en einde kies je een maand of een kwartaal, en een jaar.</li>
+      <li>Het einde telt mee: een taak van januari tot en met maart loopt tot eind maart.</li>
+      <li>Je kunt ook een status (gepland, bezig of klaar), een eigenaar en een korte toelichting opgeven.</li>
+      <li>Klik op de naam of op de balk van een taak om haar te wijzigen of te verwijderen.</li>
+    </ul>
+
+    <h3>De tijdlijn lezen</h3>
+    <ul>
+      <li>Elke taak is een balk van het begin tot en met het einde. De kleur laat de status zien; de legenda staat onder de tijdlijn.</li>
+      <li>De oranje lijn is vandaag.</li>
+      <li>Met Maanden en Kwartalen kies je hoe fijn de tijdlijn is verdeeld. De tijdlijn toont altijd hele jaren.</li>
+      <li>Onder de naam van een taak staan de status, de periode en de eigenaar. De periode staat ook in de balk als die breed genoeg is; wijs een balk aan om alles van de taak te zien.</li>
+      <li>De taken staan in de volgorde van het bestand.</li>
+    </ul>
+
+    <h3>Opslaan</h3>
+    <ul>
+      <li>Wat je wijzigt, staat eerst alleen in de pagina. Klik op Opslaan om het in het bestand te zetten.</li>
+      <li>Met Wijzigingen weggooien ga je terug naar de versie uit het bestand.</li>
+      <li>Is het bestand intussen buiten de pagina gewijzigd, dan vraagt de pagina welke versie moet blijven. Ze overschrijft nooit stil.</li>
+    </ul>
+
+    <h3>Niet-opgeslagen werk</h3>
+    <p>Na elke wijziging zet de pagina een reservekopie naast het bestand, met <code>.concept</code> achter de naam. Sluit de pagina onverwacht, dan vraagt ze bij het openen van het project of je dat werk wilt terugzetten. Na het opslaan verdwijnt de reservekopie.</p>
+
+    <h3>De bestanden</h3>
+    <p>Een project is gewone tekst. De eerste regel met <code>#</code> is de naam; de taken staan in een tabel:</p>
+    <pre># Website vernieuwen
+
+| Taak | Begin | Einde | Status | Eigenaar | Toelichting |
+| --- | --- | --- | --- | --- | --- |
+| Ontwerp | 2027-01 | 2027-03 | bezig | Anna | Eerste schetsen |
+| Bouw | 2027-Q2 | 2027-Q3 | gepland | Bram | |</pre>
+    <ul>
+      <li>Begin en einde schrijf je als maand (<code>2027-03</code>) of als kwartaal (<code>2027-Q2</code>).</li>
+      <li>De status is <code>gepland</code>, <code>bezig</code> of <code>klaar</code>.</li>
+      <li>Een rechte streep in een tekst schrijf je als <code>\|</code>.</li>
+      <li>Alles wat je verder in het bestand zet, laat de pagina staan. Een bestand dat niet te lezen is, opent ze niet en overschrijft ze dus ook niet.</li>
+    </ul>
+
+    <h3>Browsers</h3>
+    <p>Bewerken werkt in Edge en Chrome. In Firefox en Safari, en in Brave met de standaardinstellingen, kun je alleen bekijken: kies daar de bestanden van je projecten met Bestanden kiezen om te bekijken. In Brave kun je bewerken aanzetten: zet op de pagina brave://flags de instelling File System Access API aan en start Brave opnieuw.</p>
+
+    <h3>Afdrukken en delen</h3>
+    <p>Druk de pagina af (of bewaar haar als pdf) om een tijdlijn te delen: alleen de naam van het project, de tijdlijn en de legenda komen op papier. Liggend past het best.</p>
+
+    <h3>Je gegevens</h3>
+    <p>De pagina werkt zonder internet en verstuurt niets. Je gegevens staan alleen in de bestanden in je eigen map.</p>
+
+    <div class="venster-knoppen">
+      <button type="button" class="knop primair" data-act="venster-sluit">Sluiten</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
+  <div class="venster tekstblok">
+    <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v1</span> Eerste versie: projecten en taken op een tijdlijn <span class="datum">10 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Kies een map; elk project is daar één markdown-bestand met een tabel van taken.</li><li><span class="soort nieuw">nieuw</span>Tijdlijn over hele jaren, in maanden of kwartalen, met een balk per taak, de status in kleur en een lijn voor vandaag.</li><li><span class="soort nieuw">nieuw</span>Taken toevoegen, wijzigen en verwijderen; begin en einde per maand of per kwartaal; status, eigenaar en toelichting.</li><li><span class="soort nieuw">nieuw</span>Bewust opslaan, met een reservekopie van niet-opgeslagen werk en een vraag als het bestand buiten de pagina is gewijzigd.</li><li><span class="soort nieuw">nieuw</span>Alleen bekijken in browsers die niet in een map kunnen schrijven; licht en donker; een afdrukweergave; hulp.</li><li>Tests: rooktest, structuurtest, kern, gegevenslaag, gouden uitkomsten en browsertests.</li><li>Handmatige actie: geen.</li></ul></div>
+    <div class="venster-knoppen">
+      <button type="button" class="knop primair" data-act="venster-sluit">Sluiten</button>
+    </div>
+  </div>
+</dialog>
+
+<script data-deel="gedeeld">
+'use strict';
+// Het gedeelde aanspreekpunt. TIMELINE.hulp: kleine gedeelde functies; TIMELINE.kern.<naam>: de DOM-vrije kernen;
+// TIMELINE.gegevens: de gegevenslaag (alle bestandsacties); TIMELINE.tijdlijn: het schermdeel.
+window.TIMELINE = { hulp: {}, kern: {} };
+(function () {
+  const VERVANG = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+  // tekst van de gebruiker eerst ontsnappen, dan pas in HTML zetten
+  TIMELINE.hulp.esc = function (tekst) {
+    return String(tekst === null || tekst === undefined ? '' : tekst).replace(/[&<>"]/g, function (c) { return VERVANG[c]; });
+  };
+})();
+</script>
+
+<script data-deel="gegevens-kern">
+'use strict';
+// De gegevenslaag: de enige plek die bestanden leest, schrijft en verwijdert. DOM-vrij.
+// TIMELINE.gegevens.open(map, { alleenLezen }) geeft { alleenLezen, lijst, lees, schrijf, verwijder }.
+// Elke uitkomst is een object met 'uitkomst':
+//   lezen:      'gelezen' { tekst, lm } | 'bestaat-niet' | 'leesfout' { reden: 'onleesbaar' | 'geen-utf8', fout }
+//   schrijven:  'geschreven' { tekst, lm } | 'ongewijzigd' | 'conflict' { tekst } | 'geweigerd' { reden } |
+//               'schrijffout' { fout, hersteld } | 'leesfout'
+//   verwijderen: 'verwijderd' | 'ongewijzigd' | 'conflict' | 'geweigerd' | 'schrijffout' | 'leesfout'
+(function () {
+  function niets() { }
+  function foutNaam(e) { return e && e.name ? String(e.name) : 'Error'; }
+
+  // de rem op leegmaken: het bestand had inhoud en wordt leeg, of houdt minder dan een tiende over
+  function bijnaLeeg(oud, nieuw) {
+    if (typeof oud !== 'string' || !oud.trim()) return false;
+    if (!nieuw.trim()) return true;
+    return oud.length >= 200 && nieuw.length < oud.length / 10;
+  }
+
+  function open(map, opties) {
+    const alleenLezen = !!(opties && opties.alleenLezen);
+    const rijen = Object.create(null);   // per bestand de staart van de wachtrij
+
+    // om de beurt per bestand; de sleutel is zonder hoofdletters, want op Windows en macOS is A.md hetzelfde bestand als a.md
+    function omDeBeurt(naam, werk) {
+      const sleutel = String(naam).toLowerCase();
+      const deze = (rijen[sleutel] || Promise.resolve()).then(werk);
+      const staart = deze.then(niets, niets);
+      rijen[sleutel] = staart;
+      staart.then(function () { if (rijen[sleutel] === staart) delete rijen[sleutel]; });
+      return deze;
+    }
+
+    // Een leesfout is geen leeg bestand: alleen 'bestaat-niet' mag als leeg gelden. De tekst wordt streng als UTF-8 gelezen;
+    // een BOM blijft in de tekst staan. Leest een ander programma of schrijft het net, dan volgt één nieuwe poging.
+    async function leesNu(naam) {
+      let laatste = null;
+      for (let poging = 0; poging < 2; poging++) {
+        try {
+          const bestand = await (await map.getFileHandle(naam)).getFile();
+          const bytes = new Uint8Array(await bestand.arrayBuffer());
+          try { return { uitkomst: 'gelezen', tekst: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes), lm: bestand.lastModified }; }
+          catch (e) { return { uitkomst: 'leesfout', reden: 'geen-utf8', fout: foutNaam(e) }; }
+        } catch (e) {
+          if (foutNaam(e) === 'NotFoundError') return { uitkomst: 'bestaat-niet' };
+          laatste = { uitkomst: 'leesfout', reden: 'onleesbaar', fout: foutNaam(e) };
+        }
+      }
+      return laatste;
+    }
+
+    // de enige plek die inhoud in een bestand zet
+    async function zetInhoud(naam, tekst) {
+      const schrijver = await (await map.getFileHandle(naam, { create: true })).createWritable();
+      try { await schrijver.write(tekst); await schrijver.close(); }
+      catch (e) { try { await schrijver.abort(); } catch (e2) { /* al afgebroken */ } throw e; }
+    }
+
+    // na een mislukte schrijfactie: de oude inhoud terug (of het bestand weg, als het er niet was)
+    async function herstel(naam, oud) {
+      try {
+        const nu = await leesNu(naam);
+        if (oud === null) { if (nu.uitkomst !== 'bestaat-niet') await map.removeEntry(naam); return true; }
+        if (nu.uitkomst === 'gelezen' && nu.tekst === oud) return true;
+        await zetInhoud(naam, oud);
+        const na = await leesNu(naam);
+        return na.uitkomst === 'gelezen' && na.tekst === oud;
+      } catch (e) { return false; }
+    }
+
+    async function lijst() {
+      const namen = [];
+      try { for await (const paar of map.entries()) if (paar[1].kind === 'file') namen.push(paar[0]); }
+      catch (e) { return { uitkomst: 'leesfout', reden: 'onleesbaar', fout: foutNaam(e) }; }
+      namen.sort();
+      return { uitkomst: 'gelezen', namen: namen };
+    }
+
+    function lees(naam) { return omDeBeurt(naam, function () { return leesNu(naam); }); }
+
+    // opties.basis: de tekst die volgens de aanroeper in het bestand staat (null of weggelaten: het bestand bestaat niet).
+    // Staat er iets anders, dan is het buiten de pagina gewijzigd: 'conflict', met wat er nu staat. opties.eigen: een
+    // hulpbestand van de pagina zelf (de reservekopie), zonder die vergelijking. opties.magLeeg: de rem op leegmaken uit.
+    function schrijf(naam, tekst, opties) {
+      opties = opties || {};
+      return omDeBeurt(naam, async function () {
+        if (alleenLezen) return { uitkomst: 'geweigerd', reden: 'alleen-lezen' };
+        const nu = await leesNu(naam);
+        if (nu.uitkomst === 'leesfout') return nu;
+        const oud = nu.uitkomst === 'gelezen' ? nu.tekst : null;
+        if (oud === tekst) return { uitkomst: 'ongewijzigd', tekst: tekst, lm: nu.lm };
+        if (!opties.eigen && oud !== (typeof opties.basis === 'string' ? opties.basis : null)) return { uitkomst: 'conflict', tekst: oud };
+        if (!opties.magLeeg && bijnaLeeg(oud, tekst)) return { uitkomst: 'geweigerd', reden: 'leegmaken' };
+        let fout = 'teruglezen';
+        for (let poging = 0; poging < 2; poging++) {
+          try { await zetInhoud(naam, tekst); } catch (e) { fout = foutNaam(e); break; }
+          const na = await leesNu(naam);
+          if (na.uitkomst === 'gelezen' && na.tekst === tekst) return { uitkomst: 'geschreven', tekst: tekst, lm: na.lm };
+        }
+        return { uitkomst: 'schrijffout', fout: fout, hersteld: await herstel(naam, oud) };
+      });
+    }
+
+    // opties.basis en opties.eigen: zoals bij schrijf
+    function verwijder(naam, opties) {
+      opties = opties || {};
+      return omDeBeurt(naam, async function () {
+        if (alleenLezen) return { uitkomst: 'geweigerd', reden: 'alleen-lezen' };
+        const nu = await leesNu(naam);
+        if (nu.uitkomst === 'bestaat-niet') return { uitkomst: 'ongewijzigd' };
+        if (nu.uitkomst === 'leesfout') return nu;
+        if (!opties.eigen && nu.tekst !== opties.basis) return { uitkomst: 'conflict', tekst: nu.tekst };
+        try { await map.removeEntry(naam); }
+        catch (e) { return { uitkomst: 'schrijffout', fout: foutNaam(e), hersteld: true }; }
+        const na = await leesNu(naam);
+        return na.uitkomst === 'bestaat-niet' ? { uitkomst: 'verwijderd' } : { uitkomst: 'schrijffout', fout: 'teruglezen', hersteld: false };
+      });
+    }
+
+    return { alleenLezen: alleenLezen, lijst: lijst, lees: lees, schrijf: schrijf, verwijder: verwijder };
+  }
+
+  // Een map om alleen te lezen, gemaakt van losse bestanden die de gebruiker heeft gekozen (voor browsers die geen map
+  // kunnen openen). Gedraagt zich voor lijst en lees als een map.
+  function vanBestanden(bestanden) {
+    const alle = Array.prototype.slice.call(bestanden);
+    function handvat(b) { return { kind: 'file', name: b.name, getFile: async function () { return b; } }; }
+    return {
+      kind: 'directory', name: '',
+      entries: function () {
+        let i = 0;
+        const it = { next: async function () { return i < alle.length ? { done: false, value: [alle[i].name, handvat(alle[i++])] } : { done: true, value: undefined }; } };
+        it[Symbol.asyncIterator] = function () { return it; };
+        return it;
+      },
+      getFileHandle: async function (naam) {
+        const b = alle.find(function (x) { return x.name === naam; });
+        if (!b) { const e = new Error('het bestand ' + naam + ' is niet gekozen'); e.name = 'NotFoundError'; throw e; }
+        return handvat(b);
+      }
+    };
+  }
+
+  TIMELINE.gegevens = { open: open, vanBestanden: vanBestanden };
+})();
+</script>
+
+<script data-deel="tijdlijn-kern">
+'use strict';
+// De kern van de tijdlijn: perioden, het projectbestand ontleden en wijzigen, het model van de tijdlijn en de HTML ervan.
+// DOM-vrij: alles hier is in Node te testen.
+(function () {
+  const esc = TIMELINE.hulp.esc;
+  const STATUSSEN = ['gepland', 'bezig', 'klaar'];
+  const STATUS_LABEL = { gepland: 'Gepland', bezig: 'Bezig', klaar: 'Klaar' };
+  const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+  const MAAND_KORT = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  const KOLOMMEN = ['taak', 'begin', 'einde', 'status', 'eigenaar', 'toelichting'];
+  const KOP = { taak: 'Taak', begin: 'Begin', einde: 'Einde', status: 'Status', eigenaar: 'Eigenaar', toelichting: 'Toelichting' };
+  const JAAR_MIN = 1900, JAAR_MAX = 2200;
+  const CONCEPT = '.concept';   // de reservekopie van niet-opgeslagen werk staat naast het bestand: <naam>.md.concept
+
+  function twee(n) { return (n < 10 ? '0' : '') + n; }
+  function schoon(x) { return String(x === null || x === undefined ? '' : x).replace(/\s+/g, ' ').trim(); }
+  function kort(x) { return x.length > 40 ? x.slice(0, 40) + '…' : x; }
+  function zonderCr(regel) { return regel.charAt(regel.length - 1) === '\r' ? regel.slice(0, -1) : regel; }
+
+  /* ---- perioden: een maand (2027-03) of een kwartaal (2027-Q2); van en tot zijn maanden geteld vanaf het jaar 0 ---- */
+  function leesPeriode(tekst) {
+    const m = /^(\d{4})-(?:(0?[1-9]|1[0-2])|[QqKk]([1-4]))$/.exec(String(tekst).trim());
+    if (!m) return null;
+    const jaar = +m[1];
+    if (jaar < JAAR_MIN || jaar > JAAR_MAX) return null;
+    if (m[2]) return { soort: 'maand', jaar: jaar, nr: +m[2], van: jaar * 12 + (+m[2]) - 1, tot: jaar * 12 + (+m[2]) - 1 };
+    return { soort: 'kwartaal', jaar: jaar, nr: +m[3], van: jaar * 12 + (+m[3] - 1) * 3, tot: jaar * 12 + (+m[3]) * 3 - 1 };
+  }
+  function periodeTekst(p) { return p.soort === 'maand' ? p.jaar + '-' + twee(p.nr) : p.jaar + '-Q' + p.nr; }
+  function periodeLabel(p) { return p.soort === 'maand' ? MAAND_KORT[p.nr - 1] + ' ' + p.jaar : 'Q' + p.nr + ' ' + p.jaar; }
+  // van begin tot en met einde, zo kort als het kan: 'mrt 2027', 'jan – mrt 2027', 'nov 2026 – jan 2027'
+  function periodeBereik(b, e) {
+    if (b.soort === e.soort && b.van === e.van) return periodeLabel(b);
+    return (b.jaar === e.jaar ? (b.soort === 'maand' ? MAAND_KORT[b.nr - 1] : 'Q' + b.nr) : periodeLabel(b)) + ' – ' + periodeLabel(e);
+  }
+  // voor het venster: het deel (01..12 of Q1..Q4) en het jaar; is de tekst geen periode, dan de maand van vandaag
+  function periodeDelen(tekst, vandaag) {
+    const p = leesPeriode(tekst);
+    if (!p) return { deel: twee(vandaag.maand), jaar: vandaag.jaar };
+    return { deel: p.soort === 'maand' ? twee(p.nr) : 'Q' + p.nr, jaar: p.jaar };
+  }
+
+  /* ---- de tabel in het projectbestand ---- */
+  // de cellen van een tabelregel (zonder regeleinde), of null als de regel niet met | begint; \| is een streep in de tekst
+  function cellen(regel) {
+    const t = regel.trim();
+    if (t.charAt(0) !== '|') return null;
+    const uit = [];
+    let cel = '';
+    for (let i = 1; i < t.length; i++) {
+      const c = t.charAt(i);
+      if (c === '\\' && t.charAt(i + 1) === '|') { cel += '|'; i++; }
+      else if (c === '|') { uit.push(cel.trim()); cel = ''; }
+      else cel += c;
+    }
+    if (cel.trim() !== '') uit.push(cel.trim());
+    return uit;
+  }
+  function isScheiding(c) { return !!c && c.length > 0 && c.every(function (x) { return /^:?-+:?$/.test(x); }); }
+  // een lege cel is één spatie: | a | | b |
+  function regelTekst(c) { return '|' + c.map(function (x) { const t = schoon(x).replace(/\|/g, '\\|'); return t === '' ? ' ' : ' ' + t + ' '; }).join('|') + '|'; }
+  // een regel vervangen; een BOM vooraan en het regeleinde (CR) blijven zoals ze waren
+  function zetRegel(regels, i, c) {
+    const oud = regels[i];
+    regels[i] = (oud.charCodeAt(0) === 0xFEFF ? '\uFEFF' : '') + regelTekst(c) + (oud.charAt(oud.length - 1) === '\r' ? '\r' : '');
+  }
+  // welke kolom staat waar; Taak, Begin en Einde zijn verplicht, anders is het niet de takentabel
+  function kolomIndex(kop) {
+    const index = {};
+    KOLOMMEN.forEach(function (k) { index[k] = -1; });
+    kop.forEach(function (c, i) { const k = c.toLowerCase(); if (Object.prototype.hasOwnProperty.call(index, k) && index[k] === -1) index[k] = i; });
+    return index.taak >= 0 && index.begin >= 0 && index.einde >= 0 ? index : null;
+  }
+  function maakTaak(c, index, nr, regel) {
+    const cel = function (k) { return index[k] >= 0 && index[k] < c.length ? c[index[k]] : ''; };
+    const begin = leesPeriode(cel('begin')), einde = leesPeriode(cel('einde')), status = cel('status').toLowerCase();
+    let fout = '';
+    if (!begin) fout = 'Niet te plaatsen: het begin ‘' + kort(cel('begin')) + '’ is geen maand of kwartaal.';
+    else if (!einde) fout = 'Niet te plaatsen: het einde ‘' + kort(cel('einde')) + '’ is geen maand of kwartaal.';
+    else if (einde.tot < begin.van) fout = 'Niet te plaatsen: het einde ligt voor het begin.';
+    return {
+      nr: nr, regel: regel, naam: cel('taak'), begin: cel('begin'), einde: cel('einde'),
+      status: STATUSSEN.indexOf(status) >= 0 ? status : 'gepland', eigenaar: cel('eigenaar'), toelichting: cel('toelichting'),
+      van: begin ? begin.van : null, tot: einde ? einde.tot : null, fout: fout
+    };
+  }
+
+  // Het projectbestand ontleden. De titel is de eerste regel met '# '; de taken staan in de eerste tabel met de kolommen
+  // Taak, Begin en Einde. Geeft { titel, taken, tabel }; tabel is null als er geen takentabel is.
+  function ontleed(tekst, bestandsnaam) {
+    const regels = String(tekst).split('\n');
+    let titel = '', tabel = null;
+    for (let i = 0; i < regels.length && (titel === '' || !tabel); i++) {
+      let r = zonderCr(regels[i]);
+      if (i === 0 && r.charCodeAt(0) === 0xFEFF) r = r.slice(1);
+      if (titel === '' && r.charAt(0) === '#' && r.charAt(1) === ' ') titel = r.slice(2).trim();
+      if (!tabel && i + 1 < regels.length && r.trim().charAt(0) === '|') {
+        const index = kolomIndex(cellen(r));
+        if (index && isScheiding(cellen(zonderCr(regels[i + 1])))) tabel = { kop: i, na: i + 2, index: index };
+      }
+    }
+    const taken = [];
+    if (tabel) {
+      for (let i = tabel.kop + 2; i < regels.length; i++) {
+        const c = cellen(zonderCr(regels[i]));
+        if (!c) break;
+        taken.push(maakTaak(c, tabel.index, taken.length, i));
+        tabel.na = i + 1;
+      }
+    }
+    return { titel: titel || String(bestandsnaam || '').replace(/\.md$/i, ''), taken: taken, tabel: tabel };
+  }
+
+  // Een taak toevoegen (nr null) of wijzigen. Alleen de regel van de taak verandert; ontbreekt de tabel, dan komt ze achteraan.
+  // Ontbreekt een kolom waarvoor een waarde is opgegeven, dan komt die kolom erbij. Regeleinden en onbekende kolommen blijven.
+  function zetTaak(tekst, nr, taak) {
+    tekst = String(tekst);
+    const p = ontleed(tekst), cr = tekst.indexOf('\r\n') >= 0 ? '\r' : '', nieuw = nr === null || nr === undefined;
+    const b = leesPeriode(taak.begin), e = leesPeriode(taak.einde);
+    const w = {
+      taak: schoon(taak.naam), begin: b ? periodeTekst(b) : schoon(taak.begin), einde: e ? periodeTekst(e) : schoon(taak.einde),
+      status: STATUSSEN.indexOf(taak.status) >= 0 ? taak.status : 'gepland', eigenaar: schoon(taak.eigenaar), toelichting: schoon(taak.toelichting)
+    };
+    if (!p.tabel) {
+      if (!nieuw) throw new RangeError('taak ' + nr + ' bestaat niet');
+      const nl = cr + '\n';
+      let voor = tekst;
+      if (voor !== '' && voor.charAt(voor.length - 1) !== '\n') voor += nl;
+      if (voor !== '' && !/(^|\n)\r?\n$/.test(voor.slice(-3))) voor += nl;
+      return voor + regelTekst(KOLOMMEN.map(function (k) { return KOP[k]; })) + nl + regelTekst(KOLOMMEN.map(function () { return '---'; })) + nl + regelTekst(KOLOMMEN.map(function (k) { return w[k]; })) + nl;
+    }
+    const regels = tekst.split('\n'), index = p.tabel.index, kop = cellen(zonderCr(regels[p.tabel.kop])), breedte = kop.length;
+    KOLOMMEN.forEach(function (k) { if (index[k] === -1 && w[k] !== '') { index[k] = kop.length; kop.push(KOP[k]); } });
+    if (kop.length > breedte) {
+      const scheiding = cellen(zonderCr(regels[p.tabel.kop + 1]));
+      while (scheiding.length < kop.length) scheiding.push('---');
+      zetRegel(regels, p.tabel.kop, kop);
+      zetRegel(regels, p.tabel.kop + 1, scheiding);
+    }
+    // een cel voorbij de oude kop (die de pagina niet kent) schuift op als er een kolom bijkomt, en blijft zo staan
+    const vul = function (c) {
+      if (c.length > breedte) for (let i = breedte; i < kop.length; i++) c.splice(i, 0, '');
+      while (c.length < kop.length) c.push('');
+      KOLOMMEN.forEach(function (k) { if (index[k] >= 0) c[index[k]] = w[k]; });
+      return c;
+    };
+    if (nieuw) {
+      const rij = regelTekst(vul([]));
+      if (p.tabel.na >= regels.length) { regels[regels.length - 1] += cr; regels.push(rij); }
+      else regels.splice(p.tabel.na, 0, rij + cr);
+    } else {
+      const t = p.taken[nr];
+      if (!t) throw new RangeError('taak ' + nr + ' bestaat niet');
+      const oud = cellen(zonderCr(regels[t.regel]));
+      // staat alles er al zo, dan blijft de regel zoals de gebruiker hem schreef
+      const gelijk = KOLOMMEN.every(function (k) { return index[k] >= 0 ? (oud[index[k]] || '') === w[k] : w[k] === ''; });
+      if (!gelijk) zetRegel(regels, t.regel, vul(oud));
+    }
+    return regels.join('\n');
+  }
+
+  function verwijderTaak(tekst, nr) {
+    tekst = String(tekst);
+    const t = ontleed(tekst).taken[nr];
+    if (!t) throw new RangeError('taak ' + nr + ' bestaat niet');
+    const regels = tekst.split('\n');
+    regels.splice(t.regel, 1);
+    // was het de laatste regel zonder regeleinde erachter, dan eindigt het bestand weer zonder regeleinde
+    if (t.regel === regels.length && t.regel > 0) regels[t.regel - 1] = zonderCr(regels[t.regel - 1]);
+    return regels.join('\n');
+  }
+
+  function projectTitel(invoer) { return schoon(invoer); }
+  function nieuwProject(titel) {
+    return '# ' + schoon(titel) + '\n\n' + regelTekst(KOLOMMEN.map(function (k) { return KOP[k]; })) + '\n' + regelTekst(KOLOMMEN.map(function () { return '---'; })) + '\n';
+  }
+  // een bestandsnaam bij een titel, die nog niet bestaat (ook niet met andere hoofdletters, en ook niet als reservekopie)
+  function bestandsnaam(titel, bestaande) {
+    const basis = String(titel).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).replace(/-$/, '') || 'project';
+    const bezet = Object.create(null);
+    (bestaande || []).forEach(function (n) { bezet[String(n).toLowerCase()] = true; });
+    let naam = basis;
+    for (let i = 2; bezet[naam + '.md'] || bezet[naam + '.md' + CONCEPT]; i++) naam = basis + '-' + i;
+    return naam + '.md';
+  }
+
+  // de invoer van het taakvenster controleren; geeft { ok, fouten: { naam, begin, einde }, taak }
+  function controleerTaak(invoer) {
+    const taak = {
+      naam: schoon(invoer.naam), begin: schoon(invoer.begin), einde: schoon(invoer.einde),
+      status: STATUSSEN.indexOf(invoer.status) >= 0 ? invoer.status : 'gepland', eigenaar: schoon(invoer.eigenaar), toelichting: schoon(invoer.toelichting)
+    };
+    const fouten = {}, b = leesPeriode(taak.begin), e = leesPeriode(taak.einde);
+    if (!taak.naam) fouten.naam = 'Geef de taak een naam.';
+    if (!b) fouten.begin = 'Vul bij het begin een jaar in tussen ' + JAAR_MIN + ' en ' + JAAR_MAX + '.';
+    if (!e) fouten.einde = 'Vul bij het einde een jaar in tussen ' + JAAR_MIN + ' en ' + JAAR_MAX + '.';
+    if (b && e && e.tot < b.van) fouten.einde = 'Het einde ligt voor het begin.';
+    if (b) taak.begin = periodeTekst(b);
+    if (e) taak.einde = periodeTekst(e);
+    return { ok: Object.keys(fouten).length === 0, fouten: fouten, taak: taak };
+  }
+
+  /* ---- het model van de tijdlijn ---- */
+  function standaardWeergave(aantalMaanden) { return aantalMaanden <= 24 ? 'maanden' : 'kwartalen'; }
+  function rond(x) { return Math.round(x * 10000) / 10000; }
+
+  // De tijdlijn loopt over hele jaren: van januari van het vroegste begin tot en met december van het laatste einde
+  // (zonder taken: het jaar van vandaag). opties: { weergave: 'maanden' | 'kwartalen' | null, vandaag: { jaar, maand, dag, dagen } }.
+  // Posities (links, breedte, vandaag) zijn percentages van de breedte van de tijdlijn.
+  function maakModel(project, opties) {
+    const v = opties.vandaag;
+    let start = v.jaar * 12, eind = v.jaar * 12 + 11, geplaatst = 0;
+    project.taken.forEach(function (t) {
+      if (t.fout) return;
+      if (!geplaatst || t.van < start) start = t.van;
+      if (!geplaatst || t.tot > eind) eind = t.tot;
+      geplaatst++;
+    });
+    start = Math.floor(start / 12) * 12;
+    eind = Math.floor(eind / 12) * 12 + 11;
+    const n = eind - start + 1;
+    const weergave = opties.weergave === 'maanden' || opties.weergave === 'kwartalen' ? opties.weergave : standaardWeergave(n);
+    const stap = weergave === 'kwartalen' ? 3 : 1, nu = v.jaar * 12 + v.maand - 1;
+    const kolommen = [], jaren = [];
+    for (let m = start; m <= eind; m += stap) {
+      const jaar = Math.floor(m / 12), mi = m % 12;
+      if (mi === 0) jaren.push(jaar);
+      kolommen.push({
+        label: stap === 3 ? 'Q' + (mi / 3 + 1) : MAAND_KORT[mi],
+        titel: stap === 3 ? 'Q' + (mi / 3 + 1) + ' ' + jaar : MAANDEN[mi] + ' ' + jaar,
+        nu: nu >= m && nu < m + stap
+      });
+    }
+    const rijen = project.taken.map(function (t) {
+      const rij = { nr: t.nr, naam: t.naam, status: t.status, eigenaar: t.eigenaar, toelichting: t.toelichting, fout: t.fout, periode: '', links: 0, breedte: 0 };
+      if (!t.fout) {
+        rij.periode = periodeBereik(leesPeriode(t.begin), leesPeriode(t.einde));
+        rij.links = rond((t.van - start) / n * 100);
+        rij.breedte = rond((t.tot - t.van + 1) / n * 100);
+      }
+      return rij;
+    });
+    const aantal = project.taken.length, j1 = start / 12, j2 = (eind - 11) / 12;
+    return {
+      weergave: weergave, start: start, eind: eind, jaren: jaren, kolommen: kolommen, rijen: rijen,
+      vandaag: nu >= start && nu <= eind ? rond((nu - start + (v.dag - 0.5) / v.dagen) / n * 100) : null,
+      samenvatting: aantal + (aantal === 1 ? ' taak' : ' taken') + ' · ' + (j1 === j2 ? j1 : j1 + ' – ' + j2)
+    };
+  }
+
+  /* ---- HTML: alle tekst van de gebruiker gaat eerst door esc ---- */
+  function tekenTijdlijn(m, opties) {
+    const bewerkbaar = !!(opties && opties.bewerkbaar), h = [];
+    h.push('<div class="tl' + (m.vandaag !== null ? ' met-vandaag' : '') + '" data-weergave="' + m.weergave + '" style="--tl-kolommen:' + m.kolommen.length + ';--tl-jaren:' + m.jaren.length + (m.vandaag !== null ? ';--tl-vandaag:' + m.vandaag + '%' : '') + '">');
+    h.push('<div class="tl-kop"><div class="tl-hoek">Taak</div><div class="tl-schaal"><div class="tl-jaren">');
+    m.jaren.forEach(function (j) { h.push('<div class="tl-jaar">' + j + '</div>'); });
+    h.push('</div><div class="tl-kolommen">');
+    m.kolommen.forEach(function (k) { h.push('<div class="tl-kolom' + (k.nu ? ' nu' : '') + '" title="' + esc(k.titel) + '">' + esc(k.label) + '</div>'); });
+    h.push('</div></div></div>');
+    m.rijen.forEach(function (r) {
+      const naam = r.naam || '(zonder naam)';
+      const uitleg = esc([naam, r.periode, STATUS_LABEL[r.status] + (r.eigenaar ? ' · ' + r.eigenaar : ''), r.toelichting].filter(Boolean).join('\n'));
+      h.push('<div class="tl-rij" data-nr="' + r.nr + '"><div class="tl-naam">');
+      h.push(bewerkbaar
+        ? '<button type="button" class="tl-taak" data-act="taak-bewerk" data-nr="' + r.nr + '" title="Taak wijzigen">' + esc(naam) + '</button>'
+        : '<span class="tl-taak" title="' + uitleg + '">' + esc(naam) + '</span>');
+      h.push('<span class="tl-meta"><span class="status status-' + r.status + '">' + STATUS_LABEL[r.status] + '</span>' + (r.periode ? '<span class="tl-wanneer">' + esc(r.periode) + '</span>' : '') + (r.eigenaar ? '<span class="tl-eigenaar">' + esc(r.eigenaar) + '</span>' : '') + '</span>');
+      if (r.toelichting) h.push('<span class="tl-toelichting" title="' + esc(r.toelichting) + '">' + esc(r.toelichting) + '</span>');
+      h.push('</div><div class="tl-spoor">');
+      if (r.fout) h.push('<span class="tl-fout">' + esc(r.fout) + '</span>');
+      else h.push('<div class="tl-balk status-' + r.status + '"' + (bewerkbaar ? ' data-act="taak-bewerk" data-nr="' + r.nr + '"' : '') + ' style="left:calc(' + r.links + '% + 2px);width:calc(' + r.breedte + '% - 4px)" title="' + uitleg + '"><span>' + esc(r.periode) + '</span></div>');
+      h.push('</div></div>');
+    });
+    if (!m.rijen.length) h.push('<div class="tl-leeg">' + (bewerkbaar ? 'Nog geen taken. Klik op Taak toevoegen om de eerste taak op de tijdlijn te zetten.' : 'Dit project heeft nog geen taken.') + '</div>');
+    h.push('</div>');
+    return h.join('');
+  }
+
+  // lijst: [{ naam, titel, gewijzigd, leesfout }]
+  function tekenProjecten(lijst, huidig) {
+    if (!lijst.length) return '<p class="zacht">Nog geen projecten.</p>';
+    return '<ul class="projectlijst">' + lijst.map(function (p) {
+      if (p.leesfout) return '<li><span class="projectknop onleesbaar" title="Dit bestand is niet te lezen of niet als UTF-8 opgeslagen. De pagina laat het ongemoeid.">' + esc(p.naam) + ' (niet te lezen)</span></li>';
+      const actief = p.naam === huidig;
+      return '<li><button type="button" class="projectknop' + (actief ? ' actief' : '') + '" data-act="project-open" data-naam="' + esc(p.naam) + '"' + (actief ? ' aria-current="true"' : '') + '><span class="projectnaam">' + esc(p.titel) + '</span>' + (p.gewijzigd ? '<span class="stip" title="Niet opgeslagen">●</span>' : '') + '</button></li>';
+    }).join('') + '</ul>';
+  }
+  function tekenPeriodeKeuze() {
+    return '<optgroup label="Maand">' + MAANDEN.map(function (m, i) { return '<option value="' + twee(i + 1) + '">' + m + '</option>'; }).join('') + '</optgroup>' +
+      '<optgroup label="Kwartaal">' + [1, 2, 3, 4].map(function (q) { return '<option value="Q' + q + '">Q' + q + ' (' + MAAND_KORT[q * 3 - 3] + '–' + MAAND_KORT[q * 3 - 1] + ')</option>'; }).join('') + '</optgroup>';
+  }
+  function tekenStatusKeuze() {
+    return STATUSSEN.map(function (s) { return '<option value="' + s + '">' + STATUS_LABEL[s] + '</option>'; }).join('');
+  }
+  // knoppen: [{ sleutel, tekst, soort: '' | 'primair' | 'gevaar' }]
+  function tekenVraagKnoppen(knoppen) {
+    return knoppen.map(function (k) {
+      return '<button type="button" class="knop' + (k.soort ? ' ' + esc(k.soort) : '') + '" data-act="vraag-antwoord" data-antwoord="' + esc(k.sleutel) + '" id="vraag-' + esc(k.sleutel) + '">' + esc(k.tekst) + '</button>';
+    }).join('');
+  }
+
+  TIMELINE.kern.tijdlijn = {
+    CONCEPT: CONCEPT, STATUSSEN: STATUSSEN,
+    leesPeriode: leesPeriode, periodeTekst: periodeTekst, periodeLabel: periodeLabel, periodeBereik: periodeBereik, periodeDelen: periodeDelen,
+    ontleed: ontleed, zetTaak: zetTaak, verwijderTaak: verwijderTaak, projectTitel: projectTitel, nieuwProject: nieuwProject, bestandsnaam: bestandsnaam,
+    controleerTaak: controleerTaak, standaardWeergave: standaardWeergave, maakModel: maakModel,
+    tekenTijdlijn: tekenTijdlijn, tekenProjecten: tekenProjecten, tekenPeriodeKeuze: tekenPeriodeKeuze, tekenStatusKeuze: tekenStatusKeuze, tekenVraagKnoppen: tekenVraagKnoppen
+  };
+})();
+</script>
+
+<script data-deel="tijdlijn">
+'use strict';
+// Het schermdeel: tekent wat de kern opbouwt, en handelt klikken en vensters af. Bestanden gaan altijd via TIMELINE.gegevens.
+(function () {
+  const { CONCEPT, ontleed, zetTaak, verwijderTaak, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
+  const gegevens = TIMELINE.gegevens;
+  const el = function (id) { return document.getElementById(id); };
+  const ANNULEER = { sleutel: 'annuleer', tekst: 'Annuleren', soort: '' };
+
+  // projecten: [{ naam, basis, tekst, leesfout, herstel }]; basis is de tekst in het bestand, tekst de werkversie in de pagina,
+  // herstel een gevonden reservekopie waarover nog niet is beslist
+  const staat = { laag: null, mapNaam: '', projecten: [], huidig: null, weergave: null, taakNr: null, bezig: false };
+  let vraagKlaar = null, vraagVeilig = '';
+
+  function huidig() { return staat.projecten.find(function (p) { return p.naam === staat.huidig; }) || null; }
+  function gewijzigd(p) { return !p.leesfout && p.tekst !== p.basis; }
+  function alleenLezen() { return !staat.laag || staat.laag.alleenLezen; }
+  function vandaag() {
+    const d = new Date();
+    return { jaar: d.getFullYear(), maand: d.getMonth() + 1, dag: d.getDate(), dagen: new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() };
+  }
+  function meld(tekst, soort) {
+    const m = el('melding');
+    m.textContent = tekst;
+    m.className = 'melding' + (soort ? ' ' + soort : '');
+  }
+
+  /* ---- tekenen ---- */
+  function teken() {
+    const p = huidig(), open = !!staat.laag, lezen = alleenLezen();
+    document.body.dataset.map = !open ? 'geen' : lezen ? 'lezen' : 'schrijven';
+    el('start').hidden = open;
+    el('zijbalk').hidden = !open;
+    el('geen-project').hidden = !open || !!p;
+    el('project').hidden = !p;
+    el('mapnaam').textContent = staat.mapNaam;
+    el('knop-project-nieuw').hidden = lezen;
+    el('projecten').innerHTML = tekenProjecten(staat.projecten.map(function (x) {
+      return { naam: x.naam, titel: x.leesfout ? x.naam : ontleed(x.tekst, x.naam).titel, gewijzigd: gewijzigd(x), leesfout: x.leesfout };
+    }), staat.huidig);
+    const kan = !!p && gewijzigd(p) && !lezen;
+    el('knop-opslaan').disabled = !kan;
+    el('knop-weggooien').disabled = !kan;
+    el('knop-opslaan').hidden = lezen;
+    el('knop-weggooien').hidden = lezen;
+    el('knop-taak-nieuw').hidden = lezen;
+    if (!p) { document.title = 'Timeline'; return; }
+    const project = ontleed(p.tekst, p.naam), m = maakModel(project, { weergave: staat.weergave, vandaag: vandaag() });
+    el('project-titel').textContent = project.titel;
+    el('project-info').textContent = m.samenvatting + (lezen ? ' · alleen bekijken' : gewijzigd(p) ? ' · niet opgeslagen' : '');
+    el('tijdlijn').innerHTML = tekenTijdlijn(m, { bewerkbaar: !lezen });
+    el('weergave-maanden').setAttribute('aria-pressed', String(m.weergave === 'maanden'));
+    el('weergave-kwartalen').setAttribute('aria-pressed', String(m.weergave === 'kwartalen'));
+    document.title = (gewijzigd(p) ? '● ' : '') + project.titel + ' – Timeline';
+  }
+
+  /* ---- een vraag in een eigen venster; de veilige keuze heeft de focus en is ook Escape ---- */
+  function vraag(kop, uitleg, knoppen, veilig) {
+    el('vraag-kop').textContent = kop;
+    el('vraag-uitleg').textContent = uitleg;
+    el('vraag-knoppen').innerHTML = tekenVraagKnoppen(knoppen);
+    vraagVeilig = veilig;
+    el('vraag').showModal();
+    el('vraag-' + veilig).focus();
+    return new Promise(function (klaar) { vraagKlaar = klaar; });
+  }
+  function vraagAntwoord(sleutel) {
+    const klaar = vraagKlaar;
+    vraagKlaar = null;
+    el('vraag').close();
+    if (klaar) klaar(sleutel);
+  }
+
+  /* ---- map en projecten ---- */
+  async function openMap(map, opties) {
+    const laag = gegevens.open(map, opties), l = await laag.lijst();
+    if (l.uitkomst !== 'gelezen') { meld('De map is niet te lezen. Kies de map opnieuw.', 'fout'); return false; }
+    const projecten = [];
+    for (const naam of l.namen) {
+      if (!/\.md$/i.test(naam)) continue;
+      const r = await laag.lees(naam);
+      if (r.uitkomst === 'bestaat-niet') continue;
+      const p = { naam: naam, basis: null, tekst: null, leesfout: r.uitkomst !== 'gelezen', herstel: null };
+      if (!p.leesfout) {
+        p.basis = p.tekst = r.tekst;
+        if (!laag.alleenLezen && l.namen.indexOf(naam + CONCEPT) >= 0) {
+          const c = await laag.lees(naam + CONCEPT);
+          if (c.uitkomst === 'gelezen' && c.tekst !== r.tekst) p.herstel = c.tekst;
+          else if (c.uitkomst === 'gelezen') await laag.verwijder(naam + CONCEPT, { eigen: true });
+        }
+      }
+      projecten.push(p);
+    }
+    staat.laag = laag;
+    staat.mapNaam = map.name ? 'Map: ' + map.name : '';
+    staat.projecten = projecten;
+    const eerste = projecten.find(function (p) { return !p.leesfout; });
+    meld(projecten.length === 1 ? '1 project geopend.' : projecten.length + ' projecten geopend.');
+    await toonProject(eerste ? eerste.naam : null);
+    return true;
+  }
+  async function kiesMap() {
+    let map;
+    try { map = await window.showDirectoryPicker({ mode: 'readwrite' }); }
+    catch (e) { if (!e || e.name !== 'AbortError') meld('De map kon niet worden geopend.', 'fout'); return; }
+    await openMap(map);
+  }
+  async function toonProject(naam) {
+    staat.huidig = naam;
+    staat.weergave = null;
+    teken();
+    const p = huidig();
+    if (!p || p.herstel === null) return;
+    const titel = ontleed(p.tekst, p.naam).titel;
+    const a = await vraag('Niet-opgeslagen werk gevonden', 'Van ‘' + titel + '’ staat er werk klaar dat nog niet was opgeslagen. Zet het terug om verder te werken; het staat dan nog niet in het bestand. Weggooien kan niet ongedaan worden gemaakt.',
+      [{ sleutel: 'terug', tekst: 'Terugzetten', soort: 'primair' }, { sleutel: 'weg', tekst: 'Weggooien', soort: 'gevaar' }], 'terug');
+    if (a === 'terug') { p.tekst = p.herstel; p.herstel = null; teken(); meld('Het niet-opgeslagen werk is teruggezet. Klik op Opslaan om het te bewaren.'); }
+    else { p.herstel = null; await bewaarConcept(p); meld('Het niet-opgeslagen werk is weggegooid.'); }
+  }
+  function projectNieuw() {
+    if (alleenLezen()) return;
+    el('project-naam').value = '';
+    el('project-fout').textContent = '';
+    el('projectvenster').showModal();
+    el('project-naam').focus();
+  }
+  async function projectBewaar() {
+    const titel = projectTitel(el('project-naam').value), laag = staat.laag;
+    if (!titel) { el('project-fout').textContent = 'Geef het project een naam.'; return; }
+    const l = await laag.lijst();
+    if (l.uitkomst !== 'gelezen') { el('project-fout').textContent = 'De map is niet te lezen. Kies de map opnieuw.'; return; }
+    const naam = bestandsnaam(titel, l.namen), tekst = nieuwProject(titel);
+    const r = await laag.schrijf(naam, tekst, { basis: null });
+    if (r.uitkomst !== 'geschreven') { el('project-fout').textContent = 'Het project kon niet worden aangemaakt. Controleer of je in deze map mag schrijven.'; return; }
+    el('projectvenster').close();
+    staat.projecten.push({ naam: naam, basis: tekst, tekst: tekst, leesfout: false, herstel: null });
+    staat.projecten.sort(function (a, b) { return a.naam < b.naam ? -1 : a.naam > b.naam ? 1 : 0; });
+    await toonProject(naam);
+    meld('Project aangemaakt in ' + naam + '.');
+  }
+
+  /* ---- wijzigen en opslaan ---- */
+  // de reservekopie van niet-opgeslagen werk bijwerken: er is er een zolang de werkversie afwijkt van het bestand
+  async function bewaarConcept(p) {
+    const r = gewijzigd(p) ? await staat.laag.schrijf(p.naam + CONCEPT, p.tekst, { eigen: true }) : await staat.laag.verwijder(p.naam + CONCEPT, { eigen: true });
+    if (r.uitkomst === 'schrijffout' || r.uitkomst === 'leesfout') meld('Let op: de reservekopie van je niet-opgeslagen werk is niet bijgewerkt.', 'fout');
+  }
+  async function wijzig(p, tekst, melding) {
+    if (tekst === p.tekst) return;
+    p.tekst = tekst;
+    teken();
+    meld(melding);
+    await bewaarConcept(p);
+  }
+  async function opslaan() {
+    const p = huidig(), laag = staat.laag;
+    if (!p || !gewijzigd(p) || staat.bezig || alleenLezen()) return;
+    staat.bezig = true;
+    try {
+      let opties = { basis: p.basis, magLeeg: false };
+      for (;;) {
+        const tekst = p.tekst, r = await laag.schrijf(p.naam, tekst, opties);
+        if (r.uitkomst === 'geschreven' || r.uitkomst === 'ongewijzigd') {
+          p.basis = tekst;
+          teken();
+          meld('Opgeslagen in ' + p.naam + '.');
+          await bewaarConcept(p);
+          return;
+        }
+        if (r.uitkomst === 'conflict') {
+          const a = r.tekst === null
+            ? await vraag('Het bestand bestaat niet meer', p.naam + ' is buiten de pagina verwijderd of verplaatst. Je kunt het opnieuw aanmaken met je huidige versie.',
+              [ANNULEER, { sleutel: 'mijn', tekst: 'Opnieuw aanmaken', soort: 'primair' }], 'annuleer')
+            : await vraag('Het bestand is buiten de pagina gewijzigd', 'Kies welke versie van ' + p.naam + ' moet blijven; de andere gaat verloren. Annuleren laat het bestand en je wijzigingen zoals ze zijn.',
+              [ANNULEER, { sleutel: 'hun', tekst: 'Versie uit het bestand laden', soort: 'gevaar' }, { sleutel: 'mijn', tekst: 'Mijn versie opslaan', soort: 'gevaar' }], 'annuleer');
+          if (a === 'mijn') { opties = { basis: r.tekst, magLeeg: opties.magLeeg }; continue; }
+          if (a === 'hun') { p.basis = p.tekst = r.tekst; teken(); meld('De versie uit het bestand is geladen.'); await bewaarConcept(p); return; }
+          meld('Niet opgeslagen. Je wijzigingen staan nog in de pagina.');
+          return;
+        }
+        if (r.uitkomst === 'geweigerd' && r.reden === 'leegmaken') {
+          const a = await vraag('Het bestand wordt bijna leeg', 'Door deze wijziging blijft er bijna niets over van ' + p.naam + '. Weet je zeker dat je dit wilt opslaan?',
+            [ANNULEER, { sleutel: 'ja', tekst: 'Toch opslaan', soort: 'gevaar' }], 'annuleer');
+          if (a === 'ja') { opties = { basis: opties.basis, magLeeg: true }; continue; }
+          meld('Niet opgeslagen. Je wijzigingen staan nog in de pagina.');
+          return;
+        }
+        meld(r.uitkomst === 'leesfout' ? 'Opslaan is niet gelukt: ' + p.naam + ' is niet te lezen. Je wijzigingen staan nog in de pagina.' : 'Opslaan is niet gelukt. Je wijzigingen staan nog in de pagina.', 'fout');
+        return;
+      }
+    } finally { staat.bezig = false; }
+  }
+  async function weggooien() {
+    const p = huidig();
+    if (!p || !gewijzigd(p)) return;
+    const a = await vraag('Wijzigingen weggooien?', 'Je gaat terug naar de versie van ‘' + ontleed(p.tekst, p.naam).titel + '’ uit het bestand. Dit kan niet ongedaan worden gemaakt.',
+      [ANNULEER, { sleutel: 'weg', tekst: 'Weggooien', soort: 'gevaar' }], 'annuleer');
+    if (a === 'weg') await wijzig(p, p.basis, 'De wijzigingen zijn weggegooid.');
+  }
+
+  /* ---- het taakvenster ---- */
+  function toonTaakFouten(fouten) {
+    el('taak-fout').textContent = [fouten.naam, fouten.begin, fouten.einde].filter(Boolean).join(' ');
+    el('taak-naam').setAttribute('aria-invalid', String(!!fouten.naam));
+    el('taak-begin-jaar').setAttribute('aria-invalid', String(!!fouten.begin));
+    el('taak-einde-jaar').setAttribute('aria-invalid', String(!!fouten.einde));
+  }
+  function taakOpen(nr) {
+    const p = huidig();
+    if (!p || alleenLezen()) return;
+    const t = nr === null ? null : ontleed(p.tekst, p.naam).taken[nr], v = vandaag();
+    if (nr !== null && !t) return;
+    const b = periodeDelen(t ? t.begin : '', v), e = periodeDelen(t ? t.einde : '', v);
+    staat.taakNr = nr;
+    el('taakvenster-titel').textContent = t ? 'Taak wijzigen' : 'Taak toevoegen';
+    el('taak-naam').value = t ? t.naam : '';
+    el('taak-begin-deel').value = b.deel;
+    el('taak-begin-jaar').value = b.jaar;
+    el('taak-einde-deel').value = e.deel;
+    el('taak-einde-jaar').value = e.jaar;
+    el('taak-status').value = t ? t.status : 'gepland';
+    el('taak-eigenaar').value = t ? t.eigenaar : '';
+    el('taak-toelichting').value = t ? t.toelichting : '';
+    el('taak-bewaar').textContent = t ? 'Wijzigen' : 'Toevoegen';
+    el('taak-verwijder').hidden = !t;
+    toonTaakFouten({});
+    el('taakvenster').showModal();
+    el('taak-naam').focus();
+  }
+  async function taakBewaar() {
+    const p = huidig(), nr = staat.taakNr;
+    if (!p) return;
+    const c = controleerTaak({
+      naam: el('taak-naam').value, begin: el('taak-begin-jaar').value + '-' + el('taak-begin-deel').value, einde: el('taak-einde-jaar').value + '-' + el('taak-einde-deel').value,
+      status: el('taak-status').value, eigenaar: el('taak-eigenaar').value, toelichting: el('taak-toelichting').value
+    });
+    toonTaakFouten(c.fouten);
+    if (!c.ok) return;
+    el('taakvenster').close();
+    await wijzig(p, zetTaak(p.tekst, nr, c.taak), nr === null ? 'Taak toegevoegd. Nog niet opgeslagen.' : 'Taak gewijzigd. Nog niet opgeslagen.');
+  }
+  async function taakVerwijder() {
+    const p = huidig(), nr = staat.taakNr;
+    const t = p && nr !== null ? ontleed(p.tekst, p.naam).taken[nr] : null;
+    if (!t) return;
+    const a = await vraag('Taak verwijderen?', '‘' + (t.naam || '(zonder naam)') + '’ verdwijnt van de tijdlijn. Het bestand verandert pas als je opslaat.',
+      [ANNULEER, { sleutel: 'weg', tekst: 'Verwijderen', soort: 'gevaar' }], 'annuleer');
+    if (a !== 'weg') return;
+    el('taakvenster').close();
+    await wijzig(p, verwijderTaak(p.tekst, nr), 'Taak verwijderd. Nog niet opgeslagen.');
+  }
+
+  /* ---- klikken: één tabel van data-act naar functie; formulieren via data-indien ---- */
+  const ACTIES = {
+    'map-kies': kiesMap,
+    'bestanden-kies': function () { el('bestanden').click(); },
+    'project-open': function (knop) { return toonProject(knop.dataset.naam); },
+    'project-nieuw': projectNieuw,
+    'taak-nieuw': function () { taakOpen(null); },
+    'taak-bewerk': function (knop) { taakOpen(+knop.dataset.nr); },
+    'taak-verwijder': taakVerwijder,
+    'weergave': function (knop) { staat.weergave = knop.dataset.weergave; teken(); },
+    'opslaan': opslaan,
+    'weggooien': weggooien,
+    'vraag-antwoord': function (knop) { vraagAntwoord(knop.dataset.antwoord); },
+    'hulp-open': function () { el('hulp').showModal(); },
+    'versies-open': function () { el('releasenotes').showModal(); },
+    'venster-sluit': function (knop) { knop.closest('dialog').close(); }
+  };
+  const INDIENEN = { 'taak-bewaar': taakBewaar, 'project-bewaar': projectBewaar };
+  // de functie loopt meteen (een map of bestanden kiezen mag alleen direct na een klik); een fout komt in beeld en in de console
+  function voerUit(f, knop) {
+    new Promise(function (klaar) { klaar(f(knop)); }).catch(function (fout) {
+      meld('Er ging iets mis. Je wijzigingen staan nog in de pagina.', 'fout');
+      throw fout;
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    const knop = e.target.closest('[data-act]');
+    if (knop && !knop.disabled && ACTIES[knop.dataset.act]) voerUit(ACTIES[knop.dataset.act], knop);
+  });
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (INDIENEN[e.target.dataset.indien]) voerUit(INDIENEN[e.target.dataset.indien], e.target);
+  });
+  el('bestanden').addEventListener('change', function (e) {
+    const bestanden = e.target.files;
+    if (bestanden.length) voerUit(function () { return openMap(gegevens.vanBestanden(bestanden), { alleenLezen: true }); }, e.target);
+  });
+  el('vraag').addEventListener('cancel', function (e) { e.preventDefault(); vraagAntwoord(vraagVeilig); });
+  window.addEventListener('beforeunload', function (e) {
+    if (staat.projecten.some(gewijzigd)) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  el('taak-begin-deel').innerHTML = tekenPeriodeKeuze();
+  el('taak-einde-deel').innerHTML = tekenPeriodeKeuze();
+  el('taak-status').innerHTML = tekenStatusKeuze();
+  el('versie').textContent = document.querySelector('#releasenotes .versie').textContent;
+  // in een map schrijven kan alleen met showDirectoryPicker (Edge, Chrome); anders: bestanden kiezen om te bekijken
+  document.body.dataset.browser = typeof window.showDirectoryPicker === 'function' ? 'map' : 'bestanden';
+  teken();
+
+  TIMELINE.tijdlijn = { openMap: openMap };
+})();
+</script>
+</body>
+</html>
