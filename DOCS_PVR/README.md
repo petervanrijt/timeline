@@ -1,12 +1,12 @@
 # Timeline
 
-**Versie: v1 (10 december 2026)**
+**Versie: v1 (10 december 2026)**; het bestand heet sinds 11 december 2026 `index.html`
 
-Timeline is één HTML-bestand (`timeline.html`) waarmee je per project een tijdlijn van taken bijhoudt en toont: een balk per taak, over hele jaren, in maanden of kwartalen. De pagina werkt volledig offline, zonder server, bouwstap of externe packages.
+Timeline is één HTML-bestand (`index.html`) waarmee je per project een tijdlijn van taken bijhoudt en toont: een balk per taak, over hele jaren, in maanden of kwartalen. De pagina werkt volledig offline, zonder server, bouwstap of externe packages.
 
 ## Gebruik
 
-1. Open `timeline.html` met een dubbelklik in Edge of Chrome.
+1. Open `index.html` met een dubbelklik in Edge of Chrome.
 2. Klik op **Map kiezen** en kies de map waarin je projecten staan (of komen te staan). De browser vraagt toestemming om in die map te lezen en te schrijven; die toestemming geldt per sessie.
 3. Maak een project met **Nieuw project**, zet er taken in met **Taak toevoegen**, en klik op **Opslaan**.
 4. Wissel tussen **Maanden** en **Kwartalen**. Afdrukken (of bewaren als pdf) geeft alleen de naam van het project, de tijdlijn en de legenda.
@@ -40,7 +40,7 @@ Elk project is één markdown-bestand (`<naam>.md`) in de gekozen map. De titel 
 
 ## Architectuur
 
-`timeline.html` bevat de CSS, de HTML en vier scripts, herkenbaar aan `data-deel`:
+`index.html` bevat de CSS, de HTML en vier scripts, herkenbaar aan `data-deel`:
 
 | Deel | Inhoud | DOM |
 | --- | --- | --- |
@@ -77,7 +77,8 @@ Uitkomsten: lezen `gelezen` · `bestaat-niet` · `leesfout`; schrijven `geschrev
 | Bewust opslaan, met een reservekopie van niet-opgeslagen werk naast het bestand en een vraag bij het openen | gebruiker |
 | Per taak een maand of een kwartaal als begin en einde | gebruiker |
 | Velden per taak: status, eigenaar, toelichting (geen groepen of mijlpalen) | gebruiker |
-| Project- en bestandsnaam: Timeline, `timeline.html`; aanspreekpunt `TIMELINE`, omgevingsvariabelen `TIMELINE_…` | Claude |
+| Projectnaam Timeline; aanspreekpunt `TIMELINE`, omgevingsvariabelen `TIMELINE_…` | Claude |
+| Het bestand heet `index.html` (tot 11 december 2026 `timeline.html`) | gebruiker |
 | De tijdlijn loopt over hele jaren; tot en met 24 maanden standaard in maanden, daarboven in kwartalen | Claude |
 | De periode staat alleen in de balk als ze past; ze staat altijd onder de naam van de taak | Claude |
 | Zonder map-kiezer: alleen bekijken via gekozen bestanden (opslaan als download staat in de backlog) | Claude |
@@ -89,6 +90,7 @@ Uitkomsten: lezen `gelezen` · `bestaat-niet` · `leesfout`; schrijven `geschrev
 | Versie | Datum | Wat er technisch is veranderd |
 | --- | --- | --- |
 | v1 | 10 dec 2026 | Eerste versie (stap 0 en de eerste iteratie): het HTML-bestand met de vier delen, de gegevenslaag, de tijdlijn in maanden en kwartalen, de vensters voor taak, project, vraag, hulp en versies, de reservekopie, de terugval "alleen bekijken", en de volledige testopzet. De drie testhulpen uit het vorige project zijn omgezet naar Timeline (namen, `KERN_DELEN`, geen dekkingsmeting, geen vaste wachttijden, een echte muisklik, een donkere modus, de vaste klok ook in Node). |
+| v1 (inhoud ongewijzigd) | 11 dec 2026 | Het bestand is hernoemd van `timeline.html` naar `index.html` (keuze van de gebruiker). De inhoud is byte voor byte gelijk, dus er is geen nieuwe versie en geen release note. De testhulp `laad.js` zoekt nu standaard `index.html`. |
 
 ## Tests
 
@@ -120,7 +122,7 @@ Omgevingsvariabelen: `TIMELINE_BESTAND` (ander HTML-bestand), `TIMELINE_BROWSER`
 
 Hulpen in `tests/hulp/`: `laad.js` (de scripts uit het HTML-bestand, de kernen in Node, de nep-DOM, `pagina()` met de vaste klok), `browser.js` (de browser starten en aansturen: `evalJs`, `wachtTot`, `klik`, `cdp`), `nepmap.js` (de nagebootste map, `openMetNepMap`, `nepReeks`), `schermafbeelding.js`.
 
-**Bewijs dat de tests iets vangen (v1).** Er is geen vorige versie. In plaats daarvan is de volledige suite gedraaid op 14 kopieën van `timeline.html` met elk één opzettelijke fout (stil overschrijven, een leesfout als leeg, niet teruglezen, geen rem op leegmaken, een naam zonder `esc`, een kwartaal een maand te kort, CRLF kwijt, geen reservekopie, een onveilige standaardkeuze, opslaan zonder basis, namen die meeschuiven, een losse lettergrootte, een netwerkverzoek, een release note zonder handmatige actie). Alle 14 werden gevangen, door 1 tot 7 tests per fout.
+**Bewijs dat de tests iets vangen (v1).** Er is geen vorige versie. In plaats daarvan is de volledige suite gedraaid op 14 kopieën van het HTML-bestand met elk één opzettelijke fout (stil overschrijven, een leesfout als leeg, niet teruglezen, geen rem op leegmaken, een naam zonder `esc`, een kwartaal een maand te kort, CRLF kwijt, geen reservekopie, een onveilige standaardkeuze, opslaan zonder basis, namen die meeschuiven, een losse lettergrootte, een netwerkverzoek, een release note zonder handmatige actie). Alle 14 werden gevangen, door 1 tot 7 tests per fout.
 
 ## Git
 
@@ -129,6 +131,7 @@ Hulpen in `tests/hulp/`: `laad.js` (de scripts uit het HTML-bestand, de kernen i
 
 ## Handmatige acties
 
+- **11 dec 2026 (hernoemen):** open voortaan `index.html`; een snelkoppeling of bladwijzer naar `timeline.html` werkt niet meer.
 - **v1:** bewerken werkt alleen in een browser met de File System Access API. Op deze computer is Brave de enige Chromium-browser; zet daar op `brave://flags` de instelling *File System Access API* aan en start Brave opnieuw, of gebruik Edge of Chrome.
 
 ## Backlog
