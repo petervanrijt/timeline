@@ -1,5 +1,5 @@
 'use strict';
-// De structuur van timeline.html: de offline-garanties, de opbouw in delen, de release notes, de CSS-afspraken en de
+// De structuur van index.html: de offline-garanties, de opbouw in delen, de release notes, de CSS-afspraken en de
 // klikacties. Deze test leest alleen de tekst van het bestand.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -24,7 +24,7 @@ test('de Content-Security-Policy is precies de afgesproken', function () {
 
 test('geen netwerk: geen fetch, XMLHttpRequest, WebSocket, import of extern adres', function () {
   [/\bfetch\s*\(/, /XMLHttpRequest/, /WebSocket/, /EventSource/, /sendBeacon/, /\bimport\s*\(/, /\bimport\s+[\w{*]/, /importScripts/, /https?:/i, /\bsrc\s*=\s*["']?\/\//, /\burl\s*\(/i, /@import/, /navigator\.serviceWorker/, /new\s+Worker/].forEach(function (re) {
-    assert.ok(!re.test(HTML), 'niet toegestaan in timeline.html: ' + re);
+    assert.ok(!re.test(HTML), 'niet toegestaan in index.html: ' + re);
   });
   assert.deepEqual(alle(/<(link|iframe|object|embed|img|audio|video|source|base)\b/g, HTML), [], 'geen onderdelen die iets van buiten laden');
   assert.equal(DELEN.filter(function (s) { return /\bsrc\s*=/.test(s.attrs); }).length, 0, 'elk script staat in het bestand zelf');
@@ -32,7 +32,7 @@ test('geen netwerk: geen fetch, XMLHttpRequest, WebSocket, import of extern adre
 
 test('niets in de browser bewaren: geen localStorage, sessionStorage, IndexedDB, cookies of caches', function () {
   [/localStorage/, /sessionStorage/, /indexedDB/i, /document\.cookie/, /\bcaches\b/, /navigator\.storage/, /openDatabase/].forEach(function (re) {
-    assert.ok(!re.test(HTML), 'niet toegestaan in timeline.html: ' + re);
+    assert.ok(!re.test(HTML), 'niet toegestaan in index.html: ' + re);
   });
 });
 

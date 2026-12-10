@@ -1,5 +1,5 @@
 'use strict';
-// Hulp voor de tests: leest timeline.html, haalt de scripts eruit en voert ze uit in een afgeschermde Node-omgeving (vm).
+// Hulp voor de tests: leest index.html, haalt de scripts eruit en voert ze uit in een afgeschermde Node-omgeving (vm).
 // Er is geen browser, jsdom of ander extern pakket nodig.
 //
 // - html()          : de volledige tekst van het HTML-bestand
@@ -16,7 +16,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 // TIMELINE_BESTAND: een ander HTML-bestand testen (bijvoorbeeld een kopie van de vorige versie); standaard het bestand in de projectmap
-const BESTAND = process.env.TIMELINE_BESTAND || path.join(__dirname, '..', '..', 'timeline.html');
+const BESTAND = process.env.TIMELINE_BESTAND || path.join(__dirname, '..', '..', 'index.html');
 const NAAM = path.basename(BESTAND);
 let cache = null;
 
