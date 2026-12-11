@@ -128,6 +128,19 @@ main { flex: 1; min-width: 0; padding: var(--r5); }
 .filter select { max-width: 100%; }
 .jaarkeuze { display: inline-flex; align-items: center; gap: var(--r2); margin-left: auto; color: var(--zacht); font-size: var(--tekst-13); }
 .tl-leeg .knop { margin-left: var(--r2); }
+body[data-beeld="lijst"] .alleen-tijdlijn { display: none; }
+.lijst { width: 100%; min-width: 640px; border-collapse: collapse; }
+.lijst th, .lijst td { padding: var(--r2) var(--r3); border-bottom: 1px solid var(--lijn); text-align: left; vertical-align: top; font-weight: 400; }
+.lijst thead th { border-bottom-color: var(--lijn-sterk); font-size: var(--tekst-12); text-transform: uppercase; letter-spacing: .06em; color: var(--zacht); white-space: nowrap; }
+.lijst tbody tr:last-child > * { border-bottom: 0; }
+.lijst-fase th { background: var(--vlak-hover); }
+.lijst-fasekop { display: flex; align-items: center; gap: var(--r3); }
+.lijst-faseperiode { font-size: var(--tekst-12); color: var(--zacht); white-space: nowrap; }
+.lijst-wanneer { white-space: nowrap; }
+.lijst-status { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--r1) var(--r2); }
+.lijst-fout { color: var(--gevaar); font-size: var(--tekst-12); }
+.lijst-toelichting { color: var(--zacht); }
+.lijst .legenda-ruit { white-space: nowrap; color: var(--zacht); }
 .schakel { display: inline-flex; border: 1px solid var(--lijn-sterk); border-radius: var(--rond); overflow: hidden; }
 .schakel button { min-height: calc(var(--knop-hoogte) - 2px); padding: 0 var(--r3); border: 0; background: var(--vlak); cursor: pointer; }
 .schakel button[aria-pressed="true"] { background: var(--accent); color: var(--accent-tekst); font-weight: 600; }
@@ -290,6 +303,9 @@ body[data-stijl="compact"] .tl-eigenaar { flex: none; max-width: 40%; margin-lef
 body[data-stijl="compact"] .tl-wanneer + .tl-eigenaar::before { content: none; }
 body[data-stijl="compact"] .tl-balk { padding: 0 var(--r1); border-radius: 3px; font-size: var(--tekst-11); }
 body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
+body[data-stijl="compact"] .lijst th, body[data-stijl="compact"] .lijst td { padding: 2px var(--r2); font-size: var(--tekst-12); }
+body[data-stijl="compact"] .lijst thead th { font-size: var(--tekst-11); }
+body[data-stijl="compact"] .lijst .tl-laat { display: inline; }
 
 /* donker alleen op het scherm: op papier en in een pdf staan altijd de lichte kleuren */
 @media screen and (prefers-color-scheme: dark) {
@@ -432,7 +448,11 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
           <p class="zacht" id="project-info"></p>
         </div>
         <div class="projectacties">
-          <div class="schakel" role="group" aria-label="Weergave">
+          <div class="schakel" role="group" aria-label="Tijdlijn of lijst">
+            <button type="button" id="beeld-tijdlijn" data-act="beeld" data-beeld="tijdlijn" aria-pressed="true">Tijdlijn</button>
+            <button type="button" id="beeld-lijst" data-act="beeld" data-beeld="lijst" aria-pressed="false">Lijst</button>
+          </div>
+          <div class="schakel alleen-tijdlijn" role="group" aria-label="Weergave">
             <button type="button" id="weergave-maanden" data-act="weergave" data-weergave="maanden" aria-pressed="false">Maanden</button>
             <button type="button" id="weergave-kwartalen" data-act="weergave" data-weergave="kwartalen" aria-pressed="false">Kwartalen</button>
           </div>
@@ -440,7 +460,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
             <button type="button" class="knop vierkant" id="knop-ongedaan" data-act="ongedaan" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
             <button type="button" class="knop vierkant" id="knop-opnieuw" data-act="opnieuw" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
           </div>
-          <button type="button" class="knop alleen-aanraak" id="knop-volgorde" data-act="volgorde" aria-pressed="false" title="De pijlen tonen waarmee je taken en fasen hoger of lager zet">Volgorde</button>
+          <button type="button" class="knop alleen-aanraak alleen-tijdlijn" id="knop-volgorde" data-act="volgorde" aria-pressed="false" title="De pijlen tonen waarmee je taken en fasen hoger of lager zet">Volgorde</button>
           <button type="button" class="knop" id="knop-taak-nieuw" data-act="taak-nieuw">Taak toevoegen</button>
           <button type="button" class="knop" id="knop-weggooien" data-act="weggooien" disabled>Wijzigingen weggooien</button>
           <button type="button" class="knop primair" id="knop-opslaan" data-act="opslaan" disabled>Opslaan</button>
@@ -452,10 +472,10 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
         <select id="filter-eigenaar" class="kies" aria-label="Eigenaar" title="Alleen taken van deze eigenaar tonen"></select>
         <select id="sorteer" class="kies" aria-label="Sorteren" title="De volgorde waarin je de taken ziet; het bestand verandert niet"></select>
         <button type="button" class="knop stil" id="knop-filter-wis" data-act="filter-wis" hidden>Filter wissen</button>
-        <span class="jaarkeuze"><span>Jaren</span><select id="periode-van" class="kies" aria-label="Eerste jaar van de tijdlijn" title="Het eerste jaar dat de tijdlijn toont"></select><span>t/m</span><select id="periode-tot" class="kies" aria-label="Laatste jaar van de tijdlijn" title="Het laatste jaar dat de tijdlijn toont"></select></span>
+        <span class="jaarkeuze alleen-tijdlijn"><span>Jaren</span><select id="periode-van" class="kies" aria-label="Eerste jaar van de tijdlijn" title="Het eerste jaar dat de tijdlijn toont"></select><span>t/m</span><select id="periode-tot" class="kies" aria-label="Laatste jaar van de tijdlijn" title="Het laatste jaar dat de tijdlijn toont"></select></span>
       </div>
       <div class="kaart tl-rol" id="tijdlijn"></div>
-      <div class="legenda">
+      <div class="legenda alleen-tijdlijn">
         <span class="status status-gepland">Gepland</span>
         <span class="status status-bezig">Bezig</span>
         <span class="status status-vertraagd">Vertraagd</span>
@@ -637,6 +657,13 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
       <li>Zolang je zoekt, filtert of sorteert, zijn de pijlen voor de volgorde er niet. Taken wijzigen, toevoegen en slepen kan wel. Een taak die niet bij het filter past, zie je pas weer als je het filter wist.</li>
       <li>Afdrukken drukt af wat je ziet. Kies je een ander project, dan begint het filter leeg.</li>
     </ul>
+    <h3>Tijdlijn of lijst</h3>
+    <ul>
+      <li>Met <strong>Tijdlijn</strong> en <strong>Lijst</strong>, boven de taken, kies je hoe je het project ziet. De lijst is een tabel met per taak de naam, het begin, het einde, de status, de eigenaar en de toelichting; heeft een taak een voorganger, dan staat die er ook.</li>
+      <li>Klik in de lijst op de naam van een taak om haar te wijzigen. Zoeken, filteren en sorteren werken in de lijst net als in de tijdlijn, en een fase klap je op dezelfde manier in en uit.</li>
+      <li>Slepen, de pijlen voor de volgorde, Maanden en Kwartalen en de keuze van de jaren horen bij de tijdlijn; in de lijst zie je ze niet. In de lijst staan ook de taken die buiten de gekozen jaren vallen.</li>
+      <li>Afdrukken drukt de lijst af als je de lijst voor je hebt. De keuze blijft staan als je een ander project kiest, tot je de pagina sluit.</li>
+    </ul>
     <h3>De jaren kiezen</h3>
     <ul>
       <li>De tijdlijn toont vanzelf de hele jaren waarin je taken vallen. Bij <strong>Jaren</strong>, rechts boven de tijdlijn, kies je zelf het eerste en het laatste jaar: korter om een deel van dichtbij te bekijken, ruimer om een taak naar een later of eerder jaar te slepen.</li>
@@ -735,6 +762,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
 <dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
   <div class="venster tekstblok">
     <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v13</span> Lijstweergave <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Met Tijdlijn en Lijst, boven de taken, kies je hoe je het project ziet. De lijst is een tabel met per taak de naam, het begin, het einde, de status, de eigenaar, de voorganger en de toelichting, met de fasen als tussenkoppen.</li><li><span class="soort nieuw">nieuw</span>In de lijst klik je op de naam van een taak om haar te wijzigen; zoeken, filteren en sorteren werken er net zo, en afdrukken drukt de lijst af. Slepen en de pijlen voor de volgorde horen bij de tijdlijn.</li><li>Tests: de volledige suite; nieuw zijn tests voor de lijst in de kern (ook met 10.000 taken) en in de browser (licht, donker, Compact, papier, telefoonbreedte). De gouden uitkomsten zijn uitgebreid met de lijst; bij de bestaande uitkomsten zijn alleen het begin en het einde per taak bijgekomen.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v12</span> De jaren van de tijdlijn kiezen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Bij Jaren, rechts boven de tijdlijn, kies je het eerste en het laatste jaar dat je ziet: korter om een deel van dichtbij te bekijken, ruimer om een taak naar een ander jaar te slepen. Automatisch toont weer de jaren van al je taken.</li><li><span class="soort nieuw">nieuw</span>Een balk die voor een deel buiten de gekozen jaren valt, is aan die kant afgesneden met een stippelrand; van een taak die er helemaal buiten valt zie je alleen de periode. Onder de naam van het project lees je hoeveel taken buiten de gekozen jaren vallen. De keuze geldt per project, tot je de pagina sluit; het bestand verandert er niet door.</li><li>Tests: de volledige suite; nieuw zijn tests voor de jaren in de kern en in de browser (kiezen, afgeknipte balken, slepen naar een later jaar, papier, telefoonbreedte). De gouden uitkomsten zijn uitgebreid met gekozen jaren; bij de bestaande uitkomsten zijn alleen de nieuwe gegevens over de jaren bijgekomen.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v11</span> Zoeken, filteren en sorteren <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Boven de tijdlijn zoek je taken op een of meer woorden, en toon je alleen de taken met één status, wat nog niet af is, wat te laat is, of de taken van één eigenaar.</li><li><span class="soort nieuw">nieuw</span>Sorteer de taken op begin, einde, naam of status; fasen blijven op hun plaats. Dit verandert alleen wat je ziet, niet het bestand. Onder de naam van het project lees je hoeveel taken je ziet; Filter wissen toont alles weer. Zolang je zoekt, filtert of sorteert, zijn de pijlen voor de volgorde er niet; wijzigen en slepen kan wel. Afdrukken drukt af wat je ziet.</li><li>Tests: de volledige suite; nieuw zijn tests voor het filter in de kern (ook met 10.000 taken) en in de browser. De gouden uitkomsten zijn uitgebreid met het filter; bij de bestaande uitkomsten is alleen de lijst van getoonde taken bijgekomen.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v10</span> Balken verslepen en verlengen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Sleep een balk om de taak te verschuiven, of pak haar begin of einde vast om de taak langer of korter te maken. Ook een mijlpaal is te verslepen. Slepen gaat per maand of per kwartaal, naar de weergave die je hebt gekozen, en binnen de jaren die de tijdlijn toont.</li><li><span class="soort nieuw">nieuw</span>Tijdens het slepen lees je de nieuwe periode; Escape annuleert. Op een telefoon of tablet houd je de balk eerst even ingedrukt. In het bestand veranderen alleen het begin en het einde van die taak; een kwartaal blijft een kwartaal als de taak weer op een kwartaal uitkomt.</li><li><span class="soort herstel">herstel</span>Een klik op een balk precies op de oranje lijn van vandaag deed niets: de lijn ving de klik op. Nu gaat de klik naar de balk.</li><li>Tests: de volledige suite; nieuw zijn tests voor het rekenwerk in de kern en voor het slepen in de browser (met een echte muis, de randen, Escape, een klik zonder slepen, ongedaan maken, en een nagebootste vinger). De gouden uitkomsten zijn uitgebreid met het verslepen; geen bestaande uitkomst is veranderd.</li><li>Handmatige actie: geen.</li></ul></div>
@@ -1310,7 +1338,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     }
     let teLaat = 0, buiten = 0;
     const rijen = project.taken.map(function (t) {
-      const rij = { nr: t.nr, naam: t.naam, status: t.status, eigenaar: t.eigenaar, toelichting: t.toelichting, fase: t.fase, na: t.na, voor: null, waarschuwing: '', fout: t.fout, mijlpaal: t.mijlpaal, laat: '', periode: '', knip: '', links: 0, breedte: 0, midden: 0, op: false, neer: false, plaats: -1, lijnen: [] };
+      const rij = { nr: t.nr, naam: t.naam, status: t.status, eigenaar: t.eigenaar, toelichting: t.toelichting, fase: t.fase, na: t.na, voor: null, waarschuwing: '', fout: t.fout, mijlpaal: t.mijlpaal, laat: '', periode: '', beginLabel: '', eindeLabel: '', knip: '', links: 0, breedte: 0, midden: 0, op: false, neer: false, plaats: -1, lijnen: [] };
       if (!t.fout) {
         // te laat: de maand van het einde is voorbij en de taak is niet klaar (en niet vervallen)
         if (t.tot < nu && STATUS_AF.indexOf(t.status) < 0) {
@@ -1318,6 +1346,9 @@ window.TIMELINE = { hulp: {}, kern: {} };
           teLaat++;
         }
         rij.periode = t.mijlpaal ? periodeLabel(leesPeriode(t.begin)) : periodeBereik(leesPeriode(t.begin), leesPeriode(t.einde));
+        // voor de lijst: het begin en het einde los van elkaar
+        rij.beginLabel = periodeLabel(leesPeriode(t.begin));
+        rij.eindeLabel = t.mijlpaal ? '' : periodeLabel(leesPeriode(t.einde));
         if (t.tot < start || t.van > eind) { rij.knip = t.tot < start ? 'eerder' : 'later'; buiten++; }
         else {
           const a = Math.max(t.van, start), b = Math.min(t.tot, eind);
@@ -1613,6 +1644,37 @@ window.TIMELINE = { hulp: {}, kern: {} };
     return h.join('');
   }
 
+  // Tijdlijn of lijst: twee manieren om hetzelfde model te zien
+  function kiesBeeld(x) { return x === 'lijst' ? 'lijst' : 'tijdlijn'; }
+  // De lijst: een tabel met dezelfde taken, in dezelfde volgorde en met hetzelfde filter als de tijdlijn (m.toon). De kolom
+  // Komt na staat er alleen als een taak een voorganger heeft.
+  function tekenLijst(m) {
+    const metNa = m.rijen.some(function (r) { return r.na !== ''; }), breed = metNa ? 7 : 6, kop = function (x) { return '<th scope="col">' + x + '</th>'; };
+    const h = ['<table class="lijst"><thead><tr>' + kop('Taak') + kop('Begin') + kop('Einde') + kop('Status') + kop('Eigenaar') + (metNa ? kop('Komt na') : '') + kop('Toelichting') + '</tr></thead><tbody>'];
+    const tekenRij = function (r) {
+      h.push('<tr' + (r.status === 'vervallen' ? ' class="tl-vervallen"' : '') + ' data-nr="' + r.nr + '">');
+      h.push('<td><button type="button" class="tl-taak" data-act="taak-bewerk" data-nr="' + r.nr + '" title="Taak wijzigen">' + esc(r.naam || '(zonder naam)') + '</button></td>');
+      if (r.fout) h.push('<td colspan="2" class="lijst-fout">' + esc(r.fout) + '</td>');
+      else h.push('<td class="lijst-wanneer">' + esc(r.beginLabel) + '</td><td class="lijst-wanneer">' + (r.mijlpaal ? '<span class="legenda-ruit">Mijlpaal</span>' : esc(r.eindeLabel)) + '</td>');
+      h.push('<td><span class="lijst-status"><span class="status status-' + r.status + (r.laat ? ' laat' : '') + '">' + STATUS_LABEL[r.status] + '</span>' + (r.laat ? '<span class="tl-laat" title="' + esc(r.laat) + '">Te laat</span>' : '') + (r.waarschuwing ? '<span class="tl-let" role="img" aria-label="Let op: ' + esc(r.waarschuwing) + '" title="' + esc(r.waarschuwing) + '">!</span>' : '') + '</span></td>');
+      h.push('<td>' + esc(r.eigenaar) + '</td>' + (metNa ? '<td>' + esc(r.na) + '</td>' : '') + '<td class="lijst-toelichting">' + esc(r.toelichting) + '</td></tr>');
+    };
+    const tekenFase = function (f) {
+      h.push('<tr class="lijst-fase"><th colspan="' + breed + '" scope="colgroup"><span class="lijst-fasekop">');
+      h.push('<button type="button" class="tl-fasenaam" data-act="fase-klap" data-fase="' + esc(f.naam) + '" aria-expanded="' + !f.dicht + '" title="' + (f.dicht ? 'Fase uitklappen' : 'Fase inklappen') + '">' + esc(f.label) + '</button>');
+      h.push((f.periode ? '<span class="lijst-faseperiode">' + esc(f.periode) + '</span>' : '') + '<span class="tl-fasetel">' + esc(f.aantal) + '</span></span></th></tr>');
+    };
+    if (m.fasen.length) m.fasen.forEach(function (f) { if (f.weg) return; tekenFase(f); if (!f.dicht) f.toon.forEach(function (nr) { tekenRij(m.rijen[nr]); }); });
+    else m.toon.forEach(function (nr) { tekenRij(m.rijen[nr]); });
+    h.push('</tbody></table>');
+    if (!m.rijen.length) h.push('<div class="tl-leeg">Nog geen taken. Klik op Taak toevoegen om de eerste taak aan de lijst toe te voegen.</div>');
+    else if (!m.toon.length) h.push('<div class="tl-leeg">Geen enkele taak past bij wat je zoekt. <button type="button" class="knop" data-act="filter-wis">Filter wissen</button></div>');
+    return h.join('');
+  }
+
+  // het model als tijdlijn of als lijst
+  function tekenBeeld(beeld, m) { return kiesBeeld(beeld) === 'lijst' ? tekenLijst(m) : tekenTijdlijn(m); }
+
   // lijst: [{ naam, titel, gewijzigd, leesfout }]
   function tekenProjecten(lijst, huidig) {
     if (!lijst.length) return '<p class="zacht">Nog geen projecten.</p>';
@@ -1675,7 +1737,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     leesPeriode: leesPeriode, periodeTekst: periodeTekst, periodeLabel: periodeLabel, periodeBereik: periodeBereik, periodeDelen: periodeDelen,
     ontleed: ontleed, zetTaak: zetTaak, bewaarTaak: bewaarTaak, verwijderTaak: verwijderTaak, faseNaam: faseNaam, faseNamen: faseNamen, hernoemFase: hernoemFase, verplaatsTaak: verplaatsTaak, verplaatsFase: verplaatsFase, projectTitel: projectTitel, nieuwProject: nieuwProject, bestandsnaam: bestandsnaam,
     controleerTaak: controleerTaak, standaardWeergave: standaardWeergave, maakModel: maakModel, opslagStand: opslagStand, kiesStijl: kiesStijl,
-    kiesJaren: kiesJaren, tekenJaarKeuze: tekenJaarKeuze, kiesFilter: kiesFilter, tekenFilterStatus: tekenFilterStatus, tekenSorteerKeuze: tekenSorteerKeuze, tekenEigenaarKeuze: tekenEigenaarKeuze,
+    kiesBeeld: kiesBeeld, tekenLijst: tekenLijst, tekenBeeld: tekenBeeld, kiesJaren: kiesJaren, tekenJaarKeuze: tekenJaarKeuze, kiesFilter: kiesFilter, tekenFilterStatus: tekenFilterStatus, tekenSorteerKeuze: tekenSorteerKeuze, tekenEigenaarKeuze: tekenEigenaarKeuze,
     versleep: versleep, zetPeriode: zetPeriode, sleepSoort: sleepSoort, sleepTekst: sleepTekst, SLEEP_WAT: SLEEP_WAT,
     nieuweGeschiedenis: nieuweGeschiedenis, onthoud: onthoud, stap: stap, stapStand: stapStand, stapToets: stapToets,
     tekenTijdlijn: tekenTijdlijn, tekenProjecten: tekenProjecten, tekenPeriodeKeuze: tekenPeriodeKeuze, tekenStatusKeuze: tekenStatusKeuze, tekenFaseKeuze: tekenFaseKeuze, tekenNaKeuze: tekenNaKeuze, tekenStijlKeuze: tekenStijlKeuze, tekenVraagKnoppen: tekenVraagKnoppen
@@ -1687,7 +1749,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
 'use strict';
 // Het schermdeel: tekent wat de kern opbouwt, en handelt klikken en vensters af. Bestanden gaan altijd via TIMELINE.gegevens.
 (function () {
-  const { CONCEPT, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, tekenJaarKeuze, tekenFilterStatus, tekenSorteerKeuze, tekenEigenaarKeuze, versleep, zetPeriode, sleepSoort, sleepTekst, SLEEP_WAT, nieuweGeschiedenis, onthoud, stap, stapStand, stapToets, kiesStijl, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
+  const { CONCEPT, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, kiesBeeld, tekenBeeld, tekenJaarKeuze, tekenFilterStatus, tekenSorteerKeuze, tekenEigenaarKeuze, versleep, zetPeriode, sleepSoort, sleepTekst, SLEEP_WAT, nieuweGeschiedenis, onthoud, stap, stapStand, stapToets, kiesStijl, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
   const gegevens = TIMELINE.gegevens;
   const el = function (id) { return document.getElementById(id); };
   const ANNULEER = { sleutel: 'annuleer', tekst: 'Annuleren', soort: '' };
@@ -1700,7 +1762,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
   // schuif: op een scherm zonder aanwijzer staan de pijlen voor de volgorde alleen aan als de gebruiker op Volgorde tikt.
   // filter: wat er boven de tijdlijn is ingevuld (zoeken, status, eigenaar, sorteren); de kern maakt er een geldige keuze van.
   // periode: per project (op bestandsnaam) de gekozen jaren { van, tot }; leeg is automatisch.
-  const staat = { laag: null, mapNaam: '', projecten: [], huidig: null, weergave: null, stijl: kiesStijl(null), dicht: Object.create(null), schuif: false, filter: { zoek: '', status: '', eigenaar: '', sorteer: '' }, periode: Object.create(null), taakNr: null, faseNaam: null, bezig: false };
+  // beeld: 'tijdlijn' of 'lijst'; geldt, zoals de stijl, voor alle projecten tot de pagina sluit.
+  const staat = { laag: null, mapNaam: '', projecten: [], huidig: null, weergave: null, stijl: kiesStijl(null), beeld: kiesBeeld(null), dicht: Object.create(null), schuif: false, filter: { zoek: '', status: '', eigenaar: '', sorteer: '' }, periode: Object.create(null), taakNr: null, faseNaam: null, bezig: false };
   let vraagKlaar = null, vraagVeilig = '';
   // model: de tijdlijn zoals ze nu getekend is (voor het slepen). sleep: de balk die wordt vastgehouden of versleept.
   // slikKlik: de klik die de browser na het loslaten van een versleepte balk geeft, opent het taakvenster niet. De vlag
@@ -1730,6 +1793,9 @@ window.TIMELINE = { hulp: {}, kern: {} };
     const p = huidig(), open = !!staat.laag, s = stand(p);
     document.body.dataset.map = !open ? 'geen' : zonderMap() ? 'bestanden' : 'schrijven';
     document.body.dataset.stijl = staat.stijl;
+    document.body.dataset.beeld = staat.beeld;
+    el('beeld-tijdlijn').setAttribute('aria-pressed', String(staat.beeld === 'tijdlijn'));
+    el('beeld-lijst').setAttribute('aria-pressed', String(staat.beeld === 'lijst'));
     document.body.dataset.schuif = staat.schuif ? 'aan' : 'uit';
     el('knop-volgorde').setAttribute('aria-pressed', String(staat.schuif));
     el('stijl').value = staat.stijl;
@@ -1765,7 +1831,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     el('knop-opnieuw').title = g.vooruitTitel;
     el('project-titel').textContent = project.titel;
     el('project-info').textContent = m.samenvatting + s.info;
-    el('tijdlijn').innerHTML = tekenTijdlijn(m);
+    el('tijdlijn').innerHTML = tekenBeeld(staat.beeld, m);
     el('weergave-maanden').setAttribute('aria-pressed', String(m.weergave === 'maanden'));
     el('weergave-kwartalen').setAttribute('aria-pressed', String(m.weergave === 'kwartalen'));
     document.title = (gewijzigd(p) ? '● ' : '') + project.titel + ' – Timeline';
@@ -2230,6 +2296,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     'volgorde': function () { staat.schuif = !staat.schuif; teken(); },
     'filter-wis': function () { filterWis(); teken(); el('zoek').focus(); },
     'weergave': function (knop) { staat.weergave = knop.dataset.weergave; teken(); },
+    'beeld': function (knop) { staat.beeld = kiesBeeld(knop.dataset.beeld); teken(); },
     'ongedaan': function () { return stapDoen(-1); },
     'opnieuw': function () { return stapDoen(1); },
     'opslaan': opslaan,
