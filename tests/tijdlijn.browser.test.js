@@ -1534,3 +1534,163 @@ test('ongedaan maken: elk project heeft zijn eigen stappen, en herladen begint o
     assert.equal(await melding(p), 'Ongedaan gemaakt: niet-opgeslagen werk teruggezet.');
   });
 });
+
+/* ---- slepen (v10): een balk verschuiven of haar begin of einde verzetten, met een echte muis en een nagebootste vinger ---- */
+const vak = function (p, sel) { return p.evalJs('(function () { const b = document.querySelector(' + q(sel) + ').getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; })()'); };
+const kolomBreedte = function (p) { return p.evalJs("document.querySelector('.tl-kolom').getBoundingClientRect().width"); };
+const muis = function (p, type, x, y, knop) { return p.cdp('Input.dispatchMouseEvent', { type: type, x: x, y: y, button: knop ? 'left' : 'none', buttons: knop ? 1 : 0, clickCount: type === 'mouseMoved' ? 0 : 1 }); };
+const sleepStand = function (p) { return p.evalJs("(function () { const s = document.querySelector('.sleept'); return [document.body.dataset.sleep || '-', s ? s.dataset.nr : '-', document.getElementById('melding').textContent]; })()"); };
+// de balk vastpakken (waar: 'midden', 'begin' of 'einde') en zoveel pixels naar rechts bewegen, zonder los te laten
+async function pak(p, sel, waar, dx) {
+  const v = await vak(p, sel), x = waar === 'begin' ? v[0] + 3 : waar === 'einde' ? v[1] - 3 : (v[0] + v[1]) / 2, y = (v[2] + v[3]) / 2;
+  await muis(p, 'mouseMoved', x, y, false);
+  await muis(p, 'mousePressed', x, y, true);
+  for (let i = 1; i <= 4; i++) await muis(p, 'mouseMoved', x + dx * i / 4, y, true);
+  return [x + dx, y];
+}
+async function sleepMuis(p, sel, waar, dx) {
+  const naar = await pak(p, sel, waar, dx);
+  await muis(p, 'mouseReleased', naar[0], naar[1], true);
+}
+const regel = async function (p, naam, taak) { const t = await werk(p, naam) || await bestand(p, naam); return t.split('\n').filter(function (r) { return r.indexOf('| ' + taak + ' |') === 0; })[0]; };
+
+test('slepen met de muis: een balk verschuift per kolom; loslaten bewaart, en de klik daarna opent het taakvenster niet', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE }, async function (p) {
+    await klik(p, '#weergave-maanden');
+    const kolom = await kolomBreedte(p), voor = await vak(p, '.tl-balk[data-nr="1"]');
+    // Bouw (Q1 – Q2 2027) drie maanden naar rechts: tijdens het slepen beweegt de balk mee en zegt de pagina waarheen
+    const naar = await pak(p, '.tl-balk[data-nr="1"]', 'midden', kolom * 3 + 4);
+    assert.deepEqual(await sleepStand(p), ['schuif', '1', 'Verschuiven naar Q2 – Q3 2027. Laat los om het te bewaren; Escape annuleert.']);
+    const tijdens = await vak(p, '.tl-balk[data-nr="1"]');
+    assert.ok(Math.abs(tijdens[0] - voor[0] - kolom * 3) < 1 && Math.abs(tijdens[1] - voor[1] - kolom * 3) < 1, 'de balk is drie kolommen opgeschoven: ' + (tijdens[0] - voor[0]) + ' bij een kolom van ' + kolom);
+    assert.equal(await tekst(p, '.tl-balk[data-nr="1"] span'), 'Q2 – Q3 2027');
+    assert.equal(await p.evalJs("getComputedStyle(document.querySelector('.tl-balk[data-nr=\"1\"]')).cursor"), 'grabbing');
+    assert.equal(await werk(p, 'website.md'), null, 'tijdens het slepen verandert er nog niets');
+    await muis(p, 'mouseReleased', naar[0], naar[1], true);
+    await p.wachtTot("'website.md.concept' in window.__map.bestanden");
+    assert.deepEqual(await sleepStand(p), ['-', '-', 'Taak verschoven. Nog niet opgeslagen.']);
+    assert.equal(await regel(p, 'website.md', 'Bouw'), '| Bouw | 2027-Q2 | 2027-Q3 | gepland | Bram | |', 'drie maanden verder is weer een kwartaal');
+    assert.equal(await open(p, 'taakvenster'), false, 'de klik na het loslaten opent het taakvenster niet');
+    assert.deepEqual(await p.evalJs(STAPPEN), ['Ongedaan maken: taak verschoven (Ctrl+Z)', '-']);
+    // twee maanden terug: geen kwartaal meer, dus maanden; de andere regels blijven zoals ze zijn
+    await sleepMuis(p, '.tl-balk[data-nr="1"]', 'midden', -kolom * 2);
+    await p.wachtTot("window.__map.bestanden['website.md.concept'].indexOf('| Bouw | 2027-02 | 2027-07 |') > 0");
+    assert.equal(await werk(p, 'website.md'), WEBSITE.replace('| Bouw | 2027-Q1 | 2027-Q2 | gepland | Bram | |', '| Bouw | 2027-02 | 2027-07 | gepland | Bram | |'));
+    // een klik zonder slepen (de muis beweegt twee pixels) opent gewoon het taakvenster
+    await sleepMuis(p, '.tl-balk[data-nr="1"]', 'midden', 2);
+    await p.wachtTot("document.getElementById('taakvenster').open");
+    assert.equal(await p.evalJs("document.getElementById('taak-naam').value"), 'Bouw');
+    await klik(p, '#taakvenster [data-act="venster-sluit"]');
+    // slepen en terug naar de eigen plek: er verandert niets, en er opent niets
+    const eigen = await werk(p, 'website.md'), plek = await pak(p, '.tl-balk[data-nr="1"]', 'midden', kolom * 2);
+    await muis(p, 'mouseMoved', plek[0] - kolom * 2, plek[1], true);
+    assert.equal((await sleepStand(p))[2], 'Laat los om de taak te laten staan; Escape annuleert.');
+    await muis(p, 'mouseReleased', plek[0] - kolom * 2, plek[1], true);
+    assert.deepEqual([await werk(p, 'website.md'), await open(p, 'taakvenster'), (await sleepStand(p))[0]], [eigen, false, '-']);
+    assert.equal(await melding(p), 'Taak verschoven. Nog niet opgeslagen.', 'de melding van voor het slepen staat er weer');
+    // Escape tijdens het slepen annuleert; ook het loslaten daarna opent niets
+    const weg = await pak(p, '.tl-balk[data-nr="1"]', 'midden', kolom * 4);
+    assert.equal((await sleepStand(p))[0], 'schuif');
+    await escape(p);
+    assert.deepEqual(await sleepStand(p), ['-', '-', 'Het slepen is geannuleerd.']);
+    await muis(p, 'mouseReleased', weg[0], weg[1], true);
+    assert.deepEqual([await werk(p, 'website.md'), await open(p, 'taakvenster')], [eigen, false]);
+    const terug = await vak(p, '.tl-balk[data-nr="1"]');
+    assert.ok(Math.abs(terug[0] - voor[0] - kolom) < 1, 'de balk staat waar ze stond');
+    // niet verder dan de jaren van de tijdlijn (2026 en 2027): Livegang (juli 2027) kan hooguit naar december
+    await sleepMuis(p, '.tl-balk[data-nr="2"]', 'midden', kolom * 30);
+    await p.wachtTot("window.__map.bestanden['website.md.concept'].indexOf('| Livegang | 2027-12 | 2027-12 |') > 0");
+    // ongedaan maken zet de taak terug
+    await klik(p, '#knop-ongedaan');
+    await p.wachtTot("window.__map.bestanden['website.md.concept'].indexOf('| Livegang | 2027-07 | 2027-07 |') > 0");
+    assert.equal(await melding(p), 'Ongedaan gemaakt: taak verschoven. Nog niet opgeslagen.');
+    assert.deepEqual(await p.evalJs('window.__geschreven.filter(function (n) { return n !== "website.md.concept"; })'), [], 'slepen schrijft alleen de reservekopie');
+  });
+});
+
+test('slepen aan het begin of het einde van een balk maakt de taak langer of korter; in Kwartalen per kwartaal; een ruit als geheel', { skip: overslaan }, async function () {
+  await metMap({ 'verhuizing.md': MIJLPALEN }, async function (p) {
+    // Bouw (jan – jun 2027), Besluit (mijlpaal mrt 2027), Oplevering (mijlpaal Q3 2027)
+    await klik(p, '#weergave-maanden');
+    let kolom = await kolomBreedte(p);
+    // de aanwijzer boven het einde van de balk: een pijl naar links en rechts; boven het midden niet
+    const v = await vak(p, '.tl-balk[data-nr="0"]');
+    await muis(p, 'mouseMoved', v[1] - 3, (v[2] + v[3]) / 2, false);
+    assert.equal(await p.evalJs("getComputedStyle(document.querySelector('.tl-balk[data-nr=\"0\"]')).cursor"), 'ew-resize');
+    await muis(p, 'mouseMoved', (v[0] + v[1]) / 2, (v[2] + v[3]) / 2, false);
+    assert.equal(await p.evalJs("getComputedStyle(document.querySelector('.tl-balk[data-nr=\"0\"]')).cursor"), 'pointer');
+    // het einde twee maanden later
+    const naar = await pak(p, '.tl-balk[data-nr="0"]', 'einde', kolom * 2);
+    assert.deepEqual(await sleepStand(p), ['einde', '0', 'Het einde verzetten: jan – aug 2027. Laat los om het te bewaren; Escape annuleert.']);
+    const tijdens = await vak(p, '.tl-balk[data-nr="0"]');
+    assert.ok(Math.abs(tijdens[0] - v[0]) < 0.5 && Math.abs(tijdens[1] - v[1] - kolom * 2) < 1, 'alleen het einde beweegt');
+    assert.equal(await p.evalJs("getComputedStyle(document.querySelector('.tl-balk[data-nr=\"0\"]')).cursor"), 'ew-resize');
+    await muis(p, 'mouseReleased', naar[0], naar[1], true);
+    await p.wachtTot("'verhuizing.md.concept' in window.__map.bestanden");
+    assert.equal(await melding(p), 'Einde verzet. Nog niet opgeslagen.');
+    assert.equal(await regel(p, 'verhuizing.md', 'Bouw'), '| Bouw | 2027-01 | 2027-08 | bezig | Bram | |');
+    // het begin drie maanden later
+    await sleepMuis(p, '.tl-balk[data-nr="0"]', 'begin', kolom * 3);
+    await p.wachtTot("window.__map.bestanden['verhuizing.md.concept'].indexOf('| Bouw | 2027-04 | 2027-08 |') > 0");
+    assert.equal(await melding(p), 'Begin verzet. Nog niet opgeslagen.');
+    // het begin voorbij het einde slepen: de taak blijft één maand lang
+    await sleepMuis(p, '.tl-balk[data-nr="0"]', 'begin', kolom * 11);
+    await p.wachtTot("window.__map.bestanden['verhuizing.md.concept'].indexOf('| Bouw | 2027-08 | 2027-08 |') > 0");
+    // de ruit van Besluit twee maanden verder; ze houdt haar lege einde
+    await sleepMuis(p, '.tl-ruit[data-nr="1"]', 'midden', kolom * 2);
+    await p.wachtTot("window.__map.bestanden['verhuizing.md.concept'].indexOf('| Besluit | 2027-05 | | klaar |') > 0");
+    assert.equal(await melding(p), 'Taak verschoven. Nog niet opgeslagen.');
+    assert.equal(await open(p, 'taakvenster'), false);
+    // Kwartalen: een kolom is een kwartaal. Het einde van Bouw (aug) een kwartaal verder is het einde van Q4.
+    // (De eerste klik na het slepen van een ruit moet gewoon werken: na een ruit volgt er geen klik van de browser.)
+    await klik(p, '#weergave-kwartalen');
+    assert.equal(await p.evalJs("document.getElementById('weergave-kwartalen').getAttribute('aria-pressed')"), 'true', 'de klik na het slepen is niet ingeslikt');
+    kolom = await kolomBreedte(p);
+    await sleepMuis(p, '.tl-balk[data-nr="0"]', 'einde', kolom);
+    await p.wachtTot("window.__map.bestanden['verhuizing.md.concept'].indexOf('| Bouw | 2027-08 | 2027-12 |') > 0");
+    // de mijlpaal in Q3 een kwartaal verder blijft een kwartaal
+    await sleepMuis(p, '.tl-ruit[data-nr="2"]', 'midden', kolom);
+    await p.wachtTot("window.__map.bestanden['verhuizing.md.concept'].indexOf('| Oplevering | 2027-Q4 |') > 0");
+    assert.equal(await p.evalJs("document.querySelectorAll('.sleept, .rand').length + (document.body.dataset.sleep ? 1 : 0)"), 0, 'na het slepen is alles weer gewoon');
+  });
+});
+
+test('slepen met een vinger: pas na lang indrukken; meteen vegen laat de taak staan', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE }, async function (p) {
+    await p.cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await klik(p, '#weergave-kwartalen');
+    const raak = function (type, punten) { return p.cdp('Input.dispatchTouchEvent', { type: type, touchPoints: punten.map(function (x) { return { x: x[0], y: x[1], id: 1 }; }) }); };
+    const kolom = await kolomBreedte(p);
+    // lang indrukken: de balk komt los, en dan sleept de vinger haar een kolom verder; de tijdlijn schuift niet mee
+    let v = await vak(p, '.tl-balk[data-nr="1"]'), x = (v[0] + v[1]) / 2, y = (v[2] + v[3]) / 2;
+    const schuif = await p.evalJs("document.querySelector('.tl-rol').scrollLeft");
+    await raak('touchStart', [[x, y]]);
+    await p.wachtTot("document.body.dataset.sleep === 'schuif'", 5000);
+    assert.equal(await p.evalJs("document.querySelector('.sleept').dataset.nr"), '1');
+    // een echte vinger beweegt in kleine stappen; een eerste sprong van tientallen pixels neemt de browser meteen over
+    for (let d = 4; d < kolom + 3; d += 8) await raak('touchMove', [[x + d, y]]);
+    await raak('touchMove', [[x + kolom + 3, y]]);
+    assert.equal((await sleepStand(p))[2], 'Verschuiven naar Q2 – Q3 2027. Laat los om het te bewaren; Escape annuleert.');
+    await raak('touchEnd', []);
+    await p.wachtTot("'website.md.concept' in window.__map.bestanden");
+    assert.equal(await regel(p, 'website.md', 'Bouw'), '| Bouw | 2027-Q2 | 2027-Q3 | gepland | Bram | |');
+    assert.equal(await melding(p), 'Taak verschoven. Nog niet opgeslagen.');
+    assert.equal(await p.evalJs("document.querySelector('.tl-rol').scrollLeft"), schuif, 'de tijdlijn is niet meegeschoven');
+    assert.equal(await open(p, 'taakvenster'), false);
+    // even ingedrukt houden en loslaten zonder te bewegen: er verandert niets. Het midden van Ontwerp ligt precies op de
+    // lijn van vandaag (29 november 2026); die lijn laat de vinger en de klik door (herstel in v10)
+    const zo = await werk(p, 'website.md');
+    v = await vak(p, '.tl-balk[data-nr="0"]');
+    assert.equal(await p.evalJs("(function () { const s = document.querySelector('.tl-spoor'), b = s.getBoundingClientRect(), x = b.left + b.width * parseFloat(getComputedStyle(document.querySelector('.tl')).getPropertyValue('--tl-vandaag')) / 100; const e = document.elementFromPoint(x, " + ((v[2] + v[3]) / 2) + "); return (x > " + v[0] + " && x < " + v[1] + ") + ' ' + (e.closest('.tl-balk') ? e.closest('.tl-balk').dataset.nr : e.className); })()"), 'true 0', 'op de lijn van vandaag raak je de balk');
+    await raak('touchStart', [[(v[0] + v[1]) / 2, (v[2] + v[3]) / 2]]);
+    await p.wachtTot("document.body.dataset.sleep === 'schuif'", 5000);
+    await raak('touchEnd', []);
+    assert.deepEqual([(await sleepStand(p))[0], await werk(p, 'website.md')], ['-', zo]);
+    // meteen vegen: geen slepen, de taak blijft staan
+    v = await vak(p, '.tl-balk[data-nr="1"]'); x = (v[0] + v[1]) / 2; y = (v[2] + v[3]) / 2;
+    await raak('touchStart', [[x, y]]);
+    for (let d = 6; d <= 60; d += 6) await raak('touchMove', [[x - d, y]]);
+    await raak('touchEnd', []);
+    assert.deepEqual([(await sleepStand(p))[0], await werk(p, 'website.md')], ['-', zo]);
+  }, 900, 700);
+});

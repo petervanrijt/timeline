@@ -86,6 +86,19 @@ async function bereken() {
       const u = K.ontleed(STANDEN, 'standen.md'), um = K.maakModel(u, { weergave: 'maanden', vandaag: VANDAAG }), later = K.maakModel(u, { weergave: 'kwartalen', vandaag: { jaar: 2027, maand: 4, dag: 1, dagen: 30 } });
       return { ontleed: u, maanden: um, htmlMaanden: K.tekenTijdlijn(um), later: later, htmlLater: K.tekenTijdlijn(later), statusKeuze: K.tekenStatusKeuze() };
     })(),
+    // slepen (v10): elke taak van het voorbeeld, elke soort, een paar afstanden, in beide weergaven
+    versleep: (function () {
+      const u = K.ontleed(UITGEBREID, 'kantoor.md'), uit = {};
+      ['maanden', 'kwartalen'].forEach(function (weergave) {
+        const m = K.maakModel(u, { weergave: weergave, vandaag: VANDAAG });
+        u.taken.forEach(function (t) {
+          ['schuif', 'begin', 'einde'].forEach(function (soort) {
+            [-20, -2, -1, 1, 2, 20].forEach(function (k) { uit[weergave + ' taak ' + t.nr + ' ' + soort + ' ' + k] = K.versleep(u, m, t.nr, soort, k); });
+          });
+        });
+      });
+      return uit;
+    })(),
     projecten: K.tekenProjecten([{ naam: 'website.md', titel: 'Website vernieuwen', gewijzigd: true, leesfout: false }, { naam: 'stuk.md', titel: 'stuk.md', gewijzigd: false, leesfout: true }], 'website.md')
   };
 
@@ -145,6 +158,13 @@ async function bereken() {
   bewerkingen['standen: taak 3 wordt vervallen'] = K.bewaarTaak(STANDEN, 3, Object.assign({}, TAAK, { status: 'vervallen' }));
   bewerkingen['standen: taak 4 wordt klaar en houdt haar voorganger'] = K.bewaarTaak(STANDEN, 4, Object.assign({}, TAAK, { status: 'klaar', na: 'Op tijd' }));
   bewerkingen['project: toevoegen als vervallen'] = K.bewaarTaak(PROJECT, null, Object.assign({}, TAAK, { status: 'vervallen' }));
+
+  // slepen: het begin en het einde van één taak zetten
+  bewerkingen['uitgebreid: taak 2 versleept'] = K.zetPeriode(UITGEBREID, 2, '2027-Q2', '2027-Q3');
+  bewerkingen['uitgebreid: mijlpaal 4 versleept'] = K.zetPeriode(UITGEBREID, 4, '2027-Q4', null);
+  bewerkingen['uitgebreid: taak 0 begin verzet'] = K.zetPeriode(UITGEBREID, 0, '2026-08', '2026-11');
+  bewerkingen['anders: taak 1 versleept'] = K.zetPeriode(ANDERS, 1, '2027-Q2', '2027-Q3');
+  bewerkingen['project: taak 0 dezelfde periode'] = K.zetPeriode(PROJECT, 0, K.ontleed(PROJECT, 'p.md').taken[0].begin, K.ontleed(PROJECT, 'p.md').taken[0].einde);
 
   const k = kernMetMap({}, {});
   const reeks = k.gewoon(await nepReeks(k.ctx.__maakNepMap, k.TIMELINE, k.ctx));

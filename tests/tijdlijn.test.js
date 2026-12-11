@@ -699,6 +699,90 @@ test('te laat en de statussen op de tijdlijn: een etiket bij de naam, een rood e
   assert.equal((h.match(/class="tl-rij"/g) || []).length, 9);
 });
 
+/* ---- slepen (v10): een balk verschuiven of haar begin of einde verzetten, per kolom van de weergave ---- */
+const SLEEP = '# Plan\n\n| Taak | Begin | Einde | Status |\n| --- | --- | --- | --- |\n| Maanden | 2027-03 | 2027-05 | bezig |\n| Kwartalen | 2027-Q2 | 2027-Q3 | |\n| Gemengd | 2027-02 | 2027-Q3 | |\n| Mijlpaal | 2027-06 | | |\n| Kwartaalmijlpaal | 2027-Q3 | | |\n| Kapot | x | y | |\n| Later | 2028-11 | 2028-12 | |\n';
+function sleep(weergave, nr, soort, kolommen) {
+  const p = K.ontleed(SLEEP, 'x.md');
+  return K.versleep(p, K.maakModel(p, { weergave: weergave, vandaag: BUITEN }), nr, soort, kolommen);
+}
+const kort = function (u) { return u ? u.begin + ' ' + u.einde : null; };
+
+test('versleep: een balk verschuiven houdt de duur; een kwartaal blijft een kwartaal als het weer op een kwartaal valt', function () {
+  // de tijdlijn loopt van januari 2027 tot en met december 2028: 24 maanden
+  assert.deepEqual(sleep('maanden', 0, 'schuif', 2), { begin: '2027-05', einde: '2027-07', periode: 'mei – jul 2027', stijl: 'left:calc(16.6667% + 2px);width:calc(12.5% - 4px)' });
+  assert.equal(kort(sleep('maanden', 0, 'schuif', -1)), '2027-02 2027-04');
+  assert.equal(kort(sleep('kwartalen', 0, 'schuif', 1)), '2027-06 2027-08', 'in kwartalen is een kolom drie maanden');
+  assert.equal(kort(sleep('kwartalen', 0, 'schuif', -1)), '2027-01 2027-03', 'een kwartaal terug zou december 2026 zijn: niet voor het begin van de tijdlijn, dus zo ver als kan');
+  // een taak in kwartalen: per kwartaal verschoven blijft het een kwartaal, per maand worden het maanden
+  assert.deepEqual(sleep('kwartalen', 1, 'schuif', 2), { begin: '2027-Q4', einde: '2028-Q1', periode: 'Q4 2027 – Q1 2028', stijl: 'left:calc(37.5% + 2px);width:calc(25% - 4px)' });
+  assert.equal(kort(sleep('maanden', 1, 'schuif', 3)), '2027-Q3 2027-Q4');
+  assert.equal(kort(sleep('maanden', 1, 'schuif', 1)), '2027-05 2027-10');
+  assert.equal(kort(sleep('maanden', 2, 'schuif', 3)), '2027-05 2027-Q4', 'elke kant houdt haar eigen schrijfwijze');
+  // de grenzen: binnen de jaren van de tijdlijn, en zo ver als het kan
+  assert.equal(kort(sleep('maanden', 0, 'schuif', -99)), '2027-01 2027-03');
+  assert.equal(kort(sleep('maanden', 0, 'schuif', 99)), '2028-10 2028-12');
+  assert.equal(sleep('maanden', 6, 'schuif', 5), null, 'de laatste taak kan niet verder naar rechts');
+  assert.equal(kort(sleep('maanden', 6, 'schuif', -1)), '2028-10 2028-11');
+  // niets te doen: nul kolommen, een taak die niet bestaat of niet te plaatsen is, een onbekende soort
+  [sleep('maanden', 0, 'schuif', 0), sleep('maanden', 99, 'schuif', 1), sleep('maanden', 5, 'schuif', 1), sleep('maanden', 0, 'anders', 1), sleep('maanden', 0, 'schuif', NaN), sleep('maanden', 0, 'schuif', Infinity)]
+    .forEach(function (u, i) { assert.equal(u, null, 'geval ' + i); });
+  assert.equal(kort(sleep('maanden', 0, 'schuif', 1.4)), '2027-04 2027-06', 'een gebroken aantal wordt afgerond');
+});
+
+test('versleep: het begin of het einde verzetten springt naar de grens van een kolom; de taak blijft minstens één kolom', function () {
+  assert.deepEqual(sleep('maanden', 0, 'begin', -2), { begin: '2027-01', einde: '2027-05', periode: 'jan – mei 2027', stijl: 'left:calc(0% + 2px);width:calc(20.8333% - 4px)' });
+  assert.equal(kort(sleep('maanden', 0, 'begin', 1)), '2027-04 2027-05');
+  assert.equal(kort(sleep('maanden', 0, 'begin', 2)), '2027-05 2027-05');
+  assert.equal(kort(sleep('maanden', 0, 'begin', 9)), '2027-05 2027-05', 'niet voorbij het einde');
+  assert.equal(kort(sleep('maanden', 0, 'begin', -9)), '2027-01 2027-05', 'niet voor het begin van de tijdlijn');
+  assert.equal(kort(sleep('maanden', 0, 'einde', 3)), '2027-03 2027-08');
+  assert.equal(kort(sleep('maanden', 0, 'einde', -2)), '2027-03 2027-03');
+  assert.equal(kort(sleep('maanden', 0, 'einde', -9)), '2027-03 2027-03', 'niet voor het begin');
+  assert.equal(kort(sleep('maanden', 0, 'einde', 99)), '2027-03 2028-12');
+  // in kwartalen: maart valt in Q1, mei in Q2
+  assert.equal(kort(sleep('kwartalen', 0, 'begin', -1)), '2027-01 2027-05', 'een kwartaal eerder zou oktober 2026 zijn: het begin van de tijdlijn');
+  assert.equal(kort(sleep('kwartalen', 0, 'begin', 1)), '2027-04 2027-05', 'naar het begin van het volgende kwartaal');
+  assert.equal(kort(sleep('kwartalen', 0, 'begin', 2)), '2027-04 2027-05', 'verder kan niet: april is het begin van het kwartaal van het einde');
+  assert.equal(kort(sleep('kwartalen', 2, 'einde', -9)), '2027-02 2027-Q1', 'het einde gaat terug tot het einde van het kwartaal van het begin (en blijft als kwartaal geschreven)');
+  assert.equal(kort(sleep('kwartalen', 0, 'einde', 1)), '2027-03 2027-09', 'het einde springt naar het einde van een kwartaal');
+  assert.equal(kort(sleep('kwartalen', 0, 'einde', -1)), '2027-03 2027-03', 'naar het einde van het kwartaal van het begin');
+  // de schrijfwijze: de kant die niet verandert houdt haar tekst; een kwartaal dat op een kwartaalgrens komt, blijft een kwartaal
+  assert.equal(kort(sleep('kwartalen', 1, 'einde', 1)), '2027-Q2 2027-Q4');
+  assert.equal(kort(sleep('maanden', 1, 'einde', 1)), '2027-Q2 2027-10');
+  assert.equal(kort(sleep('maanden', 1, 'einde', 3)), '2027-Q2 2027-Q4');
+  assert.equal(kort(sleep('maanden', 1, 'begin', -3)), '2027-Q1 2027-Q3');
+  assert.equal(kort(sleep('maanden', 2, 'einde', 3)), '2027-02 2027-Q4');
+  assert.equal(kort(sleep('kwartalen', 2, 'begin', 1)), '2027-04 2027-Q3');
+});
+
+test('versleep: een mijlpaal verschuift als geheel en houdt haar lege einde', function () {
+  assert.deepEqual(sleep('maanden', 3, 'schuif', 2), { begin: '2027-08', einde: '', periode: 'aug 2027', stijl: 'left:31.25%' });
+  assert.equal(sleep('maanden', 3, 'begin', 1), null, 'een mijlpaal heeft geen begin of einde om te verzetten');
+  assert.equal(sleep('maanden', 3, 'einde', 1), null);
+  assert.deepEqual(sleep('kwartalen', 4, 'schuif', 1), { begin: '2027-Q4', einde: '', periode: 'Q4 2027', stijl: 'left:43.75%' });
+  // een mijlpaal in een kwartaal, per maand verschoven: ze wordt de maand waar ze nu midden in staat
+  assert.deepEqual(sleep('maanden', 4, 'schuif', 1), { begin: '2027-09', einde: '', periode: 'sep 2027', stijl: 'left:35.4167%' });
+  assert.equal(kort(sleep('maanden', 4, 'schuif', 3)), '2027-Q4 ');
+});
+
+test('zetPeriode: alleen het begin en het einde van die taak veranderen; sleepSoort en de teksten', function () {
+  const na = K.zetPeriode(SLEEP, 0, '2027-05', '2027-07');
+  assert.equal(na, SLEEP.replace('| Maanden | 2027-03 | 2027-05 | bezig |', '| Maanden | 2027-05 | 2027-07 | bezig |'));
+  assert.equal(K.zetPeriode(SLEEP, 3, '2027-08', null), SLEEP.replace('| Mijlpaal | 2027-06 | | |', '| Mijlpaal | 2027-08 | | |'), 'een mijlpaal houdt haar lege einde');
+  assert.equal(K.zetPeriode(SLEEP, 1, '2027-Q2', '2027-Q3'), SLEEP, 'dezelfde periode: het bestand blijft gelijk');
+  assert.throws(function () { K.zetPeriode(SLEEP, 99, '2027-01', '2027-02'); }, /taak 99 bestaat niet/);
+  // CRLF en een BOM blijven; een eigen kolom ook
+  const crlf = '﻿# Plan\r\n\r\n| Prio | Einde | Taak | Begin |\r\n|---|---|---|---|\r\n| 1 | 2027-06 | Een | 2027-04 |\r\n| 2 | 2027-Q4 | Twee | 2027-Q3 |\r\n';
+  assert.equal(K.zetPeriode(crlf, 1, '2027-Q2', '2027-Q3'), crlf.replace('| 2 | 2027-Q4 | Twee | 2027-Q3 |', '| 2 | 2027-Q3 | Twee | 2027-Q2 |'));
+  // waar je de balk vastpakt: de buitenste 8 px zijn het begin en het einde; bij een smalle balk elk een derde
+  assert.deepEqual([0, 7.9, 8, 50, 92, 92.1, 100].map(function (x) { return K.sleepSoort(100, x); }), ['begin', 'begin', 'schuif', 'schuif', 'schuif', 'einde', 'einde']);
+  assert.deepEqual([1, 5, 6, 7, 11].map(function (x) { return K.sleepSoort(12, x); }), ['begin', 'schuif', 'schuif', 'schuif', 'einde']);
+  assert.equal(K.sleepTekst('schuif', 'mei – jul 2027'), 'Verschuiven naar mei – jul 2027. Laat los om het te bewaren; Escape annuleert.');
+  assert.equal(K.sleepTekst('begin', 'jan – mei 2027'), 'Het begin verzetten: jan – mei 2027. Laat los om het te bewaren; Escape annuleert.');
+  assert.equal(K.sleepTekst('einde', 'mrt – aug 2027'), 'Het einde verzetten: mrt – aug 2027. Laat los om het te bewaren; Escape annuleert.');
+  assert.deepEqual(K.SLEEP_WAT, { schuif: 'Taak verschoven', begin: 'Begin verzet', einde: 'Einde verzet' });
+});
+
 /* ---- ongedaan maken (v9): per project een geschiedenis van werkversies ---- */
 test('ongedaan maken: onthoud, een stap terug en weer vooruit; een nieuwe wijziging laat Opnieuw vervallen', function () {
   const leeg = K.nieuweGeschiedenis();

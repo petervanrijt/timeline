@@ -222,7 +222,7 @@ test('de hulp staat in de pagina, in de je-vorm, en noemt elke knop', function (
   const hulp = (/<dialog id="hulp"[\s\S]*?<\/dialog>/.exec(HTML) || [''])[0];
   assert.ok(hulp.length > 1000);
   assert.ok(!/\b(u|uw)\b/i.test(hulp.replace(/<[^>]+>/g, ' ')), 'de hulp spreekt je aan met je, niet met u');
-  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>', 'Omhoog en Omlaag', 'tik je eerst op Volgorde', 'Komt na', 'Te laat', 'Vertraagd', 'Vervallen', '<code>vertraagd</code>', 'Ctrl+Z', 'Ctrl+Y', 'Cmd'].forEach(function (woord) {
+  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>', 'Omhoog en Omlaag', 'tik je eerst op Volgorde', 'Komt na', 'Te laat', 'Vertraagd', 'Vervallen', '<code>vertraagd</code>', 'Ctrl+Z', 'Ctrl+Y', 'Cmd', 'Slepen', 'ingedrukt', 'Escape annuleert'].forEach(function (woord) {
     assert.ok(hulp.indexOf(woord) >= 0, 'de hulp noemt ' + woord);
   });
   // de knop om af te drukken, en elke stijl uit de keuzelijst
@@ -305,7 +305,7 @@ test('CSS: elke variabele die wordt gebruikt bestaat, en elke variabele wordt ge
 test('CSS: elke klasse in de stijl komt voor in de pagina, en omgekeerd', function () {
   const inStijl = uniek(alle(/\.([a-z][\w-]*)/g, cssRegels().map(function (r) { return r.selector; }).join(' ')));
   const inPagina = uniek(alle(/class="([^"]*)"/g, OPMAAK).concat(alle(/class="([^"']*)["']/g, CODE)).join(' ').split(/\s+/).filter(Boolean)
-    .concat(['fout', 'actief', 'onleesbaar', 'nu', 'met-vandaag', 'primair', 'gevaar', 'status-gepland', 'status-bezig', 'status-vertraagd', 'status-klaar', 'status-vervallen', 'laat', 'tl-vervallen'].filter(function (k) { return CODE.indexOf(k) >= 0; }))
+    .concat(['fout', 'actief', 'onleesbaar', 'nu', 'met-vandaag', 'primair', 'gevaar', 'status-gepland', 'status-bezig', 'status-vertraagd', 'status-klaar', 'status-vervallen', 'laat', 'tl-vervallen', 'rand', 'sleept'].filter(function (k) { return CODE.indexOf(k) >= 0; }))
     .concat(lijnSoorten().map(function (x) { return 'tl-' + x; })));
   assert.deepEqual(inStijl.filter(function (k) { return inPagina.indexOf(k) < 0; }), [], 'klasse in de stijl die de pagina niet gebruikt');
   // 'status-' is het begin van een samengestelde naam ('status-' + status): elke status moet zijn eigen klasse hebben
