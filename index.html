@@ -86,6 +86,8 @@ body[data-browser="bestanden"] .alleen-map { display: none; }
 .knop.stil:hover { background: var(--vlak-hover); color: var(--tekst); }
 .knop.links { margin-right: auto; }
 .knop svg { flex: none; width: 16px; height: 16px; }
+.alleen-aanraak { display: none; }
+.knop[aria-pressed="true"] { background: var(--accent-zacht); border-color: var(--accent); color: var(--accent-donker); }
 .stijlkeuze { display: inline-flex; align-items: center; gap: var(--r2); color: var(--zacht); font-size: var(--tekst-13); }
 .kies { min-height: var(--knop-hoogte); padding: 0 var(--r1); border: 1px solid var(--lijn-sterk); border-radius: var(--rond); background: var(--vlak); color: var(--tekst); cursor: pointer; }
 
@@ -162,9 +164,19 @@ button.tl-taak:hover { color: var(--accent); text-decoration: underline; }
 .tl-fasenaam:hover { color: var(--accent); }
 .tl-fasetel { flex: none; margin-left: auto; font-size: var(--tekst-12); color: var(--zacht); white-space: nowrap; }
 .tl-fasepen { flex: none; display: inline-flex; padding: 2px; border: 0; border-radius: var(--rond); background: none; color: var(--zacht); cursor: pointer; }
-.tl-fasepen:hover { background: var(--vlak); color: var(--tekst); }
+.tl-fasepen:hover, .tl-fase .tl-pijl:hover { background: var(--vlak); color: var(--tekst); }
 .tl-fasepen svg { width: 14px; height: 14px; }
 .tl-fasebalk { position: absolute; top: 50%; height: 8px; margin-top: -4px; min-width: 6px; border-radius: 2px; background: var(--zacht); }
+/* de pijlen om een taak of fase hoger of lager te zetten: bij een taak rechtsboven in het vak met de naam, zichtbaar als je
+   de rij aanwijst of er met het toetsenbord bent. Op een scherm zonder aanwijzer (een telefoon) is er te weinig ruimte om ze
+   altijd te tonen: daar zet de knop Volgorde ze aan en uit (body[data-schuif]) */
+.tl-schuif { flex: none; display: inline-flex; gap: 1px; }
+.tl-rij:not(.tl-fase) .tl-schuif { position: absolute; top: 3px; right: 3px; border-radius: var(--rond); background: var(--vlak); opacity: 0; }
+.tl-rij:hover .tl-schuif, .tl-rij .tl-schuif:focus-within { opacity: 1; }
+.tl-pijl { display: inline-flex; padding: 2px; border: 0; border-radius: var(--rond); background: none; color: var(--zacht); cursor: pointer; }
+.tl-pijl:hover { background: var(--vlak-hover); color: var(--tekst); }
+.tl-pijl:disabled { opacity: .3; cursor: default; }
+.tl-pijl svg { width: 14px; height: 14px; }
 /* een mijlpaal: een ruit op haar moment, zo hoog als een balk */
 .tl-ruit { --ruit: calc(var(--balk-hoogte) * .7); position: absolute; top: 50%; width: var(--ruit); height: var(--ruit); margin: calc(var(--ruit) / -2) 0 0 calc(var(--ruit) / -2); border: 1px solid var(--s-rand); border-radius: 2px; background: var(--s-vlak); transform: rotate(45deg); cursor: pointer; }
 .tl-fout { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; padding: 0 var(--r3); color: var(--gevaar); font-size: var(--tekst-12); }
@@ -212,6 +224,7 @@ body[data-stijl="compact"] .tl-hoek { font-size: var(--tekst-11); }
 body[data-stijl="compact"] .tl-naam { flex-direction: row; justify-content: flex-start; align-items: center; gap: var(--r2); }
 body[data-stijl="compact"] .tl-fasenaam { font-size: var(--tekst-12); }
 body[data-stijl="compact"] .tl-fasetel { font-size: var(--tekst-11); }
+body[data-stijl="compact"] .tl-rij:not(.tl-fase) .tl-schuif { top: 2px; }
 body[data-stijl="compact"] .tl-jaar { padding: 2px var(--r2) 0; font-size: var(--tekst-12); }
 body[data-stijl="compact"] .tl-kolom { padding: 0; font-size: var(--tekst-11); }
 body[data-stijl="compact"] .tl-taak { flex: 0 1 auto; font-size: var(--tekst-12); }
@@ -257,6 +270,13 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
     --sluier: rgba(0, 0, 0, .6);
   }
 }
+@media (hover: none) {
+  .alleen-aanraak { display: inline-flex; }
+  .tl-schuif { display: none; }
+  body[data-schuif="aan"] .tl-schuif { display: inline-flex; }
+  body[data-schuif="aan"] .tl-rij:not(.tl-fase) .tl-schuif { opacity: 1; }
+  body[data-schuif="aan"] .tl-rij:not(.tl-fase) .tl-naam { padding-right: 44px; }
+}
 @media (max-width: 720px) {
   :root { --naam-breedte: 170px; }
   body[data-stijl="compact"] { --naam-breedte: 150px; }
@@ -280,7 +300,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
 @page { size: landscape; }
 @media print {
   :root { color-scheme: light; }
-  .balk, .zijbalk, .projectacties, .tl-fasepen, dialog { display: none !important; }
+  .balk, .zijbalk, .projectacties, .tl-fasepen, .tl-schuif, dialog { display: none !important; }
   body { background: none; }
   main { padding: 0; }
   .kaart { box-shadow: none; }
@@ -291,7 +311,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
 }
 </style>
 </head>
-<body data-map="geen" data-browser="map" data-stijl="standaard">
+<body data-map="geen" data-browser="map" data-stijl="standaard" data-schuif="uit">
 
 <header class="balk">
   <div class="merk">
@@ -352,6 +372,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
             <button type="button" id="weergave-maanden" data-act="weergave" data-weergave="maanden" aria-pressed="false">Maanden</button>
             <button type="button" id="weergave-kwartalen" data-act="weergave" data-weergave="kwartalen" aria-pressed="false">Kwartalen</button>
           </div>
+          <button type="button" class="knop alleen-aanraak" id="knop-volgorde" data-act="volgorde" aria-pressed="false" title="De pijlen tonen waarmee je taken en fasen hoger of lager zet">Volgorde</button>
           <button type="button" class="knop" id="knop-taak-nieuw" data-act="taak-nieuw">Taak toevoegen</button>
           <button type="button" class="knop" id="knop-weggooien" data-act="weggooien" disabled>Wijzigingen weggooien</button>
           <button type="button" class="knop primair" id="knop-opslaan" data-act="opslaan" disabled>Opslaan</button>
@@ -494,6 +515,15 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
       <li>Heeft een project fasen, dan staan de taken zonder fase onder Zonder fase. Laat het veld Fase leeg om een taak uit haar fase te halen.</li>
     </ul>
 
+    <h3>De volgorde wijzigen</h3>
+    <ul>
+      <li>Wijs een taak aan: rechts naast haar naam staan twee pijlen. Met Omhoog en Omlaag zet je de taak een plaats hoger of lager.</li>
+      <li>Op een telefoon of tablet tik je eerst op Volgorde. De pijlen staan er dan bij elke taak en elke fase, tot je weer op Volgorde tikt.</li>
+      <li>Een taak schuift binnen haar eigen fase. Naar een andere fase verplaats je haar in het taakvenster, bij Fase.</li>
+      <li>Met de pijlen in de kop van een fase zet je de hele fase hoger of lager.</li>
+      <li>In je bestand wisselen de regels van plaats; aan de regels zelf verandert niets. Verplaats je een fase, dan komen de regels van de taken per fase bij elkaar te staan.</li>
+    </ul>
+
     <h3>De tijdlijn lezen</h3>
     <ul>
       <li>Elke taak is een balk van het begin tot en met het einde. De kleur laat de status zien; de legenda staat onder de tijdlijn.</li>
@@ -501,7 +531,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
       <li>De oranje lijn is vandaag.</li>
       <li>Met Maanden en Kwartalen kies je hoe fijn de tijdlijn is verdeeld. De tijdlijn toont altijd hele jaren.</li>
       <li>Onder de naam van een taak staan de status, de periode en de eigenaar. De periode staat ook in de balk als die breed genoeg is; wijs een balk aan om alles van de taak te zien.</li>
-      <li>De taken staan in de volgorde van het bestand; met fasen staan ze per fase, in de volgorde waarin de fasen in het bestand voorkomen.</li>
+      <li>De taken staan in de volgorde van het bestand; met fasen staan ze per fase, in de volgorde waarin de fasen in het bestand voorkomen. Verderop staat hoe je de volgorde wijzigt.</li>
     </ul>
 
     <h3>Stijl</h3>
@@ -573,6 +603,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
 <dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
   <div class="venster tekstblok">
     <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v6</span> De volgorde van taken en fasen wijzigen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Met de pijlen Omhoog en Omlaag naast de naam van een taak zet je haar een plaats hoger of lager, binnen haar fase. De pijlen verschijnen als je de taak aanwijst of er met het toetsenbord bent; op een telefoon of tablet zet je ze aan met de knop Volgorde.</li><li><span class="soort nieuw">nieuw</span>Met de pijlen in de kop van een fase zet je de hele fase hoger of lager.</li><li><span class="soort nieuw">nieuw</span>In het bestand wisselen de regels van plaats; aan de regels zelf verandert niets. Verplaats je een fase, dan komen de regels van de taken per fase bij elkaar te staan.</li><li>Tests: de volledige suite; nieuw zijn tests voor de volgorde in de kern en in de browser (met de muis, met het toetsenbord, op een scherm zonder aanwijzer en op papier). De gouden uitkomsten zijn opnieuw vastgelegd: de tijdlijn bevat nu de pijlen, en er zijn uitkomsten voor verplaatsen bijgekomen.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v5</span> Fasen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Taken kunnen bij een fase horen. Vul in het taakvenster bij Fase een naam in; taken met dezelfde fase staan samen onder een kop, met een dunne balk over de hele fase.</li><li><span class="soort nieuw">nieuw</span>Klik op de naam van een fase om haar in of uit te klappen. Met het potlood ernaast hernoem je de fase voor al haar taken tegelijk.</li><li><span class="soort nieuw">nieuw</span>In het bestand staat de fase in een extra kolom Fase. De pagina zet die kolom er pas bij als je een fase invult; een nieuw project heeft haar nog niet.</li><li>Tests: de volledige suite; nieuw zijn tests voor fasen in de kern en in de browser (de koppen gemeten, in- en uitklappen, hernoemen, in beide stijlen, op telefoonbreedte en op papier). De gouden uitkomsten zijn opnieuw vastgelegd: elke taak heeft het kenmerk fase gekregen, en het voorbeeld met mijlpalen heeft nu ook fasen.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v4</span> Mijlpalen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Een taak kan een mijlpaal zijn: één moment, zoals een oplevering of een besluit. Vink in het taakvenster Mijlpaal aan; op de tijdlijn staat dan een ruit in plaats van een balk, midden in de maand of het kwartaal.</li><li><span class="soort nieuw">nieuw</span>In het bestand is een mijlpaal een regel met een begin en een leeg einde. Zo'n regel gaf eerder de melding dat ze niet te plaatsen was.</li><li><span class="soort nieuw">nieuw</span>De regel onder de naam van het project telt de mijlpalen apart, en de legenda toont de ruit.</li><li>Tests: de volledige suite; nieuw zijn tests voor mijlpalen in de kern en in de browser (gemeten op de tijdlijn, in beide stijlen en op papier). De gouden uitkomsten zijn opnieuw vastgelegd: elke taak heeft het kenmerk mijlpaal gekregen, en er is een voorbeeld met mijlpalen bijgekomen.</li><li>Handmatige actie: geen. Had je in een bestand een regel met een leeg einde, dan is dat nu een mijlpaal.</li></ul></div>
     <div class="release"><h2><span class="versie">v3</span> Stijlen: Standaard en Compact, en afdrukken als pdf <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Rechtsboven kies je bij Stijl hoe de pagina eruitziet. Naast Standaard is er Compact: alles dichter op elkaar, met één regel per taak (een stip in de kleur van de status, de naam en de eigenaar).</li><li><span class="soort nieuw">nieuw</span>Met de knop Afdrukken / pdf rechtsboven druk je de tijdlijn af in de gekozen stijl, of bewaar je haar als pdf via het afdrukvenster van je browser. Het papier ligt vanzelf liggend, en een pdf krijgt de naam van het project.</li><li><span class="soort nieuw">nieuw</span>Op een smal scherm staan de knoppen in de bovenste balk dichter bij elkaar en toont Afdrukken alleen een printer.</li><li><span class="soort herstel">herstel</span>Op papier en in een pdf staan nu altijd de lichte kleuren, ook als je scherm donker is; eerder kon een afdruk vanaf een donker scherm lichte letters op wit papier geven. De lijn van vandaag staat nu ook op papier in de kop en in de legenda.</li><li>Tests: de volledige suite; nieuw zijn tests voor de stijlen (gemeten in de browser, ook donker en op telefoonbreedte) en voor afdrukken, met een echte pdf uit de browser. De gouden uitkomst model.json is opnieuw vastgelegd: de keuzelijst van de stijlen is erbij gekomen.</li><li>Handmatige actie: geen. De stijl wordt niet onthouden: na opnieuw openen staat de pagina weer op Standaard.</li></ul></div>
@@ -953,6 +984,52 @@ window.TIMELINE = { hulp: {}, kern: {} };
     project.taken.forEach(function (t) { if (t.fase !== '' && namen.indexOf(t.fase) < 0) namen.push(t.fase); });
     return namen;
   }
+  // De taken in groepen zoals de tijdlijn ze toont: [{ naam, nrs }]. Is er minstens één taak met een fase, dan is elke fase een
+  // groep, in de volgorde waarin de fasen in het bestand voor het eerst voorkomen; de taken zonder fase zijn dan samen de groep
+  // met naam ''. Zonder fasen is er één groep met alle taken.
+  function groepen(project) {
+    if (!project.taken.some(function (t) { return t.fase !== ''; })) return [{ naam: '', nrs: project.taken.map(function (t) { return t.nr; }) }];
+    const lijst = [], perNaam = Object.create(null);
+    project.taken.forEach(function (t) {
+      let g = perNaam['f:' + t.fase];
+      if (!g) { g = perNaam['f:' + t.fase] = { naam: t.fase, nrs: [] }; lijst.push(g); }
+      g.nrs.push(t.nr);
+    });
+    return lijst;
+  }
+  // De regels van de taken in een andere volgorde zetten: nrs is de nieuwe volgorde (elk nummer precies één keer). De regels
+  // wisselen van plaats; hun inhoud blijft zoals de gebruiker ze schreef, en elke plaats houdt haar regeleinde.
+  function zetVolgorde(tekst, nrs) {
+    tekst = String(tekst);
+    const taken = ontleed(tekst).taken, gezien = {};
+    if (nrs.length !== taken.length || !nrs.every(function (nr) { const nieuw = !!taken[nr] && !gezien[nr]; gezien[nr] = true; return nieuw; })) throw new RangeError('de volgorde klopt niet met de taken');
+    const regels = tekst.split('\n'), oud = taken.map(function (t) { return zonderCr(regels[t.regel]); });
+    taken.forEach(function (t, i) {
+      const r = regels[t.regel];
+      regels[t.regel] = oud[nrs[i]] + (r.charAt(r.length - 1) === '\r' ? '\r' : '');
+    });
+    return regels.join('\n');
+  }
+  // Een taak een plaats omhoog (richting -1) of omlaag (+1) zetten binnen haar groep: haar regel wisselt met die van haar buur.
+  // Geeft { tekst, nr }: de nieuwe tekst en het nummer dat de taak daarna heeft. Kan het niet, dan verandert er niets.
+  function verplaatsTaak(tekst, nr, richting) {
+    const project = ontleed(tekst);
+    const groep = groepen(project).find(function (g) { return g.nrs.indexOf(nr) >= 0; });
+    const buur = groep ? groep.nrs[groep.nrs.indexOf(nr) + (richting < 0 ? -1 : 1)] : undefined;
+    if (buur === undefined) return { tekst: String(tekst), nr: nr };
+    const nrs = project.taken.map(function (t) { return t.nr === nr ? buur : t.nr === buur ? nr : t.nr; });
+    return { tekst: zetVolgorde(tekst, nrs), nr: buur };
+  }
+  // Een fase een plaats omhoog of omlaag zetten. De regels van de taken komen daarbij per fase bij elkaar te staan, in de
+  // nieuwe volgorde van de fasen; binnen een fase houden de taken hun volgorde.
+  function verplaatsFase(tekst, naam, richting) {
+    const lijst = groepen(ontleed(tekst)), i = lijst.findIndex(function (g) { return g.naam === naam; }), j = i + (richting < 0 ? -1 : 1);
+    if (i < 0 || j < 0 || j >= lijst.length) return String(tekst);
+    const g = lijst[i];
+    lijst[i] = lijst[j];
+    lijst[j] = g;
+    return zetVolgorde(tekst, lijst.reduce(function (alle, x) { return alle.concat(x.nrs); }, []));
+  }
   // een fase een andere naam geven: de cel Fase van elke taak in die fase verandert, verder niets
   function hernoemFase(tekst, oud, nieuw) {
     nieuw = schoon(nieuw);
@@ -1029,7 +1106,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
       });
     }
     const rijen = project.taken.map(function (t) {
-      const rij = { nr: t.nr, naam: t.naam, status: t.status, eigenaar: t.eigenaar, toelichting: t.toelichting, fase: t.fase, fout: t.fout, mijlpaal: t.mijlpaal, periode: '', links: 0, breedte: 0, midden: 0 };
+      const rij = { nr: t.nr, naam: t.naam, status: t.status, eigenaar: t.eigenaar, toelichting: t.toelichting, fase: t.fase, fout: t.fout, mijlpaal: t.mijlpaal, periode: '', links: 0, breedte: 0, midden: 0, op: false, neer: false };
       if (!t.fout) {
         rij.periode = t.mijlpaal ? periodeLabel(leesPeriode(t.begin)) : periodeBereik(leesPeriode(t.begin), leesPeriode(t.einde));
         rij.links = rond((t.van - start) / n * 100);
@@ -1039,22 +1116,22 @@ window.TIMELINE = { hulp: {}, kern: {} };
       }
       return rij;
     });
-    const fasen = [], dicht = opties.dicht || [];
-    if (project.taken.some(function (t) { return t.fase !== ''; })) {
-      const perNaam = Object.create(null);
-      project.taken.forEach(function (t) {
-        let f = perNaam['f:' + t.fase];
-        if (!f) { f = perNaam['f:' + t.fase] = { naam: t.fase, label: t.fase || ZONDER_FASE, nrs: [], dicht: dicht.indexOf(t.fase) >= 0, aantal: '', periode: '', links: 0, breedte: 0, van: null, tot: null }; fasen.push(f); }
-        f.nrs.push(t.nr);
-        if (!t.fout) { f.van = f.van === null ? t.van : Math.min(f.van, t.van); f.tot = f.tot === null ? t.tot : Math.max(f.tot, t.tot); }
-      });
-      fasen.forEach(function (f) {
-        f.aantal = aantalTaken(f.nrs.length);
+    const fasen = [], dicht = opties.dicht || [], lijst = groepen(project);
+    // binnen haar groep kan een taak omhoog als ze niet de eerste is, en omlaag als ze niet de laatste is
+    lijst.forEach(function (g) { g.nrs.forEach(function (nr, i) { rijen[nr].op = i > 0; rijen[nr].neer = i < g.nrs.length - 1; }); });
+    if (lijst.length > 1 || (lijst.length === 1 && lijst[0].naam !== '')) {
+      lijst.forEach(function (g, i) {
+        const f = { naam: g.naam, label: g.naam || ZONDER_FASE, nrs: g.nrs, dicht: dicht.indexOf(g.naam) >= 0, op: i > 0, neer: i < lijst.length - 1, aantal: aantalTaken(g.nrs.length), periode: '', links: 0, breedte: 0, van: null, tot: null };
+        g.nrs.forEach(function (nr) {
+          const t = project.taken[nr];
+          if (!t.fout) { f.van = f.van === null ? t.van : Math.min(f.van, t.van); f.tot = f.tot === null ? t.tot : Math.max(f.tot, t.tot); }
+        });
         if (f.van !== null) {
           f.periode = periodeBereik(maandPeriode(f.van), maandPeriode(f.tot));
           f.links = rond((f.van - start) / n * 100);
           f.breedte = rond((f.tot - f.van + 1) / n * 100);
         }
+        fasen.push(f);
       });
     }
     const mijlpalen = project.taken.filter(function (t) { return t.mijlpaal; }).length, aantal = project.taken.length - mijlpalen, j1 = start / 12, j2 = (eind - 11) / 12;
@@ -1082,6 +1159,15 @@ window.TIMELINE = { hulp: {}, kern: {} };
   }
 
   /* ---- HTML: alle tekst van de gebruiker gaat eerst door esc ---- */
+  // de twee pijlen waarmee een taak of een fase een plaats omhoog of omlaag gaat; kan geen van beide, dan staan ze er niet
+  // (omhoog en omlaag: de kenmerken van de twee knoppen, met hun data-act)
+  function tekenSchuif(omhoog, omlaag, op, neer) {
+    if (!op && !neer) return '';
+    const knop = function (kenmerken, pad, tekst, kan) {
+      return '<button type="button" class="tl-pijl" ' + kenmerken + ' title="' + tekst + '" aria-label="' + tekst + '"' + (kan ? '' : ' disabled') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + pad + '"/></svg></button>';
+    };
+    return '<span class="tl-schuif">' + knop(omhoog, 'M6 15l6-6 6 6', 'Omhoog', op) + knop(omlaag, 'M6 9l6 6 6-6', 'Omlaag', neer) + '</span>';
+  }
   function tekenTijdlijn(m) {
     const h = [];
     h.push('<div class="tl' + (m.vandaag !== null ? ' met-vandaag' : '') + '" data-weergave="' + m.weergave + '" style="--tl-kolommen:' + m.kolommen.length + ';--tl-jaren:' + m.jaren.length + (m.vandaag !== null ? ';--tl-vandaag:' + m.vandaag + '%' : '') + '">');
@@ -1097,6 +1183,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
       h.push('<button type="button" class="tl-taak" data-act="taak-bewerk" data-nr="' + r.nr + '" title="Taak wijzigen">' + esc(naam) + '</button>');
       h.push('<span class="tl-meta"><span class="status status-' + r.status + '">' + STATUS_LABEL[r.status] + '</span>' + (r.periode ? '<span class="tl-wanneer">' + esc(r.periode) + '</span>' : '') + (r.eigenaar ? '<span class="tl-eigenaar">' + esc(r.eigenaar) + '</span>' : '') + '</span>');
       if (r.toelichting) h.push('<span class="tl-toelichting" title="' + esc(r.toelichting) + '">' + esc(r.toelichting) + '</span>');
+      h.push(tekenSchuif('data-act="taak-omhoog" data-nr="' + r.nr + '"', 'data-act="taak-omlaag" data-nr="' + r.nr + '"', r.op, r.neer));
       h.push('</div><div class="tl-spoor">');
       if (r.fout) h.push('<span class="tl-fout">' + esc(r.fout) + '</span>');
       else if (r.mijlpaal) h.push('<div class="tl-ruit status-' + r.status + '" data-act="taak-bewerk" data-nr="' + r.nr + '" style="left:' + r.midden + '%" title="' + uitleg + '"></div>');
@@ -1109,6 +1196,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
       h.push('<button type="button" class="tl-fasenaam" data-act="fase-klap" data-fase="' + esc(f.naam) + '" aria-expanded="' + !f.dicht + '" title="' + (f.dicht ? 'Fase uitklappen' : 'Fase inklappen') + '">' + esc(f.label) + '</button>');
       h.push('<span class="tl-fasetel">' + esc(f.aantal) + '</span>');
       if (f.naam !== '') h.push('<button type="button" class="tl-fasepen" data-act="fase-bewerk" data-fase="' + esc(f.naam) + '" title="Fase hernoemen" aria-label="Fase hernoemen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>');
+      h.push(tekenSchuif('data-act="fase-omhoog" data-fase="' + esc(f.naam) + '"', 'data-act="fase-omlaag" data-fase="' + esc(f.naam) + '"', f.op, f.neer));
       h.push('</div><div class="tl-spoor">');
       if (f.periode) h.push('<div class="tl-fasebalk" style="left:calc(' + f.links + '% + 2px);width:calc(' + f.breedte + '% - 4px)" title="' + esc([f.label, f.periode, f.aantal].join('\n')) + '"></div>');
       h.push('</div></div>');
@@ -1153,7 +1241,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
   TIMELINE.kern.tijdlijn = {
     CONCEPT: CONCEPT, STATUSSEN: STATUSSEN,
     leesPeriode: leesPeriode, periodeTekst: periodeTekst, periodeLabel: periodeLabel, periodeBereik: periodeBereik, periodeDelen: periodeDelen,
-    ontleed: ontleed, zetTaak: zetTaak, verwijderTaak: verwijderTaak, faseNaam: faseNaam, faseNamen: faseNamen, hernoemFase: hernoemFase, projectTitel: projectTitel, nieuwProject: nieuwProject, bestandsnaam: bestandsnaam,
+    ontleed: ontleed, zetTaak: zetTaak, verwijderTaak: verwijderTaak, faseNaam: faseNaam, faseNamen: faseNamen, hernoemFase: hernoemFase, verplaatsTaak: verplaatsTaak, verplaatsFase: verplaatsFase, projectTitel: projectTitel, nieuwProject: nieuwProject, bestandsnaam: bestandsnaam,
     controleerTaak: controleerTaak, standaardWeergave: standaardWeergave, maakModel: maakModel, opslagStand: opslagStand, kiesStijl: kiesStijl,
     tekenTijdlijn: tekenTijdlijn, tekenProjecten: tekenProjecten, tekenPeriodeKeuze: tekenPeriodeKeuze, tekenStatusKeuze: tekenStatusKeuze, tekenFaseKeuze: tekenFaseKeuze, tekenStijlKeuze: tekenStijlKeuze, tekenVraagKnoppen: tekenVraagKnoppen
   };
@@ -1164,7 +1252,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
 'use strict';
 // Het schermdeel: tekent wat de kern opbouwt, en handelt klikken en vensters af. Bestanden gaan altijd via TIMELINE.gegevens.
 (function () {
-  const { CONCEPT, ontleed, zetTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, kiesStijl, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
+  const { CONCEPT, ontleed, zetTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, kiesStijl, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
   const gegevens = TIMELINE.gegevens;
   const el = function (id) { return document.getElementById(id); };
   const ANNULEER = { sleutel: 'annuleer', tekst: 'Annuleren', soort: '' };
@@ -1173,7 +1261,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
   // geen bestand), tekst de werkversie in de pagina, herstel een gevonden reservekopie waarover nog niet is beslist.
   // stijl geldt voor de hele pagina en alle projecten, tot de pagina sluit (er wordt niets in de browser bewaard).
   // dicht: per project (op bestandsnaam) de namen van de fasen die zijn ingeklapt. faseNaam: de fase in het fasevenster.
-  const staat = { laag: null, mapNaam: '', projecten: [], huidig: null, weergave: null, stijl: kiesStijl(null), dicht: Object.create(null), taakNr: null, faseNaam: null, bezig: false };
+  // schuif: op een scherm zonder aanwijzer staan de pijlen voor de volgorde alleen aan als de gebruiker op Volgorde tikt.
+  const staat = { laag: null, mapNaam: '', projecten: [], huidig: null, weergave: null, stijl: kiesStijl(null), dicht: Object.create(null), schuif: false, taakNr: null, faseNaam: null, bezig: false };
   let vraagKlaar = null, vraagVeilig = '';
 
   function huidig() { return staat.projecten.find(function (p) { return p.naam === staat.huidig; }) || null; }
@@ -1196,6 +1285,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
     const p = huidig(), open = !!staat.laag, s = stand(p);
     document.body.dataset.map = !open ? 'geen' : zonderMap() ? 'bestanden' : 'schrijven';
     document.body.dataset.stijl = staat.stijl;
+    document.body.dataset.schuif = staat.schuif ? 'aan' : 'uit';
+    el('knop-volgorde').setAttribute('aria-pressed', String(staat.schuif));
     el('stijl').value = staat.stijl;
     el('knop-afdrukken').disabled = !p;
     el('start').hidden = open;
@@ -1521,6 +1612,32 @@ window.TIMELINE = { hulp: {}, kern: {} };
     await wijzig(p, hernoemFase(p.tekst, oud, nieuw), 'Fase hernoemd. ' + stand(p).nog);
   }
 
+  /* ---- de volgorde: een taak of een fase een plaats omhoog of omlaag ---- */
+  // na het tekenen staat de focus weer op de pijl waarop is geklikt (of op de andere, als het niet verder kan), zodat je met
+  // het toetsenbord kunt doorgaan
+  function focusPijl(acties, sleutel, waarde, richting) {
+    const knoppen = acties.map(function (act) {
+      return Array.from(document.querySelectorAll('.tl-pijl')).find(function (k) { return k.dataset.act === act && k.dataset[sleutel] === String(waarde); });
+    });
+    const eerst = knoppen[richting < 0 ? 0 : 1], anders = knoppen[richting < 0 ? 1 : 0];
+    if (eerst && !eerst.disabled) eerst.focus();
+    else if (anders) anders.focus();
+  }
+  async function taakSchuif(nr, richting) {
+    const p = huidig();
+    if (!p) return;
+    const r = verplaatsTaak(p.tekst, nr, richting), klaar = wijzig(p, r.tekst, 'Volgorde gewijzigd. ' + stand(p).nog);
+    focusPijl(['taak-omhoog', 'taak-omlaag'], 'nr', r.nr, richting);
+    await klaar;
+  }
+  async function faseSchuif(naam, richting) {
+    const p = huidig();
+    if (!p) return;
+    const klaar = wijzig(p, verplaatsFase(p.tekst, naam, richting), 'Volgorde gewijzigd. ' + stand(p).nog);
+    focusPijl(['fase-omhoog', 'fase-omlaag'], 'fase', naam, richting);
+    await klaar;
+  }
+
   /* ---- klikken: één tabel van data-act naar functie; formulieren via data-indien ---- */
   const ACTIES = {
     'map-kies': kiesMap,
@@ -1532,6 +1649,11 @@ window.TIMELINE = { hulp: {}, kern: {} };
     'taak-verwijder': taakVerwijder,
     'fase-klap': function (knop) { faseKlap(knop.dataset.fase); },
     'fase-bewerk': function (knop) { faseOpen(knop.dataset.fase); },
+    'taak-omhoog': function (knop) { return taakSchuif(+knop.dataset.nr, -1); },
+    'taak-omlaag': function (knop) { return taakSchuif(+knop.dataset.nr, 1); },
+    'fase-omhoog': function (knop) { return faseSchuif(knop.dataset.fase, -1); },
+    'fase-omlaag': function (knop) { return faseSchuif(knop.dataset.fase, 1); },
+    'volgorde': function () { staat.schuif = !staat.schuif; teken(); },
     'weergave': function (knop) { staat.weergave = knop.dataset.weergave; teken(); },
     'opslaan': opslaan,
     'weggooien': weggooien,
