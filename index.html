@@ -157,12 +157,18 @@ button.tl-taak:hover { color: var(--accent); text-decoration: underline; }
 .status-vervallen { --s-vlak: var(--vervallen-vlak); --s-rand: var(--vervallen-rand); --s-tekst: var(--vervallen-tekst); }
 .status { flex: none; padding: 0 var(--r2); border: 1px solid var(--s-rand); border-radius: 999px; background: var(--s-vlak); color: var(--s-tekst); font-size: var(--tekst-11); font-weight: 600; line-height: 1.6; }
 .tl-spoor { flex: 1; min-width: 0; position: relative; background-image: linear-gradient(to right, var(--lijn-sterk) 1px, transparent 1px), linear-gradient(to right, var(--lijn) 1px, transparent 1px); background-size: calc(100% / var(--tl-jaren)) 100%, calc(100% / var(--tl-kolommen)) 100%; }
-.tl.met-vandaag .tl-spoor::before, .tl.met-vandaag .tl-kolommen::before { content: ""; position: absolute; top: 0; bottom: -1px; left: var(--tl-vandaag); width: 2px; margin-left: -1px; background: var(--vandaag); z-index: 1; }
+.tl.met-vandaag .tl-spoor::before, .tl.met-vandaag .tl-kolommen::before { content: ""; position: absolute; top: 0; bottom: -1px; left: var(--tl-vandaag); width: 2px; margin-left: -1px; background: var(--vandaag); z-index: 1; pointer-events: none; }
 /* De periode staat alleen in de balk als ze past: past ze niet naast het onzichtbare blokje van ::before, dan valt ze naar een
    tweede regel, en die valt buiten de balk. */
 .tl-balk { position: absolute; top: 50%; height: var(--balk-hoogte); margin-top: calc(var(--balk-hoogte) / -2); min-width: 6px; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; padding: 0 var(--r2); border: 1px solid var(--s-rand); border-radius: 5px; background: var(--s-vlak); color: var(--s-tekst); font-size: var(--tekst-12); font-weight: 600; white-space: nowrap; overflow: hidden; }
 .tl-balk::before { content: ""; width: 0; height: calc(var(--balk-hoogte) - 2px); }
 .tl-balk[data-act] { cursor: pointer; }
+/* slepen: een balk of ruit is met de muis of (na lang indrukken) met een vinger te verslepen. rand: de aanwijzer staat op het
+   begin of het einde van de balk; sleept: deze balk wordt nu versleept */
+.tl-balk, .tl-ruit { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.tl-balk.rand, body[data-sleep="begin"] .sleept, body[data-sleep="einde"] .sleept { cursor: ew-resize; }
+body[data-sleep="schuif"] .sleept { cursor: grabbing; }
+.sleept { z-index: 2; opacity: .85; box-shadow: var(--schaduw); }
 .tl-balk span { flex: none; }
 /* vervallen: de taak gaat niet door. Een gestreepte rand, en de naam en de periode doorgestreept */
 .status.status-vervallen, .tl-balk.status-vervallen, .tl-ruit.status-vervallen { border-style: dashed; }
@@ -591,6 +597,16 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
       <li>In je bestand wisselen de regels van plaats; aan de regels zelf verandert niets. Verplaats je een fase, dan komen de regels van de taken per fase bij elkaar te staan.</li>
     </ul>
 
+    <h3>Slepen</h3>
+    <ul>
+      <li>Pak een balk in het midden vast en sleep haar naar links of rechts: de taak verschuift en blijft even lang.</li>
+      <li>Pak het begin of het einde van een balk vast (de aanwijzer wordt een pijl naar links en rechts) om de taak eerder of later te laten beginnen of eindigen. Een ruit versleep je als geheel.</li>
+      <li>Slepen gaat per kolom: per maand in Maanden, per kwartaal in Kwartalen. Tijdens het slepen lees je de nieuwe periode in de balk en bovenaan de pagina. Laat los om te bewaren; Escape annuleert.</li>
+      <li>Op een telefoon of tablet houd je de balk eerst even ingedrukt, tot ze loskomt. Veeg je meteen, dan schuift de tijdlijn.</li>
+      <li>Slepen kan binnen de jaren die de tijdlijn toont. Voor een ander jaar open je de taak en kies je het jaar in het taakvenster.</li>
+      <li>Een klik zonder slepen opent zoals altijd het taakvenster. Met Ongedaan maken zet je een versleepte taak terug.</li>
+    </ul>
+
     <h3>Ongedaan maken</h3>
     <ul>
       <li>Met de twee pijlen naast Maanden en Kwartalen maak je de laatste wijziging ongedaan, of doe je haar opnieuw. Wijs een pijl aan om te lezen welke wijziging het is.</li>
@@ -682,6 +698,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
 <dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
   <div class="venster tekstblok">
     <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v10</span> Balken verslepen en verlengen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Sleep een balk om de taak te verschuiven, of pak haar begin of einde vast om de taak langer of korter te maken. Ook een mijlpaal is te verslepen. Slepen gaat per maand of per kwartaal, naar de weergave die je hebt gekozen, en binnen de jaren die de tijdlijn toont.</li><li><span class="soort nieuw">nieuw</span>Tijdens het slepen lees je de nieuwe periode; Escape annuleert. Op een telefoon of tablet houd je de balk eerst even ingedrukt. In het bestand veranderen alleen het begin en het einde van die taak; een kwartaal blijft een kwartaal als de taak weer op een kwartaal uitkomt.</li><li><span class="soort herstel">herstel</span>Een klik op een balk precies op de oranje lijn van vandaag deed niets: de lijn ving de klik op. Nu gaat de klik naar de balk.</li><li>Tests: de volledige suite; nieuw zijn tests voor het rekenwerk in de kern en voor het slepen in de browser (met een echte muis, de randen, Escape, een klik zonder slepen, ongedaan maken, en een nagebootste vinger). De gouden uitkomsten zijn uitgebreid met het verslepen; geen bestaande uitkomst is veranderd.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v9</span> Ongedaan maken en opnieuw <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Twee pijlen naast Maanden en Kwartalen: Ongedaan maken en Opnieuw. Ook met Ctrl+Z en Ctrl+Y (op een Mac Cmd+Z en Shift+Cmd+Z). Je kunt tot honderd stappen terug, per project, zolang de pagina open is.</li><li><span class="soort nieuw">nieuw</span>Ook Wijzigingen weggooien, een teruggezette reservekopie en het laden van de versie uit het bestand zijn een stap die je ongedaan kunt maken. De vraag bij Wijzigingen weggooien zegt dat nu ook.</li><li>Tests: de volledige suite; nieuw zijn tests voor de geschiedenis in de kern (ook de grens van honderd stappen en van het geheugen) en in de browser (de knoppen, de toetsen, per project, na opslaan, en de reservekopie die elke stap volgt). De gouden uitkomsten zijn niet veranderd.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v8</span> Te laat, en de statussen Vertraagd en Vervallen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>De pagina laat zien welke taken te laat zijn: de maand van het einde is voorbij en de status is niet Klaar. Bij de naam staat een rood etiket Te laat en de balk heeft een rood einde; de regel onder de naam van het project telt ze.</li><li><span class="soort nieuw">nieuw</span>Twee nieuwe statussen: Vertraagd (oranje) en Vervallen (grijs, doorgestreept, met een gestreepte rand). Een vervallen taak is nooit te laat en krijgt geen waarschuwing over haar voorganger. In het bestand staan ze in de kolom Status als <code>vertraagd</code> en <code>vervallen</code>.</li><li>Tests: de volledige suite; nieuw zijn tests voor te laat en voor de twee statussen, in de kern en in de browser (kleuren in licht en donker, beide stijlen, op papier). De gouden uitkomsten zijn opnieuw vastgelegd: elke rij heeft het kenmerk voor te laat gekregen en er is een voorbeeld met alle statussen bij; geen bestaande uitkomst is veranderd.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v7</span> Taken die op elkaar volgen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Een taak kan na een andere taak komen. Kies in het taakvenster bij Komt na de taak die eerst klaar moet zijn; op de tijdlijn loopt er een lijn met een pijl van de voorganger naar de taak.</li><li><span class="soort nieuw">nieuw</span>Begint een taak voordat haar voorganger klaar is, dan is de lijn rood en staat er een rood uitroepteken bij de naam, met de uitleg als je het aanwijst. De pagina waarschuwt alleen en verschuift zelf niets. De regel onder de naam van het project telt de waarschuwingen.</li><li><span class="soort nieuw">nieuw</span>In het bestand staat de voorganger in een extra kolom Na, met de naam van die taak. Geef je een taak een andere naam, dan past de pagina de kolom Na aan bij de taken die erna komen.</li><li>Tests: de volledige suite; nieuw zijn tests voor voorgangers in de kern en in de browser (de lijn gemeten van balk tot balk, ook over fasen heen, in beide stijlen, op telefoonbreedte en op papier). De gouden uitkomsten zijn opnieuw vastgelegd: elke taak heeft de kenmerken voor haar voorganger gekregen, en het voorbeeld heeft nu ook taken die op elkaar volgen.</li><li>Handmatige actie: geen.</li></ul></div>
@@ -1294,6 +1311,62 @@ window.TIMELINE = { hulp: {}, kern: {} };
       : { knop: 'Opslaan', kan: gewijzigd, weg: gewijzigd, info: gewijzigd ? ' · niet opgeslagen' : '', nog: 'Nog niet opgeslagen.', pas: 'Het bestand verandert pas als je opslaat.' };
   }
 
+  /* ---- slepen: een balk verschuiven ('schuif') of haar begin of einde verzetten, in hele kolommen van de weergave ---- */
+  // Een maand (geteld vanaf het jaar 0) als tekst voor het bestand. Stond er een kwartaal en valt de maand weer op de grens
+  // van een kwartaal (het begin voor een begin, het einde voor een einde), dan blijft het een kwartaal.
+  function schrijfMaand(maand, soort, einde) {
+    if (soort === 'kwartaal' && maand % 3 === (einde ? 2 : 0)) return periodeTekst({ soort: 'kwartaal', jaar: Math.floor(maand / 12), nr: Math.floor(maand % 12 / 3) + 1 });
+    return periodeTekst(maandPeriode(maand));
+  }
+  function balkStijl(links, breedte) { return 'left:calc(' + links + '% + 2px);width:calc(' + breedte + '% - 4px)'; }
+  function ruitStijl(midden) { return 'left:' + midden + '%'; }
+  // Wat er van taak nr wordt als de gebruiker haar zoveel kolommen versleept in model m (maakModel). soort: 'schuif' (de hele
+  // taak, de duur blijft), 'begin' of 'einde' (die kant springt naar de grens van een kolom; de taak blijft minstens één
+  // kolom lang). Slepen kan binnen de jaren van de tijdlijn. Geeft { begin, einde, periode, stijl } of null als er niets
+  // verandert. begin en einde zijn de teksten voor het bestand; een kant die niet verandert, houdt haar tekst.
+  function versleep(project, m, nr, soort, kolommen) {
+    const t = project.taken[nr];
+    if (!t || t.fout || !kolommen || !isFinite(kolommen) || (t.mijlpaal && soort !== 'schuif')) return null;
+    const stap = m.weergave === 'kwartalen' ? 3 : 1, k = Math.round(kolommen) * stap, n = m.eind - m.start + 1;
+    let van = t.van, tot = t.tot;
+    if (t.van < m.start || t.tot > m.eind) return null;
+    if (soort === 'schuif') {
+      const d = Math.max(m.start - van, Math.min(m.eind - tot, k));
+      van += d; tot += d;
+    } else if (soort === 'begin') {
+      const naar = Math.floor(van / stap) * stap + k, grens = Math.floor(tot / stap) * stap;
+      van = naar > grens ? Math.max(van, grens) : Math.max(m.start, naar);
+    } else if (soort === 'einde') {
+      const naar = Math.floor(tot / stap) * stap + k + stap - 1, grens = Math.floor(van / stap) * stap + stap - 1;
+      tot = naar < grens ? Math.min(tot, grens) : Math.min(m.eind, naar);
+    } else return null;
+    if (van === t.van && tot === t.tot) return null;
+    const pb = leesPeriode(t.begin);
+    if (t.mijlpaal) {
+      // een mijlpaal in een kwartaal die niet meer op een kwartaal valt, wordt de middelste maand
+      const begin = pb.soort === 'kwartaal' && van % 3 !== 0 ? periodeTekst(maandPeriode(van + 1)) : schrijfMaand(van, pb.soort, false);
+      return { begin: begin, einde: '', periode: periodeLabel(leesPeriode(begin)), stijl: ruitStijl(rond(((van + tot + 1) / 2 - m.start) / n * 100)) };
+    }
+    const begin = van === t.van ? t.begin : schrijfMaand(van, pb.soort, false), einde = tot === t.tot ? t.einde : schrijfMaand(tot, leesPeriode(t.einde).soort, true);
+    return { begin: begin, einde: einde, periode: periodeBereik(leesPeriode(begin), leesPeriode(einde)), stijl: balkStijl(rond((van - m.start) / n * 100), rond((tot - van + 1) / n * 100)) };
+  }
+  // het begin en het einde van taak nr in het bestand zetten; alleen die twee cellen veranderen (einde null: blijft)
+  function zetPeriode(tekst, nr, begin, einde) {
+    if (!ontleed(tekst).taken[nr]) throw new RangeError('taak ' + nr + ' bestaat niet');
+    const na = zetKolom(tekst, 'begin', function (t) { return t.nr === nr ? begin : null; });
+    return einde === null || einde === undefined ? na : zetKolom(na, 'einde', function (t) { return t.nr === nr ? einde : null; });
+  }
+  // waar je een balk vastpakt: dicht bij de linker- of rechterrand verzet je het begin of het einde, daartussen de hele balk
+  function sleepSoort(breedte, x) {
+    const rand = Math.min(8, breedte / 3);
+    return x < rand ? 'begin' : x > breedte - rand ? 'einde' : 'schuif';
+  }
+  // wat de pagina zegt tijdens en na het slepen
+  function sleepTekst(soort, periode) {
+    return { schuif: 'Verschuiven naar ', begin: 'Het begin verzetten: ', einde: 'Het einde verzetten: ' }[soort] + periode + '. Laat los om het te bewaren; Escape annuleert.';
+  }
+  const SLEEP_WAT = { schuif: 'Taak verschoven', begin: 'Begin verzet', einde: 'Einde verzet' };
+
   /* ---- ongedaan maken: per project de vorige werkversies, alleen in het geheugen. Een geschiedenis is { terug, vooruit }:
      twee rijen stappen { tekst, wat }; tekst is de werkversie waar de stap naar teruggaat, wat zegt in een paar woorden wat
      er gebeurde ('Taak gewijzigd'). De functies wijzigen een geschiedenis niet, ze geven een nieuwe terug. ---- */
@@ -1380,8 +1453,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
       h.push(tekenSchuif('data-act="taak-omhoog" data-nr="' + r.nr + '"', 'data-act="taak-omlaag" data-nr="' + r.nr + '"', r.op, r.neer));
       h.push('</div><div class="tl-spoor">' + tekenLijnen(r.lijnen));
       if (r.fout) h.push('<span class="tl-fout">' + esc(r.fout) + '</span>');
-      else if (r.mijlpaal) h.push('<div class="tl-ruit status-' + r.status + (r.laat ? ' laat' : '') + '" data-act="taak-bewerk" data-nr="' + r.nr + '" style="left:' + r.midden + '%" title="' + uitleg + '"></div>');
-      else h.push('<div class="tl-balk status-' + r.status + (r.laat ? ' laat' : '') + '" data-act="taak-bewerk" data-nr="' + r.nr + '" style="left:calc(' + r.links + '% + 2px);width:calc(' + r.breedte + '% - 4px)" title="' + uitleg + '"><span>' + esc(r.periode) + '</span></div>');
+      else if (r.mijlpaal) h.push('<div class="tl-ruit status-' + r.status + (r.laat ? ' laat' : '') + '" data-act="taak-bewerk" data-nr="' + r.nr + '" style="' + ruitStijl(r.midden) + '" title="' + uitleg + '"></div>');
+      else h.push('<div class="tl-balk status-' + r.status + (r.laat ? ' laat' : '') + '" data-act="taak-bewerk" data-nr="' + r.nr + '" style="' + balkStijl(r.links, r.breedte) + '" title="' + uitleg + '"><span>' + esc(r.periode) + '</span></div>');
       h.push('</div></div>');
     };
     // de kop van een fase: de naam klapt de fase in of uit; de dunne balk loopt van het eerste begin tot het laatste einde
@@ -1445,6 +1518,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     leesPeriode: leesPeriode, periodeTekst: periodeTekst, periodeLabel: periodeLabel, periodeBereik: periodeBereik, periodeDelen: periodeDelen,
     ontleed: ontleed, zetTaak: zetTaak, bewaarTaak: bewaarTaak, verwijderTaak: verwijderTaak, faseNaam: faseNaam, faseNamen: faseNamen, hernoemFase: hernoemFase, verplaatsTaak: verplaatsTaak, verplaatsFase: verplaatsFase, projectTitel: projectTitel, nieuwProject: nieuwProject, bestandsnaam: bestandsnaam,
     controleerTaak: controleerTaak, standaardWeergave: standaardWeergave, maakModel: maakModel, opslagStand: opslagStand, kiesStijl: kiesStijl,
+    versleep: versleep, zetPeriode: zetPeriode, sleepSoort: sleepSoort, sleepTekst: sleepTekst, SLEEP_WAT: SLEEP_WAT,
     nieuweGeschiedenis: nieuweGeschiedenis, onthoud: onthoud, stap: stap, stapStand: stapStand, stapToets: stapToets,
     tekenTijdlijn: tekenTijdlijn, tekenProjecten: tekenProjecten, tekenPeriodeKeuze: tekenPeriodeKeuze, tekenStatusKeuze: tekenStatusKeuze, tekenFaseKeuze: tekenFaseKeuze, tekenNaKeuze: tekenNaKeuze, tekenStijlKeuze: tekenStijlKeuze, tekenVraagKnoppen: tekenVraagKnoppen
   };
@@ -1455,7 +1529,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
 'use strict';
 // Het schermdeel: tekent wat de kern opbouwt, en handelt klikken en vensters af. Bestanden gaan altijd via TIMELINE.gegevens.
 (function () {
-  const { CONCEPT, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, nieuweGeschiedenis, onthoud, stap, stapStand, stapToets, kiesStijl, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
+  const { CONCEPT, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, versleep, zetPeriode, sleepSoort, sleepTekst, SLEEP_WAT, nieuweGeschiedenis, onthoud, stap, stapStand, stapToets, kiesStijl, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
   const gegevens = TIMELINE.gegevens;
   const el = function (id) { return document.getElementById(id); };
   const ANNULEER = { sleutel: 'annuleer', tekst: 'Annuleren', soort: '' };
@@ -1468,6 +1542,13 @@ window.TIMELINE = { hulp: {}, kern: {} };
   // schuif: op een scherm zonder aanwijzer staan de pijlen voor de volgorde alleen aan als de gebruiker op Volgorde tikt.
   const staat = { laag: null, mapNaam: '', projecten: [], huidig: null, weergave: null, stijl: kiesStijl(null), dicht: Object.create(null), schuif: false, taakNr: null, faseNaam: null, bezig: false };
   let vraagKlaar = null, vraagVeilig = '';
+  // model: de tijdlijn zoals ze nu getekend is (voor het slepen). sleep: de balk die wordt vastgehouden of versleept.
+  // slikKlik: de klik die de browser na het loslaten van een versleepte balk geeft, opent het taakvenster niet. De vlag
+  // geldt tot de volgende keer dat een knop of toets wordt ingedrukt (geen timer: die kan in een pagina op de achtergrond
+  // een seconde te laat komen, en dan zou een echte klik verdwijnen).
+  // losId: na Escape is de knop van de muis nog ingedrukt; ook de klik na dat loslaten hoort bij het slepen.
+  let model = null, sleep = null, slikKlik = false, losId = null;
+  const LANG_DRUKKEN = 450;   // zo lang (ms) houd je een balk met een vinger vast voordat het slepen begint
 
   function huidig() { return staat.projecten.find(function (p) { return p.naam === staat.huidig; }) || null; }
   function gewijzigd(p) { return !p.leesfout && p.tekst !== p.basis; }
@@ -1504,8 +1585,9 @@ window.TIMELINE = { hulp: {}, kern: {} };
     el('knop-opslaan').textContent = s.knop;
     el('knop-opslaan').disabled = !p || !s.kan;
     el('knop-weggooien').disabled = !p || !s.weg;
+    model = null;
     if (!p) { document.title = 'Timeline'; return; }
-    const project = ontleed(p.tekst, p.naam), m = maakModel(project, { weergave: staat.weergave, vandaag: vandaag(), dicht: staat.dicht[p.naam] });
+    const project = ontleed(p.tekst, p.naam), m = model = maakModel(project, { weergave: staat.weergave, vandaag: vandaag(), dicht: staat.dicht[p.naam] });
     const g = stapStand(p.geschiedenis);
     el('knop-ongedaan').disabled = !g.terug;
     el('knop-ongedaan').title = g.terugTitel;
@@ -1816,6 +1898,84 @@ window.TIMELINE = { hulp: {}, kern: {} };
     await wijzig(p, verwijderTaak(p.tekst, nr), 'Taak verwijderd');
   }
 
+  /* ---- slepen: een balk verschuiven of haar begin of einde verzetten. Met de muis of een pen meteen (na een paar pixels,
+     zodat een klik een klik blijft); met een vinger na lang indrukken, zodat vegen de tijdlijn blijft verschuiven. Het
+     rekenwerk doet de kern (versleep); hier staat alleen wat de aanwijzer doet. ---- */
+  function sleepBegin(e) {
+    const vorm = e.target.closest ? e.target.closest('.tl-balk, .tl-ruit') : null, p = huidig();
+    losId = null;
+    slikKlik = false;
+    if (!vorm || e.button !== 0 || !e.isPrimary || sleep || !p || !model || staat.bezig || document.querySelector('dialog[open]')) return;
+    const vak = vorm.getBoundingClientRect();
+    sleep = {
+      nr: +vorm.dataset.nr, soort: vorm.classList.contains('tl-ruit') ? 'schuif' : sleepSoort(vak.width, e.clientX - vak.left), id: e.pointerId, x: e.clientX, y: e.clientY, vorm: vorm,
+      kolom: vorm.parentNode.getBoundingClientRect().width / model.kolommen.length, kolommen: 0, uitkomst: null, bezig: false, wacht: null,
+      stijl: vorm.getAttribute('style'), tekst: vorm.textContent, melding: el('melding').textContent
+    };
+    if (e.pointerType === 'touch') sleep.wacht = setTimeout(function () { if (sleep && !sleep.bezig) { sleep.wacht = null; sleepStart(); } }, LANG_DRUKKEN);
+  }
+  function sleepStart() {
+    sleep.bezig = true;
+    document.body.dataset.sleep = sleep.soort;
+    sleep.vorm.classList.add('sleept');
+    try { sleep.vorm.setPointerCapture(sleep.id); } catch (fout) { /* de aanwijzer is al weg: het slepen gaat door op het document */ }
+  }
+  // de balk laten zien waar ze nu zou komen (uitkomst null: waar ze stond)
+  function sleepToon(uitkomst) {
+    const tekst = sleep.vorm.querySelector('span');
+    sleep.uitkomst = uitkomst;
+    sleep.vorm.setAttribute('style', uitkomst ? uitkomst.stijl : sleep.stijl);
+    if (tekst) tekst.textContent = uitkomst ? uitkomst.periode : sleep.tekst;
+    meld(uitkomst ? sleepTekst(sleep.soort, uitkomst.periode) : 'Laat los om de taak te laten staan; Escape annuleert.');
+  }
+  function sleepBeweeg(e) {
+    if (!sleep) {
+      // de aanwijzer boven het begin of het einde van een balk: de pijl naar links en rechts
+      const balk = e.pointerType !== 'touch' && e.target.closest ? e.target.closest('.tl-balk') : null;
+      if (balk) { const vak = balk.getBoundingClientRect(); balk.classList.toggle('rand', sleepSoort(vak.width, e.clientX - vak.left) !== 'schuif'); }
+      return;
+    }
+    if (e.pointerId !== sleep.id) return;
+    const dx = e.clientX - sleep.x, p = huidig();
+    if (!sleep.bezig) {
+      // een vinger die beweegt voordat het lang indrukken om is, veegt: de tijdlijn schuift en er wordt niet gesleept
+      if (sleep.wacht !== null) { if (Math.abs(dx) > 8 || Math.abs(e.clientY - sleep.y) > 8) sleepStop(); return; }
+      if (Math.abs(dx) < 4) return;
+      sleepStart();
+    }
+    const kolommen = Math.round(dx / sleep.kolom);
+    if (kolommen === sleep.kolommen || !p) return;
+    sleep.kolommen = kolommen;
+    sleepToon(versleep(ontleed(p.tekst, p.naam), model, sleep.nr, sleep.soort, kolommen));
+  }
+  // het slepen is voorbij: geeft terug wat er werd vastgehouden
+  function sleepStop() {
+    const s = sleep;
+    if (!s) return null;
+    if (s.wacht !== null) clearTimeout(s.wacht);
+    sleep = null;
+    delete document.body.dataset.sleep;
+    s.vorm.classList.remove('sleept');
+    return s;
+  }
+  function sleepEinde(e) {
+    if (losId !== null && e.pointerId === losId) { losId = null; slikKlik = true; return; }
+    if (!sleep || e.pointerId !== sleep.id) return;
+    const s = sleepStop(), p = huidig();
+    if (!s.bezig) return;
+    slikKlik = true;
+    if (e.type === 'pointerup' && s.uitkomst && p) return wijzig(p, zetPeriode(p.tekst, s.nr, s.uitkomst.begin, s.uitkomst.einde === '' ? null : s.uitkomst.einde), SLEEP_WAT[s.soort]);
+    teken();
+    meld(s.melding);
+  }
+  function sleepAnnuleer() {
+    const s = sleepStop();
+    if (!s || !s.bezig) return;
+    losId = s.id;
+    teken();
+    meld('Het slepen is geannuleerd.');
+  }
+
   /* ---- fasen: in- en uitklappen (alleen in de pagina) en hernoemen (in het bestand) ---- */
   function faseKlap(naam) {
     const p = huidig();
@@ -1906,6 +2066,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
   }
 
   document.addEventListener('click', function (e) {
+    if (slikKlik) { slikKlik = false; return; }
     const knop = e.target.closest('[data-act]');
     if (knop && !knop.disabled && ACTIES[knop.dataset.act]) voerUit(ACTIES[knop.dataset.act], knop);
   });
@@ -1921,7 +2082,16 @@ window.TIMELINE = { hulp: {}, kern: {} };
   });
   // Ctrl+Z en Ctrl+Y (op een Mac ook Cmd+Z en Shift+Cmd+Z). In een tekstveld blijft de toets van het veld zelf, en met een
   // venster open doet ze niets aan het project.
+  document.addEventListener('pointerdown', sleepBegin);
+  document.addEventListener('pointermove', sleepBeweeg);
+  document.addEventListener('pointerup', function (e) { voerUit(function () { return sleepEinde(e); }); });
+  document.addEventListener('pointercancel', function (e) { voerUit(function () { return sleepEinde(e); }); });
+  // tijdens het slepen met een vinger schuift de pagina niet mee, en komt het menu van lang indrukken niet
+  document.addEventListener('touchmove', function (e) { if (sleep && sleep.bezig && e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('contextmenu', function (e) { if (sleep) e.preventDefault(); });
   document.addEventListener('keydown', function (e) {
+    slikKlik = false;
+    if (e.key === 'Escape' && sleep && sleep.bezig) { e.preventDefault(); sleepAnnuleer(); return; }
     const richting = stapToets({ key: e.key, ctrl: e.ctrlKey, meta: e.metaKey, shift: e.shiftKey, alt: e.altKey });
     if (!richting || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable || document.querySelector('dialog[open]')) return;
     e.preventDefault();
