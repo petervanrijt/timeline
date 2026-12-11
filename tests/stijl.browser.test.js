@@ -130,7 +130,7 @@ test('Compact: één regel per taak en alles dichter op elkaar; terug naar Stand
     assert.deepEqual([await css(p, 'body', 'fontSize'), await css(p, '#project-titel', 'fontSize'), await css(p, '.tl-taak', 'fontSize'), await css(p, '.tl-kolom', 'fontSize'), await css(p, '.tl-balk', 'fontSize')], ['13px', '16px', '12px', '11px', '11px']);
     assert.ok(m.paginaBreder <= 0 && m.schuift === 0, 'alles past zonder schuiven');
     // de legenda blijft de statussen met hun naam tonen
-    assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('.legenda .status')).map(function (e) { return e.textContent + ':' + (e.getBoundingClientRect().width > 30); })"), ['Gepland:true', 'Bezig:true', 'Klaar:true']);
+    assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('.legenda .status')).map(function (e) { return e.textContent + ':' + (e.getBoundingClientRect().width > 30); })"), ['Gepland:true', 'Bezig:true', 'Vertraagd:true', 'Klaar:true', 'Vervallen:true']);
 
     // terug naar Standaard: precies de maten van eerst
     await kies(p, 'standaard');

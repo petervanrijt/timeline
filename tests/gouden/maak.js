@@ -44,6 +44,21 @@ const UITGEBREID = [
   '| Zonder begin | | | gepland | | Geen begin en geen einde | Uitvoering <b> | Bestaat niet <i> |',
   ''
 ].join('\n');
+// te laat en de statussen (v8): vandaag is 29 november 2026, dus wat tot en met oktober liep en niet klaar is, is te laat
+const STANDEN = [
+  '# Standen', '',
+  '| Taak | Begin | Einde | Status | Na |',
+  '| --- | --- | --- | --- | --- |',
+  '| Op tijd | 2026-09 | 2026-11 | bezig | |',
+  '| Te laat | 2026-08 | 2026-10 | bezig | |',
+  '| Klaar | 2026-08 | 2026-10 | klaar | |',
+  '| Vertraagd en te laat | 2026-Q3 | 2026-Q3 | Vertraagd | |',
+  '| Vervallen | 2026-08 | 2026-09 | VERVALLEN | Op tijd |',
+  '| Besluit te laat | 2026-10 | | gepland | |',
+  '| Vertraagd | 2027-01 | 2027-02 | vertraagd | Te laat |',
+  '| Vervallen mijlpaal | 2027-03 | | vervallen | |',
+  ''
+].join('\n');
 const MIJLPAAL = { naam: 'Sleuteloverdracht', begin: '2027-10', einde: '', status: 'gepland', eigenaar: 'Anna', toelichting: '' };
 const VANDAAG = { jaar: 2026, maand: 11, dag: 29, dagen: 30 };
 const TAAK = { naam: 'Nieuwe taak', begin: '2027-5', einde: '2027-k3', status: 'bezig', eigenaar: 'Dana', toelichting: 'Een | streep\nen een nieuwe regel' };
@@ -66,6 +81,10 @@ async function bereken() {
       const u = K.ontleed(UITGEBREID, 'kantoor.md'), um = K.maakModel(u, { weergave: 'maanden', vandaag: VANDAAG }), uk = K.maakModel(u, { weergave: 'kwartalen', vandaag: VANDAAG });
       const dicht = K.maakModel(u, { weergave: 'kwartalen', vandaag: VANDAAG, dicht: ['Voorbereiding', '', 'bestaat niet'] });
       return { ontleed: u, maanden: um, kwartalen: uk, htmlMaanden: K.tekenTijdlijn(um), htmlKwartalen: K.tekenTijdlijn(uk), fasen: K.faseNamen(u), fasenDicht: dicht.fasen, htmlDicht: K.tekenTijdlijn(dicht), faseKeuze: K.tekenFaseKeuze(K.faseNamen(u)), naKeuze: [K.tekenNaKeuze(u, null, ''), K.tekenNaKeuze(u, 2, 'Huurcontract'), K.tekenNaKeuze(u, 6, 'Bestaat niet <i>')] };
+    })(),
+    standen: (function () {
+      const u = K.ontleed(STANDEN, 'standen.md'), um = K.maakModel(u, { weergave: 'maanden', vandaag: VANDAAG }), later = K.maakModel(u, { weergave: 'kwartalen', vandaag: { jaar: 2027, maand: 4, dag: 1, dagen: 30 } });
+      return { ontleed: u, maanden: um, htmlMaanden: K.tekenTijdlijn(um), later: later, htmlLater: K.tekenTijdlijn(later), statusKeuze: K.tekenStatusKeuze() };
     })(),
     projecten: K.tekenProjecten([{ naam: 'website.md', titel: 'Website vernieuwen', gewijzigd: true, leesfout: false }, { naam: 'stuk.md', titel: 'stuk.md', gewijzigd: false, leesfout: true }], 'website.md')
   };
@@ -120,6 +139,12 @@ async function bereken() {
   bewerkingen['uitgebreid: taak 0 hernoemen, de kolom Na volgt'] = K.bewaarTaak(UITGEBREID, 0, Object.assign({}, TAAK, { naam: 'Pand | kiezen', fase: 'Voorbereiding' }));
   bewerkingen['uitgebreid: taak 5 hernoemen en haar voorganger houden'] = K.bewaarTaak(UITGEBREID, 5, Object.assign({}, TAAK, { fase: 'Voorbereiding', na: 'Besluit directie' }));
   bewerkingen['uitgebreid: taak 2 zonder voorganger'] = K.bewaarTaak(UITGEBREID, 2, Object.assign({}, TAAK, { naam: 'Verbouwing', fase: 'Uitvoering <b>', na: '' }));
+
+  // de statussen: een taak vertraagd of vervallen zetten
+  bewerkingen['standen: taak 0 wordt vertraagd'] = K.bewaarTaak(STANDEN, 0, Object.assign({}, TAAK, { status: 'vertraagd' }));
+  bewerkingen['standen: taak 3 wordt vervallen'] = K.bewaarTaak(STANDEN, 3, Object.assign({}, TAAK, { status: 'vervallen' }));
+  bewerkingen['standen: taak 4 wordt klaar en houdt haar voorganger'] = K.bewaarTaak(STANDEN, 4, Object.assign({}, TAAK, { status: 'klaar', na: 'Op tijd' }));
+  bewerkingen['project: toevoegen als vervallen'] = K.bewaarTaak(PROJECT, null, Object.assign({}, TAAK, { status: 'vervallen' }));
 
   const k = kernMetMap({}, {});
   const reeks = k.gewoon(await nepReeks(k.ctx.__maakNepMap, k.TIMELINE, k.ctx));

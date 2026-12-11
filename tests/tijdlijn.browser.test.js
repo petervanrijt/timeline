@@ -676,7 +676,7 @@ test('een mijlpaal is een ruit midden in haar maand of kwartaal, in de kleur van
     assert.deepEqual(m.ruiten.map(function (r) { return [r.vlak, r.rand]; }), [['rgb(43, 122, 87)', 'rgb(43, 122, 87)'], ['rgb(230, 235, 242)', 'rgb(140, 159, 184)']], 'klaar is groen, gepland licht met een rand');
     assert.deepEqual(m.ruiten.map(function (r) { return r.titel; }), ['Besluit\nMijlpaal: mrt 2027\nKlaar · Anna\nDirectie akkoord', 'Oplevering\nMijlpaal: Q3 2027\nGepland']);
     assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('.tl-meta')).map(function (e) { return Array.from(e.children).map(function (x) { return x.textContent; }).join('|'); })"), ['Bezig|jan – jun 2027|Bram', 'Klaar|mrt 2027|Anna', 'Gepland|Q3 2027']);
-    assert.match(await tekst(p, '.legenda'), /Klaar\s*Mijlpaal\s*Vandaag/);
+    assert.match(await tekst(p, '.legenda'), /Klaar\s*Vervallen\s*Mijlpaal\s*Te laat\s*Vandaag/);
     assert.equal(await zichtbaar(p, '.legenda-ruit'), true);
     // in kwartalen staat ze op hetzelfde moment: maart is de derde maand van Q1
     await klik(p, '#weergave-kwartalen');
@@ -1266,4 +1266,116 @@ test('voorgangers met fasen en op telefoonbreedte: de lijn loopt door de kop van
       assert.equal(await p.evalJs("document.querySelectorAll('.tl-lijn').length"), 8);
     }, breedte, 800);
   }
+});
+
+/* ---- te laat, en de statussen vertraagd en vervallen (v8). De klok staat op 29 november 2026. ---- */
+const STANDEN = '# Standen\n\n| Taak | Begin | Einde | Status | Eigenaar |\n| --- | --- | --- | --- | --- |\n| Op tijd | 2026-09 | 2026-11 | bezig | Anna |\n| Te laat | 2026-08 | 2026-10 | bezig | Bram |\n| Klaar | 2026-08 | 2026-10 | klaar | |\n| Vertraagd | 2026-Q3 | 2026-Q3 | Vertraagd | Carla |\n| Vervallen | 2026-08 | 2026-09 | vervallen | |\n| Besluit | 2026-10 | | gepland | |\n| Gepland | 2027-01 | 2027-02 | gepland | |\n';
+const STAND = `(function () {
+  const r = function (e) { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; };
+  return {
+    info: document.getElementById('project-info').textContent,
+    legenda: Array.from(document.querySelectorAll('.legenda > span')).map(function (e) { const s = getComputedStyle(e); return e.textContent + ':' + (e.classList.contains('status') ? s.backgroundColor + ' ' + s.borderTopStyle + ' ' + s.textDecorationLine : getComputedStyle(e, '::before').borderRightColor); }),
+    rijen: Array.from(document.querySelectorAll('.tl-rij')).map(function (rij) {
+      const status = rij.querySelector('.status'), etiket = rij.querySelector('.tl-laat'), vorm = rij.querySelector('.tl-balk, .tl-ruit'), naam = rij.querySelector('.tl-taak');
+      const s = getComputedStyle(status), v = getComputedStyle(vorm), e = etiket ? getComputedStyle(etiket) : null;
+      return {
+        naam: naam.textContent, streep: getComputedStyle(naam).textDecorationLine, klasse: rij.className, naamVak: r(rij.querySelector('.tl-naam')),
+        status: status.textContent, statusGrond: s.backgroundColor, statusTekst: s.color, statusRand: s.borderTopStyle, statusBreed: status.getBoundingClientRect().width, ring: s.outlineStyle + ' ' + s.outlineWidth + ' ' + s.outlineColor,
+        etiket: etiket ? { tekst: etiket.textContent, titel: etiket.title, kleur: e.color, rand: e.borderTopColor, weer: e.display, vak: r(etiket), groot: e.fontSize } : null,
+        vorm: { klasse: vorm.className, grond: v.backgroundColor, rand: v.borderTopStyle, rechts: v.borderRightWidth + ' ' + v.borderRightColor, boven: v.borderTopWidth + ' ' + v.borderTopColor, druk: v.printColorAdjust, vak: r(vorm), titel: vorm.title },
+        balkTekst: vorm.querySelector('span') ? getComputedStyle(vorm.querySelector('span')).textDecorationLine : null
+      };
+    })
+  };
+})()`;
+
+test('te laat: een rood etiket bij de naam en een rood einde aan de balk; vertraagd en vervallen hebben hun eigen kleur', { skip: overslaan }, async function () {
+  await metMap({ 'standen.md': STANDEN }, async function (p) {
+    const rood = await p.evalJs("getComputedStyle(document.getElementById('taak-verwijder')).backgroundColor");
+    let m = await p.evalJs(STAND);
+    assert.equal(m.info, '6 taken · 1 mijlpaal · 2026 – 2027 · 3 te laat');
+    assert.deepEqual(m.rijen.map(function (x) { return x.naam + ':' + x.status + (x.etiket ? ':' + x.etiket.tekst : ''); }),
+      ['Op tijd:Bezig', 'Te laat:Bezig:Te laat', 'Klaar:Klaar', 'Vertraagd:Vertraagd:Te laat', 'Vervallen:Vervallen', 'Besluit:Gepland:Te laat', 'Gepland:Gepland']);
+    const [opTijd, teLaat, klaar, vertraagd, vervallen, besluit, gepland] = m.rijen;
+    // het etiket: rood, met de uitleg, in het vak met de naam
+    [teLaat, vertraagd, besluit].forEach(function (x) {
+      assert.deepEqual([x.etiket.kleur, x.etiket.rand, x.etiket.groot], [rood, rood, '11px'], x.naam);
+      assert.ok(x.etiket.vak[0] >= x.naamVak[0] && x.etiket.vak[1] <= x.naamVak[1], x.naam + ': het etiket past in het vak met de naam');
+    });
+    assert.equal(teLaat.etiket.titel, 'Het einde (okt 2026) is voorbij en de status is niet Klaar.');
+    assert.equal(besluit.etiket.titel, 'De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.');
+    assert.equal(teLaat.vorm.titel, 'Te laat\naug – okt 2026\nBezig · Bram\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.');
+    // de balk: een rood einde van 4 px; een mijlpaal een rode rand; wie op tijd, klaar of vervallen is, heeft dat niet
+    assert.deepEqual([teLaat.vorm.rechts, vertraagd.vorm.rechts], ['4px ' + rood, '4px ' + rood]);
+    assert.deepEqual([besluit.vorm.rechts, besluit.vorm.boven], ['2px ' + rood, '2px ' + rood]);
+    [opTijd, klaar, vervallen, gepland].forEach(function (x) { assert.ok(x.vorm.rechts.indexOf('1px ') === 0 && x.vorm.rechts.indexOf(rood) < 0 && !x.etiket, x.naam + ': niet te laat'); });
+    // het rode einde maakt de balk niet breder of smaller: Te laat en Klaar lopen over dezelfde maanden
+    assert.deepEqual([teLaat.vorm.vak[0], teLaat.vorm.vak[1]], [klaar.vorm.vak[0], klaar.vorm.vak[1]]);
+    // vijf statussen, vijf kleuren; de balk heeft de kleur van haar status
+    const gronden = [gepland, opTijd, vertraagd, klaar, vervallen].map(function (x) { return x.statusGrond; });
+    assert.equal(new Set(gronden).size, 5, gronden.join(' | '));
+    assert.deepEqual(gronden.slice(2, 3).concat(gronden.slice(4)), ['rgb(180, 83, 9)', 'rgb(239, 237, 235)']);
+    m.rijen.forEach(function (x) { assert.equal(x.vorm.grond, x.statusGrond, x.naam + ': de balk heeft de kleur van de status'); });
+    // vervallen: gestreepte rand, naam en periode doorgestreept; de andere niet
+    assert.deepEqual([vervallen.klasse, vervallen.statusRand, vervallen.vorm.rand, vervallen.streep, vervallen.balkTekst], ['tl-rij tl-vervallen', 'dashed', 'dashed', 'line-through', 'line-through']);
+    [opTijd, teLaat, klaar, vertraagd, gepland].forEach(function (x) { assert.deepEqual([x.klasse, x.statusRand, x.vorm.rand, x.streep], ['tl-rij', 'solid', 'solid', 'none'], x.naam); });
+    // de legenda noemt alle vijf en het teken voor te laat
+    assert.deepEqual(m.legenda, ['Gepland:' + gepland.statusGrond + ' solid none', 'Bezig:' + opTijd.statusGrond + ' solid none', 'Vertraagd:' + vertraagd.statusGrond + ' solid none', 'Klaar:' + klaar.statusGrond + ' solid none', 'Vervallen:' + vervallen.statusGrond + ' dashed line-through',
+      m.legenda[5], 'Te laat:' + rood, m.legenda[7]]);
+    assert.match(m.legenda[5] + m.legenda[7], /^Mijlpaal:.*Vandaag:/);
+
+    // Compact: geen etiket (er is één regel per taak), wel een rode ring om de stip van de status
+    await kiesStijl(p, 'compact');
+    m = await p.evalJs(STAND);
+    assert.deepEqual(m.rijen.map(function (x) { return x.etiket ? x.etiket.weer : '-'; }), ['-', 'none', '-', 'none', '-', 'none', '-']);
+    assert.deepEqual(m.rijen.map(function (x) { return x.ring.indexOf('solid 2px ' + rood) === 0; }), [false, true, false, true, false, true, false]);
+    m.rijen.forEach(function (x) { assert.ok(x.statusBreed <= 9.5, x.naam + ': de status is een stip'); });
+    assert.deepEqual([m.rijen[1].vorm.rechts, m.rijen[4].vorm.rand, m.rijen[4].streep], ['4px ' + rood, 'dashed', 'line-through']);
+    assert.equal(await p.evalJs("document.documentElement.scrollWidth <= window.innerWidth"), true);
+    // op papier: de kleuren worden precies zo gedrukt, in beide stijlen
+    await p.cdp('Emulation.setEmulatedMedia', { media: 'print' });
+    for (const stijl of ['compact', 'standaard']) {
+      await kiesStijl(p, stijl);
+      const papier = await p.evalJs(STAND);
+      papier.rijen.forEach(function (x) { assert.equal(x.vorm.druk, 'exact', stijl + ', ' + x.naam); });
+      assert.deepEqual([papier.rijen[1].vorm.rechts, papier.rijen[5].vorm.boven, papier.rijen[3].statusGrond, papier.rijen[4].vorm.rand], ['4px ' + rood, '2px ' + rood, 'rgb(180, 83, 9)', 'dashed'], stijl);
+      assert.equal(papier.rijen[1].etiket.weer, stijl === 'compact' ? 'none' : 'block', stijl);
+    }
+    await p.cdp('Emulation.setEmulatedMedia', { media: '' });
+    assert.deepEqual(await p.evalJs('window.__geschreven'), []);
+  });
+  // donker: eigen kleuren voor de twee statussen en voor het rood
+  await metMap({ 'standen.md': STANDEN }, async function (p) {
+    const m = await p.evalJs(STAND);
+    assert.deepEqual([m.rijen[3].statusGrond, m.rijen[4].statusGrond, m.rijen[4].statusTekst], ['rgb(168, 84, 8)', 'rgb(42, 40, 38)', 'rgb(185, 176, 167)']);
+    assert.notEqual(m.rijen[1].etiket.kleur, 'rgb(179, 38, 30)');
+    assert.equal(m.rijen[1].vorm.rechts, '4px ' + m.rijen[1].etiket.kleur);
+  }, 1280, 800, { donker: true });
+});
+
+test('de status kiezen in het taakvenster: vijf statussen; Klaar haalt te laat weg, Vervallen streept de taak door', { skip: overslaan }, async function () {
+  await metMap({ 'standen.md': STANDEN }, async function (p) {
+    await klik(p, '.tl-taak[data-nr="1"]');
+    assert.deepEqual(await p.evalJs("Array.from(document.getElementById('taak-status').options).map(function (o) { return o.value + '=' + o.textContent; })"), ['gepland=Gepland', 'bezig=Bezig', 'vertraagd=Vertraagd', 'klaar=Klaar', 'vervallen=Vervallen']);
+    assert.equal(await p.evalJs("document.getElementById('taak-status').value"), 'bezig');
+    await vulTaak(p, { status: 'klaar' });
+    await p.wachtTot("document.querySelectorAll('.tl-laat').length === 2");
+    assert.equal(await tekst(p, '#project-info'), '6 taken · 1 mijlpaal · 2026 – 2027 · 2 te laat · niet opgeslagen');
+    assert.equal(await p.evalJs("document.querySelector('.tl-balk[data-nr=\"1\"]').className"), 'tl-balk status-klaar');
+    // een later einde haalt het teken ook weg
+    await klik(p, '.tl-taak[data-nr="3"]');
+    assert.equal(await p.evalJs("document.getElementById('taak-status').value"), 'vertraagd', 'Vertraagd met een hoofdletter in het bestand');
+    await vulTaak(p, { 'einde-deel': '12', 'einde-jaar': '2026' });
+    await p.wachtTot("document.querySelectorAll('.tl-laat').length === 1");
+    assert.equal(await p.evalJs("document.querySelector('.tl-balk[data-nr=\"3\"]').className"), 'tl-balk status-vertraagd');
+    // de mijlpaal vervalt: niet meer te laat, doorgestreept
+    await klik(p, '.tl-ruit[data-nr="5"]');
+    await vulTaak(p, { status: 'vervallen' });
+    await p.wachtTot("document.querySelectorAll('.tl-laat').length === 0");
+    assert.equal(await p.evalJs("document.querySelector('.tl-rij[data-nr=\"5\"]').className + '|' + document.querySelector('.tl-ruit[data-nr=\"5\"]').className + '|' + getComputedStyle(document.querySelector('.tl-ruit[data-nr=\"5\"]')).borderTopStyle"), 'tl-rij tl-vervallen|tl-ruit status-vervallen|dashed');
+    assert.equal(await tekst(p, '#project-info'), '6 taken · 1 mijlpaal · 2026 – 2027 · niet opgeslagen');
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('knop-opslaan').disabled");
+    assert.equal(await bestand(p, 'standen.md'), STANDEN.replace('| Te laat | 2026-08 | 2026-10 | bezig | Bram |', '| Te laat | 2026-08 | 2026-10 | klaar | Bram |').replace('| Vertraagd | 2026-Q3 | 2026-Q3 | Vertraagd | Carla |', '| Vertraagd | 2026-Q3 | 2026-12 | vertraagd | Carla |').replace('| Besluit | 2026-10 | | gepland | |', '| Besluit | 2026-10 | | vervallen | |'));
+  });
 });

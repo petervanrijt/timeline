@@ -335,6 +335,7 @@
         "waarschuwing": "",
         "fout": "",
         "mijlpaal": false,
+        "laat": "",
         "periode": "okt – dec 2026",
         "links": 25,
         "breedte": 8.3333,
@@ -356,6 +357,7 @@
         "waarschuwing": "",
         "fout": "",
         "mijlpaal": false,
+        "laat": "",
         "periode": "dec 2026 – mrt 2027",
         "links": 30.5556,
         "breedte": 11.1111,
@@ -377,6 +379,7 @@
         "waarschuwing": "",
         "fout": "",
         "mijlpaal": false,
+        "laat": "",
         "periode": "Q2 – Q3 2027",
         "links": 41.6667,
         "breedte": 16.6667,
@@ -398,6 +401,7 @@
         "waarschuwing": "",
         "fout": "",
         "mijlpaal": false,
+        "laat": "",
         "periode": "sep – Q4 2027",
         "links": 55.5556,
         "breedte": 11.1111,
@@ -419,6 +423,7 @@
         "waarschuwing": "",
         "fout": "",
         "mijlpaal": false,
+        "laat": "",
         "periode": "jan 2028",
         "links": 66.6667,
         "breedte": 2.7778,
@@ -440,6 +445,7 @@
         "waarschuwing": "",
         "fout": "Niet te plaatsen: het einde ligt voor het begin.",
         "mijlpaal": false,
+        "laat": "",
         "periode": "",
         "links": 0,
         "breedte": 0,
@@ -461,6 +467,7 @@
         "waarschuwing": "",
         "fout": "Niet te plaatsen: het begin ‘volgend jaar’ is geen maand of kwartaal.",
         "mijlpaal": false,
+        "laat": "",
         "periode": "",
         "links": 0,
         "breedte": 0,
@@ -473,6 +480,7 @@
     ],
     "fasen": [],
     "waarschuwingen": 0,
+    "teLaat": 0,
     "vandaag": 30.4167,
     "samenvatting": "7 taken · 2026 – 2028"
   },
@@ -560,6 +568,7 @@
         "waarschuwing": "",
         "fout": "",
         "mijlpaal": false,
+        "laat": "",
         "periode": "okt – dec 2026",
         "links": 25,
         "breedte": 8.3333,
@@ -581,6 +590,7 @@
         "waarschuwing": "",
         "fout": "",
         "mijlpaal": false,
+        "laat": "",
         "periode": "dec 2026 – mrt 2027",
         "links": 30.5556,
         "breedte": 11.1111,
@@ -602,6 +612,7 @@
         "waarschuwing": "",
         "fout": "",
         "mijlpaal": false,
+        "laat": "",
         "periode": "Q2 – Q3 2027",
         "links": 41.6667,
         "breedte": 16.6667,
@@ -623,6 +634,7 @@
         "waarschuwing": "",
         "fout": "",
         "mijlpaal": false,
+        "laat": "",
         "periode": "sep – Q4 2027",
         "links": 55.5556,
         "breedte": 11.1111,
@@ -644,6 +656,7 @@
         "waarschuwing": "",
         "fout": "",
         "mijlpaal": false,
+        "laat": "",
         "periode": "jan 2028",
         "links": 66.6667,
         "breedte": 2.7778,
@@ -665,6 +678,7 @@
         "waarschuwing": "",
         "fout": "Niet te plaatsen: het einde ligt voor het begin.",
         "mijlpaal": false,
+        "laat": "",
         "periode": "",
         "links": 0,
         "breedte": 0,
@@ -686,6 +700,7 @@
         "waarschuwing": "",
         "fout": "Niet te plaatsen: het begin ‘volgend jaar’ is geen maand of kwartaal.",
         "mijlpaal": false,
+        "laat": "",
         "periode": "",
         "links": 0,
         "breedte": 0,
@@ -698,6 +713,7 @@
     ],
     "fasen": [],
     "waarschuwingen": 0,
+    "teLaat": 0,
     "vandaag": 30.4167,
     "samenvatting": "7 taken · 2026 – 2028"
   },
@@ -1021,6 +1037,7 @@
           "waarschuwing": "",
           "fout": "",
           "mijlpaal": false,
+          "laat": "",
           "periode": "sep – nov 2026",
           "links": 33.3333,
           "breedte": 12.5,
@@ -1059,6 +1076,7 @@
           "waarschuwing": "",
           "fout": "",
           "mijlpaal": true,
+          "laat": "",
           "periode": "dec 2026",
           "links": 45.8333,
           "breedte": 4.1667,
@@ -1113,6 +1131,7 @@
           "waarschuwing": "Begint voordat ‘Huurcontract’ klaar is.",
           "fout": "",
           "mijlpaal": false,
+          "laat": "",
           "periode": "Q1 – Q2 2027",
           "links": 50,
           "breedte": 25,
@@ -1159,6 +1178,7 @@
           "waarschuwing": "",
           "fout": "",
           "mijlpaal": false,
+          "laat": "",
           "periode": "okt 2026 – sep 2027",
           "links": 37.5,
           "breedte": 50,
@@ -1180,6 +1200,7 @@
           "waarschuwing": "",
           "fout": "",
           "mijlpaal": true,
+          "laat": "",
           "periode": "Q3 2027",
           "links": 75,
           "breedte": 12.5,
@@ -1218,6 +1239,7 @@
           "waarschuwing": "Begint voor de mijlpaal ‘Besluit directie’.",
           "fout": "",
           "mijlpaal": false,
+          "laat": "",
           "periode": "nov 2026 – jan 2027",
           "links": 41.6667,
           "breedte": 12.5,
@@ -1264,6 +1286,7 @@
           "waarschuwing": "De voorganger ‘Bestaat niet <i>’ is niet gevonden.",
           "fout": "Niet te plaatsen: het begin ‘’ is geen maand of kwartaal.",
           "mijlpaal": false,
+          "laat": "",
           "periode": "",
           "links": 0,
           "breedte": 0,
@@ -1344,6 +1367,7 @@
         }
       ],
       "waarschuwingen": 3,
+      "teLaat": 0,
       "vandaag": 45.625,
       "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen"
     },
@@ -1410,6 +1434,7 @@
           "waarschuwing": "",
           "fout": "",
           "mijlpaal": false,
+          "laat": "",
           "periode": "sep – nov 2026",
           "links": 33.3333,
           "breedte": 12.5,
@@ -1448,6 +1473,7 @@
           "waarschuwing": "",
           "fout": "",
           "mijlpaal": true,
+          "laat": "",
           "periode": "dec 2026",
           "links": 45.8333,
           "breedte": 4.1667,
@@ -1502,6 +1528,7 @@
           "waarschuwing": "Begint voordat ‘Huurcontract’ klaar is.",
           "fout": "",
           "mijlpaal": false,
+          "laat": "",
           "periode": "Q1 – Q2 2027",
           "links": 50,
           "breedte": 25,
@@ -1548,6 +1575,7 @@
           "waarschuwing": "",
           "fout": "",
           "mijlpaal": false,
+          "laat": "",
           "periode": "okt 2026 – sep 2027",
           "links": 37.5,
           "breedte": 50,
@@ -1569,6 +1597,7 @@
           "waarschuwing": "",
           "fout": "",
           "mijlpaal": true,
+          "laat": "",
           "periode": "Q3 2027",
           "links": 75,
           "breedte": 12.5,
@@ -1607,6 +1636,7 @@
           "waarschuwing": "Begint voor de mijlpaal ‘Besluit directie’.",
           "fout": "",
           "mijlpaal": false,
+          "laat": "",
           "periode": "nov 2026 – jan 2027",
           "links": 41.6667,
           "breedte": 12.5,
@@ -1653,6 +1683,7 @@
           "waarschuwing": "De voorganger ‘Bestaat niet <i>’ is niet gevonden.",
           "fout": "Niet te plaatsen: het begin ‘’ is geen maand of kwartaal.",
           "mijlpaal": false,
+          "laat": "",
           "periode": "",
           "links": 0,
           "breedte": 0,
@@ -1733,6 +1764,7 @@
         }
       ],
       "waarschuwingen": 3,
+      "teLaat": 0,
       "vandaag": 45.625,
       "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen"
     },
@@ -1809,6 +1841,846 @@
       "<option value=\"\">Geen</option><option value=\"Locatie kiezen\">Locatie kiezen</option><option value=\"Besluit directie\">Besluit directie</option><option value=\"Communicatie\">Communicatie</option><option value=\"Oplevering\">Oplevering</option><option value=\"Huurcontract\">Huurcontract</option><option value=\"Zonder begin\">Zonder begin</option>",
       "<option value=\"\">Geen</option><option value=\"Locatie kiezen\">Locatie kiezen</option><option value=\"Besluit directie\">Besluit directie</option><option value=\"Verbouwing\">Verbouwing</option><option value=\"Communicatie\">Communicatie</option><option value=\"Oplevering\">Oplevering</option><option value=\"Huurcontract\">Huurcontract</option><option value=\"Bestaat niet &lt;i&gt;\">Bestaat niet &lt;i&gt; (niet gevonden)</option>"
     ]
+  },
+  "standen": {
+    "ontleed": {
+      "titel": "Standen",
+      "taken": [
+        {
+          "nr": 0,
+          "regel": 4,
+          "naam": "Op tijd",
+          "begin": "2026-09",
+          "einde": "2026-11",
+          "status": "bezig",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "van": 24320,
+          "tot": 24322,
+          "mijlpaal": false,
+          "fout": ""
+        },
+        {
+          "nr": 1,
+          "regel": 5,
+          "naam": "Te laat",
+          "begin": "2026-08",
+          "einde": "2026-10",
+          "status": "bezig",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "van": 24319,
+          "tot": 24321,
+          "mijlpaal": false,
+          "fout": ""
+        },
+        {
+          "nr": 2,
+          "regel": 6,
+          "naam": "Klaar",
+          "begin": "2026-08",
+          "einde": "2026-10",
+          "status": "klaar",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "van": 24319,
+          "tot": 24321,
+          "mijlpaal": false,
+          "fout": ""
+        },
+        {
+          "nr": 3,
+          "regel": 7,
+          "naam": "Vertraagd en te laat",
+          "begin": "2026-Q3",
+          "einde": "2026-Q3",
+          "status": "vertraagd",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "van": 24318,
+          "tot": 24320,
+          "mijlpaal": false,
+          "fout": ""
+        },
+        {
+          "nr": 4,
+          "regel": 8,
+          "naam": "Vervallen",
+          "begin": "2026-08",
+          "einde": "2026-09",
+          "status": "vervallen",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "Op tijd",
+          "van": 24319,
+          "tot": 24320,
+          "mijlpaal": false,
+          "fout": ""
+        },
+        {
+          "nr": 5,
+          "regel": 9,
+          "naam": "Besluit te laat",
+          "begin": "2026-10",
+          "einde": "",
+          "status": "gepland",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "van": 24321,
+          "tot": 24321,
+          "mijlpaal": true,
+          "fout": ""
+        },
+        {
+          "nr": 6,
+          "regel": 10,
+          "naam": "Vertraagd",
+          "begin": "2027-01",
+          "einde": "2027-02",
+          "status": "vertraagd",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "Te laat",
+          "van": 24324,
+          "tot": 24325,
+          "mijlpaal": false,
+          "fout": ""
+        },
+        {
+          "nr": 7,
+          "regel": 11,
+          "naam": "Vervallen mijlpaal",
+          "begin": "2027-03",
+          "einde": "",
+          "status": "vervallen",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "van": 24326,
+          "tot": 24326,
+          "mijlpaal": true,
+          "fout": ""
+        }
+      ],
+      "tabel": {
+        "kop": 2,
+        "na": 12,
+        "index": {
+          "taak": 0,
+          "begin": 1,
+          "einde": 2,
+          "status": 3,
+          "eigenaar": -1,
+          "toelichting": -1,
+          "fase": -1,
+          "na": 4
+        }
+      }
+    },
+    "maanden": {
+      "weergave": "maanden",
+      "start": 24312,
+      "eind": 24335,
+      "jaren": [
+        2026,
+        2027
+      ],
+      "kolommen": [
+        {
+          "label": "jan",
+          "titel": "januari 2026",
+          "nu": false
+        },
+        {
+          "label": "feb",
+          "titel": "februari 2026",
+          "nu": false
+        },
+        {
+          "label": "mrt",
+          "titel": "maart 2026",
+          "nu": false
+        },
+        {
+          "label": "apr",
+          "titel": "april 2026",
+          "nu": false
+        },
+        {
+          "label": "mei",
+          "titel": "mei 2026",
+          "nu": false
+        },
+        {
+          "label": "jun",
+          "titel": "juni 2026",
+          "nu": false
+        },
+        {
+          "label": "jul",
+          "titel": "juli 2026",
+          "nu": false
+        },
+        {
+          "label": "aug",
+          "titel": "augustus 2026",
+          "nu": false
+        },
+        {
+          "label": "sep",
+          "titel": "september 2026",
+          "nu": false
+        },
+        {
+          "label": "okt",
+          "titel": "oktober 2026",
+          "nu": false
+        },
+        {
+          "label": "nov",
+          "titel": "november 2026",
+          "nu": true
+        },
+        {
+          "label": "dec",
+          "titel": "december 2026",
+          "nu": false
+        },
+        {
+          "label": "jan",
+          "titel": "januari 2027",
+          "nu": false
+        },
+        {
+          "label": "feb",
+          "titel": "februari 2027",
+          "nu": false
+        },
+        {
+          "label": "mrt",
+          "titel": "maart 2027",
+          "nu": false
+        },
+        {
+          "label": "apr",
+          "titel": "april 2027",
+          "nu": false
+        },
+        {
+          "label": "mei",
+          "titel": "mei 2027",
+          "nu": false
+        },
+        {
+          "label": "jun",
+          "titel": "juni 2027",
+          "nu": false
+        },
+        {
+          "label": "jul",
+          "titel": "juli 2027",
+          "nu": false
+        },
+        {
+          "label": "aug",
+          "titel": "augustus 2027",
+          "nu": false
+        },
+        {
+          "label": "sep",
+          "titel": "september 2027",
+          "nu": false
+        },
+        {
+          "label": "okt",
+          "titel": "oktober 2027",
+          "nu": false
+        },
+        {
+          "label": "nov",
+          "titel": "november 2027",
+          "nu": false
+        },
+        {
+          "label": "dec",
+          "titel": "december 2027",
+          "nu": false
+        }
+      ],
+      "rijen": [
+        {
+          "nr": 0,
+          "naam": "Op tijd",
+          "status": "bezig",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": false,
+          "laat": "",
+          "periode": "sep – nov 2026",
+          "links": 33.3333,
+          "breedte": 12.5,
+          "midden": 39.5833,
+          "op": false,
+          "neer": true,
+          "plaats": 0,
+          "lijnen": []
+        },
+        {
+          "nr": 1,
+          "naam": "Te laat",
+          "status": "bezig",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": false,
+          "laat": "Het einde (okt 2026) is voorbij en de status is niet Klaar.",
+          "periode": "aug – okt 2026",
+          "links": 29.1667,
+          "breedte": 12.5,
+          "midden": 35.4167,
+          "op": true,
+          "neer": true,
+          "plaats": 1,
+          "lijnen": [
+            {
+              "soort": "stomp",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            },
+            {
+              "soort": "onder",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            }
+          ]
+        },
+        {
+          "nr": 2,
+          "naam": "Klaar",
+          "status": "klaar",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": false,
+          "laat": "",
+          "periode": "aug – okt 2026",
+          "links": 29.1667,
+          "breedte": 12.5,
+          "midden": 35.4167,
+          "op": true,
+          "neer": true,
+          "plaats": 2,
+          "lijnen": [
+            {
+              "soort": "door",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            }
+          ]
+        },
+        {
+          "nr": 3,
+          "naam": "Vertraagd en te laat",
+          "status": "vertraagd",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": false,
+          "laat": "Het einde (Q3 2026) is voorbij en de status is niet Klaar.",
+          "periode": "Q3 2026",
+          "links": 25,
+          "breedte": 12.5,
+          "midden": 31.25,
+          "op": true,
+          "neer": true,
+          "plaats": 3,
+          "lijnen": [
+            {
+              "soort": "door",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            }
+          ]
+        },
+        {
+          "nr": 4,
+          "naam": "Vervallen",
+          "status": "vervallen",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "Op tijd",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": false,
+          "laat": "",
+          "periode": "aug – sep 2026",
+          "links": 29.1667,
+          "breedte": 8.3333,
+          "midden": 33.3333,
+          "op": true,
+          "neer": true,
+          "plaats": 4,
+          "lijnen": [
+            {
+              "soort": "door",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            }
+          ]
+        },
+        {
+          "nr": 5,
+          "naam": "Besluit te laat",
+          "status": "gepland",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": true,
+          "laat": "De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.",
+          "periode": "okt 2026",
+          "links": 37.5,
+          "breedte": 4.1667,
+          "midden": 39.5833,
+          "op": true,
+          "neer": true,
+          "plaats": 5,
+          "lijnen": [
+            {
+              "soort": "door",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            }
+          ]
+        },
+        {
+          "nr": 6,
+          "naam": "Vertraagd",
+          "status": "vertraagd",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "Te laat",
+          "voor": 1,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": false,
+          "laat": "",
+          "periode": "jan – feb 2027",
+          "links": 50,
+          "breedte": 8.3333,
+          "midden": 54.1667,
+          "op": true,
+          "neer": true,
+          "plaats": 6,
+          "lijnen": [
+            {
+              "soort": "boven",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            },
+            {
+              "soort": "recht",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 50,
+              "mijlpaal": false,
+              "fout": false
+            }
+          ]
+        },
+        {
+          "nr": 7,
+          "naam": "Vervallen mijlpaal",
+          "status": "vervallen",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": true,
+          "laat": "",
+          "periode": "mrt 2027",
+          "links": 58.3333,
+          "breedte": 4.1667,
+          "midden": 60.4167,
+          "op": true,
+          "neer": false,
+          "plaats": 7,
+          "lijnen": []
+        }
+      ],
+      "fasen": [],
+      "waarschuwingen": 0,
+      "teLaat": 3,
+      "vandaag": 45.625,
+      "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat"
+    },
+    "htmlMaanden": "<div class=\"tl met-vandaag\" data-weergave=\"maanden\" style=\"--tl-kolommen:24;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"januari 2026\">jan</div><div class=\"tl-kolom\" title=\"februari 2026\">feb</div><div class=\"tl-kolom\" title=\"maart 2026\">mrt</div><div class=\"tl-kolom\" title=\"april 2026\">apr</div><div class=\"tl-kolom\" title=\"mei 2026\">mei</div><div class=\"tl-kolom\" title=\"juni 2026\">jun</div><div class=\"tl-kolom\" title=\"juli 2026\">jul</div><div class=\"tl-kolom\" title=\"augustus 2026\">aug</div><div class=\"tl-kolom\" title=\"september 2026\">sep</div><div class=\"tl-kolom\" title=\"oktober 2026\">okt</div><div class=\"tl-kolom nu\" title=\"november 2026\">nov</div><div class=\"tl-kolom\" title=\"december 2026\">dec</div><div class=\"tl-kolom\" title=\"januari 2027\">jan</div><div class=\"tl-kolom\" title=\"februari 2027\">feb</div><div class=\"tl-kolom\" title=\"maart 2027\">mrt</div><div class=\"tl-kolom\" title=\"april 2027\">apr</div><div class=\"tl-kolom\" title=\"mei 2027\">mei</div><div class=\"tl-kolom\" title=\"juni 2027\">jun</div><div class=\"tl-kolom\" title=\"juli 2027\">jul</div><div class=\"tl-kolom\" title=\"augustus 2027\">aug</div><div class=\"tl-kolom\" title=\"september 2027\">sep</div><div class=\"tl-kolom\" title=\"oktober 2027\">okt</div><div class=\"tl-kolom\" title=\"november 2027\">nov</div><div class=\"tl-kolom\" title=\"december 2027\">dec</div></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Op tijd</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">sep – nov 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"0\" title=\"Omhoog\" aria-label=\"Omhoog\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"0\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Op tijd\nsep – nov 2026\nBezig\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Te laat</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">aug – okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"1\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"1\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(41.6667% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Te laat\naug – okt 2026\nBezig\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Klaar</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">aug – okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"2\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"2\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-klaar\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Klaar\naug – okt 2026\nKlaar\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Vertraagd en te laat</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (Q3 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">Q3 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"3\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"3\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(25% + 2px);width:calc(12.5% - 4px)\" title=\"Vertraagd en te laat\nQ3 2026\nVertraagd\nTe laat: Het einde (Q3 2026) is voorbij en de status is niet Klaar.\"><span>Q3 2026</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Vervallen</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">aug – sep 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"4\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"4\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:calc(29.1667% + 2px);width:calc(8.3333% - 4px)\" title=\"Vervallen\naug – sep 2026\nVervallen\nNa: Op tijd\"><span>aug – sep 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"5\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"5\" title=\"Taak wijzigen\">Besluit te laat</button><span class=\"tl-meta\"><span class=\"status status-gepland laat\">Gepland</span><span class=\"tl-laat\" title=\"De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"5\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"5\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-ruit status-gepland laat\" data-act=\"taak-bewerk\" data-nr=\"5\" style=\"left:39.5833%\" title=\"Besluit te laat\nMijlpaal: okt 2026\nGepland\nTe laat: De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Vertraagd</button><span class=\"tl-meta\"><span class=\"status status-vertraagd\">Vertraagd</span><span class=\"tl-wanneer\">jan – feb 2027</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"6\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"6\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(41.6667% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(41.6667% + 6px);right:calc(50% - 2px)\"></i><div class=\"tl-balk status-vertraagd\" data-act=\"taak-bewerk\" data-nr=\"6\" style=\"left:calc(50% + 2px);width:calc(8.3333% - 4px)\" title=\"Vertraagd\njan – feb 2027\nVertraagd\nNa: Te laat\"><span>jan – feb 2027</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"7\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"7\" title=\"Taak wijzigen\">Vervallen mijlpaal</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">mrt 2027</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"7\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"7\" title=\"Omlaag\" aria-label=\"Omlaag\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"7\" style=\"left:60.4167%\" title=\"Vervallen mijlpaal\nMijlpaal: mrt 2027\nVervallen\"></div></div></div></div>",
+    "later": {
+      "weergave": "kwartalen",
+      "start": 24312,
+      "eind": 24335,
+      "jaren": [
+        2026,
+        2027
+      ],
+      "kolommen": [
+        {
+          "label": "Q1",
+          "titel": "Q1 2026",
+          "nu": false
+        },
+        {
+          "label": "Q2",
+          "titel": "Q2 2026",
+          "nu": false
+        },
+        {
+          "label": "Q3",
+          "titel": "Q3 2026",
+          "nu": false
+        },
+        {
+          "label": "Q4",
+          "titel": "Q4 2026",
+          "nu": false
+        },
+        {
+          "label": "Q1",
+          "titel": "Q1 2027",
+          "nu": false
+        },
+        {
+          "label": "Q2",
+          "titel": "Q2 2027",
+          "nu": true
+        },
+        {
+          "label": "Q3",
+          "titel": "Q3 2027",
+          "nu": false
+        },
+        {
+          "label": "Q4",
+          "titel": "Q4 2027",
+          "nu": false
+        }
+      ],
+      "rijen": [
+        {
+          "nr": 0,
+          "naam": "Op tijd",
+          "status": "bezig",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": false,
+          "laat": "Het einde (nov 2026) is voorbij en de status is niet Klaar.",
+          "periode": "sep – nov 2026",
+          "links": 33.3333,
+          "breedte": 12.5,
+          "midden": 39.5833,
+          "op": false,
+          "neer": true,
+          "plaats": 0,
+          "lijnen": []
+        },
+        {
+          "nr": 1,
+          "naam": "Te laat",
+          "status": "bezig",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": false,
+          "laat": "Het einde (okt 2026) is voorbij en de status is niet Klaar.",
+          "periode": "aug – okt 2026",
+          "links": 29.1667,
+          "breedte": 12.5,
+          "midden": 35.4167,
+          "op": true,
+          "neer": true,
+          "plaats": 1,
+          "lijnen": [
+            {
+              "soort": "stomp",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            },
+            {
+              "soort": "onder",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            }
+          ]
+        },
+        {
+          "nr": 2,
+          "naam": "Klaar",
+          "status": "klaar",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": false,
+          "laat": "",
+          "periode": "aug – okt 2026",
+          "links": 29.1667,
+          "breedte": 12.5,
+          "midden": 35.4167,
+          "op": true,
+          "neer": true,
+          "plaats": 2,
+          "lijnen": [
+            {
+              "soort": "door",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            }
+          ]
+        },
+        {
+          "nr": 3,
+          "naam": "Vertraagd en te laat",
+          "status": "vertraagd",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": false,
+          "laat": "Het einde (Q3 2026) is voorbij en de status is niet Klaar.",
+          "periode": "Q3 2026",
+          "links": 25,
+          "breedte": 12.5,
+          "midden": 31.25,
+          "op": true,
+          "neer": true,
+          "plaats": 3,
+          "lijnen": [
+            {
+              "soort": "door",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            }
+          ]
+        },
+        {
+          "nr": 4,
+          "naam": "Vervallen",
+          "status": "vervallen",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "Op tijd",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": false,
+          "laat": "",
+          "periode": "aug – sep 2026",
+          "links": 29.1667,
+          "breedte": 8.3333,
+          "midden": 33.3333,
+          "op": true,
+          "neer": true,
+          "plaats": 4,
+          "lijnen": [
+            {
+              "soort": "door",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            }
+          ]
+        },
+        {
+          "nr": 5,
+          "naam": "Besluit te laat",
+          "status": "gepland",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": true,
+          "laat": "De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.",
+          "periode": "okt 2026",
+          "links": 37.5,
+          "breedte": 4.1667,
+          "midden": 39.5833,
+          "op": true,
+          "neer": true,
+          "plaats": 5,
+          "lijnen": [
+            {
+              "soort": "door",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            }
+          ]
+        },
+        {
+          "nr": 6,
+          "naam": "Vertraagd",
+          "status": "vertraagd",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "Te laat",
+          "voor": 1,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": false,
+          "laat": "Het einde (feb 2027) is voorbij en de status is niet Klaar.",
+          "periode": "jan – feb 2027",
+          "links": 50,
+          "breedte": 8.3333,
+          "midden": 54.1667,
+          "op": true,
+          "neer": true,
+          "plaats": 6,
+          "lijnen": [
+            {
+              "soort": "boven",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 0,
+              "mijlpaal": false,
+              "fout": false
+            },
+            {
+              "soort": "recht",
+              "x": 41.6667,
+              "dx": 6,
+              "tot": 50,
+              "mijlpaal": false,
+              "fout": false
+            }
+          ]
+        },
+        {
+          "nr": 7,
+          "naam": "Vervallen mijlpaal",
+          "status": "vervallen",
+          "eigenaar": "",
+          "toelichting": "",
+          "fase": "",
+          "na": "",
+          "voor": null,
+          "waarschuwing": "",
+          "fout": "",
+          "mijlpaal": true,
+          "laat": "",
+          "periode": "mrt 2027",
+          "links": 58.3333,
+          "breedte": 4.1667,
+          "midden": 60.4167,
+          "op": true,
+          "neer": false,
+          "plaats": 7,
+          "lijnen": []
+        }
+      ],
+      "fasen": [],
+      "waarschuwingen": 0,
+      "teLaat": 5,
+      "vandaag": 62.5694,
+      "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 5 te laat"
+    },
+    "htmlLater": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:62.5694%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom nu\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Op tijd</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (nov 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">sep – nov 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"0\" title=\"Omhoog\" aria-label=\"Omhoog\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"0\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Op tijd\nsep – nov 2026\nBezig\nTe laat: Het einde (nov 2026) is voorbij en de status is niet Klaar.\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Te laat</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">aug – okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"1\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"1\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(41.6667% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Te laat\naug – okt 2026\nBezig\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Klaar</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">aug – okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"2\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"2\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-klaar\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Klaar\naug – okt 2026\nKlaar\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Vertraagd en te laat</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (Q3 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">Q3 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"3\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"3\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(25% + 2px);width:calc(12.5% - 4px)\" title=\"Vertraagd en te laat\nQ3 2026\nVertraagd\nTe laat: Het einde (Q3 2026) is voorbij en de status is niet Klaar.\"><span>Q3 2026</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Vervallen</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">aug – sep 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"4\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"4\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:calc(29.1667% + 2px);width:calc(8.3333% - 4px)\" title=\"Vervallen\naug – sep 2026\nVervallen\nNa: Op tijd\"><span>aug – sep 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"5\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"5\" title=\"Taak wijzigen\">Besluit te laat</button><span class=\"tl-meta\"><span class=\"status status-gepland laat\">Gepland</span><span class=\"tl-laat\" title=\"De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"5\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"5\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-ruit status-gepland laat\" data-act=\"taak-bewerk\" data-nr=\"5\" style=\"left:39.5833%\" title=\"Besluit te laat\nMijlpaal: okt 2026\nGepland\nTe laat: De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Vertraagd</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (feb 2027) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">jan – feb 2027</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"6\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"6\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(41.6667% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(41.6667% + 6px);right:calc(50% - 2px)\"></i><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"6\" style=\"left:calc(50% + 2px);width:calc(8.3333% - 4px)\" title=\"Vertraagd\njan – feb 2027\nVertraagd\nNa: Te laat\nTe laat: Het einde (feb 2027) is voorbij en de status is niet Klaar.\"><span>jan – feb 2027</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"7\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"7\" title=\"Taak wijzigen\">Vervallen mijlpaal</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">mrt 2027</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"7\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"7\" title=\"Omlaag\" aria-label=\"Omlaag\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"7\" style=\"left:60.4167%\" title=\"Vervallen mijlpaal\nMijlpaal: mrt 2027\nVervallen\"></div></div></div></div>",
+    "statusKeuze": "<option value=\"gepland\">Gepland</option><option value=\"bezig\">Bezig</option><option value=\"vertraagd\">Vertraagd</option><option value=\"klaar\">Klaar</option><option value=\"vervallen\">Vervallen</option>"
   },
   "projecten": "<ul class=\"projectlijst\"><li><button type=\"button\" class=\"projectknop actief\" data-act=\"project-open\" data-naam=\"website.md\" aria-current=\"true\"><span class=\"projectnaam\">Website vernieuwen</span><span class=\"stip\" title=\"Niet opgeslagen\">●</span></button></li><li><span class=\"projectknop onleesbaar\" title=\"Dit bestand is niet te lezen of niet als UTF-8 opgeslagen. De pagina laat het ongemoeid.\">stuk.md (niet te lezen)</span></li></ul>"
 }

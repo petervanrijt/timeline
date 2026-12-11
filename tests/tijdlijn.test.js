@@ -276,7 +276,8 @@ test('tekenTijdlijn: elke taak is te wijzigen via haar naam en haar balk; positi
   assert.equal((h.match(/class="tl-kolom/g) || []).length - (h.match(/class="tl-kolommen/g) || []).length, 8);
   assert.match(h, /<button type="button" class="tl-taak" data-act="taak-bewerk" data-nr="1" title="Taak wijzigen">Bouw<\/button>/);
   assert.match(h, /<div class="tl-balk status-gepland" data-act="taak-bewerk" data-nr="1" style="left:calc\(12\.5% \+ 2px\);width:calc\(25% - 4px\)" title="Bouw\nQ2 – Q3 2027\nGepland · Bram"><span>Q2 – Q3 2027<\/span><\/div>/);
-  assert.match(h, /<span class="tl-meta"><span class="status status-bezig">Bezig<\/span><span class="tl-wanneer">jan – mrt 2027<\/span><span class="tl-eigenaar">Anna<\/span><\/span>/);
+  // vandaag is juli 2027: Ontwerp (tot en met maart, bezig) is te laat (v8)
+  assert.match(h, /<span class="tl-meta"><span class="status status-bezig laat">Bezig<\/span><span class="tl-laat" title="[^"]+">Te laat<\/span><span class="tl-wanneer">jan – mrt 2027<\/span><span class="tl-eigenaar">Anna<\/span><\/span>/);
   assert.match(h, /<span class="status status-klaar">Klaar<\/span><span class="tl-wanneer">jan 2028<\/span><\/span>/, 'zonder eigenaar');
   assert.match(h, /<span class="tl-toelichting" title="Eerste schetsen">Eerste schetsen<\/span>/);
   // er is geen weergave zonder knoppen meer: ook zonder map is alles te wijzigen (v2)
@@ -637,6 +638,67 @@ test('voorgangers: het uitroepteken en de uitleg bij de taak, en de keuze in het
   assert.ok(hv.indexOf('De voorganger ‘' + 'x'.repeat(40) + '…’ is niet gevonden.') >= 0);
 });
 
+/* ---- te laat, en de statussen vertraagd en vervallen (v8) ---- */
+// vandaag is 29 november 2026: wat tot en met oktober liep en niet klaar is, is te laat
+const STANDEN = '# Standen\n\n| Taak | Begin | Einde | Status | Na |\n| --- | --- | --- | --- | --- |\n' +
+  '| Op tijd | 2026-09 | 2026-11 | bezig | |\n| Te laat | 2026-08 | 2026-10 | bezig | |\n| Klaar | 2026-08 | 2026-10 | klaar | |\n' +
+  '| Vertraagd | 2026-Q3 | 2026-Q3 | Vertraagd | |\n| Vervallen | 2026-08 | 2026-09 | VERVALLEN | Op tijd |\n| Besluit | 2026-10 | | gepland | |\n' +
+  '| Besluit klaar | 2026-10 | | klaar | |\n| Later | 2027-01 | 2027-02 | vertraagd | |\n| Kapot | x | y | bezig | |\n| Onbekend | 2026-12 | 2026-12 | uitgesteld | |\n';
+
+test('statussen: vertraagd en vervallen, ook met hoofdletters in het bestand; wat de pagina niet kent, is gepland', function () {
+  const p = K.ontleed(STANDEN, 'x.md');
+  assert.deepEqual(p.taken.map(function (t) { return t.status; }), ['bezig', 'bezig', 'klaar', 'vertraagd', 'vervallen', 'gepland', 'klaar', 'vertraagd', 'bezig', 'gepland']);
+  const c = function (status) { return K.controleerTaak({ naam: 'A', begin: '2027-01', einde: '2027-02', status: status }).taak.status; };
+  assert.deepEqual(['vertraagd', 'vervallen', 'Vertraagd', 'uitgesteld', ''].map(c), ['vertraagd', 'vervallen', 'gepland', 'gepland', 'gepland']);
+  // zetTaak schrijft de status in kleine letters, en laat een regel die niet verandert zoals ze is
+  const na = K.zetTaak(STANDEN, 0, { naam: 'Op tijd', begin: '2026-09', einde: '2026-11', status: 'vervallen' });
+  assert.ok(na.indexOf('| Op tijd | 2026-09 | 2026-11 | vervallen | |\n') >= 0, na);
+  assert.ok(na.indexOf('| Vertraagd | 2026-Q3 | 2026-Q3 | Vertraagd | |\n') >= 0, 'de hoofdletter van de gebruiker blijft staan');
+  assert.equal(K.zetTaak(STANDEN, 7, { naam: 'Later', begin: '2027-01', einde: '2027-02', status: 'vertraagd' }), STANDEN, 'dezelfde waarden: het bestand blijft gelijk');
+  // (een status met hoofdletters wordt bij het bewaren van die taak in kleine letters geschreven, zoals bij elke status)
+  assert.ok(K.zetTaak(STANDEN, 4, { naam: 'Vervallen', begin: '2026-08', einde: '2026-09', status: 'vervallen', na: 'Op tijd' }).indexOf('| Vervallen | 2026-08 | 2026-09 | vervallen | Op tijd |\n') >= 0);
+});
+
+test('te laat: het einde is voorbij en de status is niet klaar of vervallen', function () {
+  const m = K.maakModel(K.ontleed(STANDEN, 'x.md'), { weergave: 'maanden', vandaag: BUITEN });
+  assert.deepEqual(m.rijen.map(function (r) { return r.laat; }), ['',
+    'Het einde (okt 2026) is voorbij en de status is niet Klaar.', '',
+    'Het einde (Q3 2026) is voorbij en de status is niet Klaar.', '',
+    'De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.', '', '', '', '']);
+  assert.equal(m.teLaat, 3);
+  assert.equal(m.samenvatting, '8 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat');
+  // de grens is de maand: een taak tot en met deze maand is nog niet te laat, op de eerste dag van de volgende maand wel
+  const op = function (jaar, maand, dag) { return K.maakModel(K.ontleed(STANDEN, 'x.md'), { weergave: null, vandaag: { jaar: jaar, maand: maand, dag: dag, dagen: 30 } }); };
+  assert.equal(op(2026, 11, 30).rijen[0].laat, '');
+  assert.equal(op(2026, 12, 1).rijen[0].laat, 'Het einde (nov 2026) is voorbij en de status is niet Klaar.');
+  assert.equal(op(2026, 10, 31).rijen[1].laat, '');
+  assert.equal(op(2026, 9, 30).rijen[3].laat, '', 'het kwartaal loopt tot en met september');
+  assert.equal(op(2026, 10, 1).rijen[3].laat, 'Het einde (Q3 2026) is voorbij en de status is niet Klaar.');
+  assert.deepEqual([op(2030, 1, 1).teLaat, op(2030, 1, 1).samenvatting], [6, '8 taken · 2 mijlpalen · 2026 – 2027 · 6 te laat'], 'klaar, vervallen en niet te plaatsen tellen nooit mee');
+  assert.equal(op(2020, 1, 1).teLaat, 0);
+  // een vervallen taak krijgt ook geen waarschuwing over haar voorganger (ze begint hier voor het einde van Op tijd)
+  assert.deepEqual([m.rijen[4].voor, m.rijen[4].waarschuwing, m.waarschuwingen], [null, '', 0]);
+  const bezig = K.maakModel(K.ontleed(STANDEN.replace('| VERVALLEN |', '| bezig |'), 'x.md'), { weergave: null, vandaag: BUITEN });
+  assert.deepEqual([bezig.rijen[4].voor, bezig.rijen[4].waarschuwing, bezig.samenvatting], [0, 'Begint voordat ‘Op tijd’ klaar is.', '8 taken · 2 mijlpalen · 2026 – 2027 · 4 te laat · 1 waarschuwing']);
+});
+
+test('te laat en de statussen op de tijdlijn: een etiket bij de naam, een rood einde aan de balk, en vervallen doorgestreept', function () {
+  const h = K.tekenTijdlijn(K.maakModel(K.ontleed(STANDEN, 'x.md'), { weergave: 'maanden', vandaag: BUITEN }));
+  assert.equal((h.match(/class="tl-laat"/g) || []).length, 3);
+  assert.match(h, /<span class="tl-meta"><span class="status status-bezig laat">Bezig<\/span><span class="tl-laat" title="Het einde \(okt 2026\) is voorbij en de status is niet Klaar\.">Te laat<\/span><span class="tl-wanneer">aug – okt 2026<\/span><\/span>/);
+  assert.match(h, /<div class="tl-balk status-bezig laat" data-act="taak-bewerk" data-nr="1" style="[^"]+" title="Te laat\naug – okt 2026\nBezig\nTe laat: Het einde \(okt 2026\) is voorbij en de status is niet Klaar\."><span>/);
+  assert.match(h, /<div class="tl-balk status-vertraagd laat" data-act="taak-bewerk" data-nr="3" /);
+  assert.match(h, /<div class="tl-ruit status-gepland laat" data-act="taak-bewerk" data-nr="5" style="[^"]+" title="Besluit\nMijlpaal: okt 2026\nGepland\nTe laat: De mijlpaal \(okt 2026\) is voorbij en de status is niet Klaar\.">/);
+  assert.match(h, /<div class="tl-ruit status-klaar" data-act="taak-bewerk" data-nr="6" /);
+  assert.match(h, /<div class="tl-balk status-bezig" data-act="taak-bewerk" data-nr="0" /, 'op tijd: geen teken');
+  assert.match(h, /<div class="tl-balk status-vertraagd" data-act="taak-bewerk" data-nr="7" /, 'vertraagd, maar het einde is nog niet voorbij');
+  // vervallen: de rij heeft haar eigen klasse (doorgestreept), en alleen die rij
+  assert.equal((h.match(/class="tl-rij tl-vervallen"/g) || []).length, 1);
+  assert.match(h, /<div class="tl-rij tl-vervallen" data-nr="4"><div class="tl-naam"><button type="button" class="tl-taak" data-act="taak-bewerk" data-nr="4" title="Taak wijzigen">Vervallen<\/button><span class="tl-meta"><span class="status status-vervallen">Vervallen<\/span>/);
+  assert.match(h, /<div class="tl-balk status-vervallen" data-act="taak-bewerk" data-nr="4" /);
+  assert.equal((h.match(/class="tl-rij"/g) || []).length, 9);
+});
+
 test('opslagStand: in een map Opslaan als er iets is gewijzigd, zonder map altijd Downloaden', function () {
   assert.deepEqual(K.opslagStand(false, false), { knop: 'Opslaan', kan: false, weg: false, info: '', nog: 'Nog niet opgeslagen.', pas: 'Het bestand verandert pas als je opslaat.' });
   assert.deepEqual(K.opslagStand(false, true), { knop: 'Opslaan', kan: true, weg: true, info: ' · niet opgeslagen', nog: 'Nog niet opgeslagen.', pas: 'Het bestand verandert pas als je opslaat.' });
@@ -689,8 +751,8 @@ test('tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze en tekenVraagKnoppen',
   assert.equal((keuze.match(/<option /g) || []).length, 16);
   assert.match(keuze, /<option value="03">maart<\/option>/);
   assert.match(keuze, /<option value="Q2">Q2 \(apr–jun\)<\/option>/);
-  assert.equal(K.tekenStatusKeuze(), '<option value="gepland">Gepland</option><option value="bezig">Bezig</option><option value="klaar">Klaar</option>');
-  assert.deepEqual(K.STATUSSEN, ['gepland', 'bezig', 'klaar']);
+  assert.equal(K.tekenStatusKeuze(), '<option value="gepland">Gepland</option><option value="bezig">Bezig</option><option value="vertraagd">Vertraagd</option><option value="klaar">Klaar</option><option value="vervallen">Vervallen</option>');
+  assert.deepEqual(K.STATUSSEN, ['gepland', 'bezig', 'vertraagd', 'klaar', 'vervallen']);
   assert.equal(K.tekenVraagKnoppen([{ sleutel: 'annuleer', tekst: 'Annuleren', soort: '' }, { sleutel: 'weg', tekst: 'Weggooien', soort: 'gevaar' }]),
     '<button type="button" class="knop" data-act="vraag-antwoord" data-antwoord="annuleer" id="vraag-annuleer">Annuleren</button><button type="button" class="knop gevaar" data-act="vraag-antwoord" data-antwoord="weg" id="vraag-weg">Weggooien</button>');
   assert.equal(K.CONCEPT, '.concept');
