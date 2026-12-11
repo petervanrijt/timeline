@@ -1167,6 +1167,63 @@ test('slepen met gekozen jaren: binnen de jaren die je ziet (ook voorbij de jare
   });
 });
 
+/* ---- de lijst (v13): dezelfde taken als de tijdlijn, als tabel ---- */
+// de tabel als rijen van cellen (tekst zonder opmaak); een kop van een fase begint met '#'
+function lijstRijen(html) {
+  return (html.match(/<tr[\s\S]*?<\/tr>/g) || []).map(function (tr) {
+    const cellen = (tr.match(/<t[hd][^>]*>[\s\S]*?<\/t[hd]>/g) || []).map(function (c) { return c.replace(/<span class="tl-fasetel">/, ' | ').replace(/<span class="lijst-faseperiode">/, ' | ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); });
+    return (/class="lijst-fase"/.test(tr) ? '# ' : '') + cellen.join(' ; ');
+  });
+}
+
+test('de lijst: een tabel met per taak de naam, het begin, het einde, de status, de eigenaar en de toelichting', function () {
+  assert.deepEqual([K.kiesBeeld('lijst'), K.kiesBeeld('tijdlijn'), K.kiesBeeld('Lijst'), K.kiesBeeld(null), K.kiesBeeld({})], ['lijst', 'tijdlijn', 'tijdlijn', 'tijdlijn', 'tijdlijn']);
+  const m = gefilterd(ZOEK, null), h = K.tekenLijst(m);
+  assert.deepEqual(m.rijen.map(function (r) { return [r.beginLabel, r.eindeLabel]; }), [['mrt 2027', 'mei 2027'], ['jan 2027', 'jun 2027'], ['aug 2026', 'sep 2026'], ['feb 2027', 'feb 2027'], ['jul 2027', ''], ['', '']]);
+  assert.deepEqual(lijstRijen(h), [
+    'Taak ; Begin ; Einde ; Status ; Eigenaar ; Toelichting',
+    'Ontwerp website ; mrt 2027 ; mei 2027 ; Klaar ; Anna ; Eerste schetsen',
+    'Bouw ; jan 2027 ; jun 2027 ; Bezig ; bram ; ',
+    'Testen 10 ; aug 2026 ; sep 2026 ; GeplandTe laat ; Anna ; Met de website van Bram',
+    'Testen 2 ; feb 2027 ; feb 2027 ; Vertraagd ;  ; ',
+    'Livegang ; jul 2027 ; Mijlpaal ; Gepland ; Étienne <b> ; ',
+    'Stuk ; ' + m.rijen[5].fout + ' ; Vervallen ; Anna ; '
+  ]);
+  assert.match(h, /^<table class="lijst"><thead><tr><th scope="col">Taak<\/th>/);
+  assert.match(h, /<tr data-nr="0"><td><button type="button" class="tl-taak" data-act="taak-bewerk" data-nr="0" title="Taak wijzigen">Ontwerp website<\/button><\/td><td class="lijst-wanneer">mrt 2027<\/td><td class="lijst-wanneer">mei 2027<\/td><td><span class="lijst-status"><span class="status status-klaar">Klaar<\/span><\/span><\/td><td>Anna<\/td><td class="lijst-toelichting">Eerste schetsen<\/td><\/tr>/);
+  assert.match(h, /<span class="status status-gepland laat">Gepland<\/span><span class="tl-laat" title="Het einde \(sep 2026\) is voorbij en de status is niet Klaar\.">Te laat<\/span>/);
+  assert.match(h, /<td class="lijst-wanneer">jul 2027<\/td><td class="lijst-wanneer"><span class="legenda-ruit">Mijlpaal<\/span><\/td>/);
+  assert.match(h, /<tr class="tl-vervallen" data-nr="5">.*<td colspan="2" class="lijst-fout">/);
+  assert.ok(h.indexOf('Étienne &lt;b&gt;') > 0 && h.indexOf('<b>') < 0, 'tekst van de gebruiker is ontsnapt');
+  assert.ok(!/tl-balk|tl-spoor|tl-schuif|Komt na/.test(h), 'geen balken, geen pijlen, en geen kolom Komt na zonder voorgangers');
+  // tekenBeeld kiest tussen de twee
+  assert.equal(K.tekenBeeld('lijst', m), h);
+  assert.equal(K.tekenBeeld('tijdlijn', m), K.tekenTijdlijn(m));
+  assert.equal(K.tekenBeeld('iets anders', m), K.tekenTijdlijn(m));
+  // het filter en de sortering gelden ook in de lijst
+  assert.deepEqual(lijstRijen(K.tekenLijst(gefilterd(ZOEK, { eigenaar: '=Anna', sorteer: 'naam' }))).slice(1).map(function (r) { return r.split(' ; ')[0]; }), ['Ontwerp website', 'Stuk', 'Testen 10']);
+  assert.match(K.tekenLijst(gefilterd(ZOEK, { zoek: 'bestaat niet' })), /<\/thead><tbody><\/tbody><\/table><div class="tl-leeg">Geen enkele taak past bij wat je zoekt\. <button type="button" class="knop" data-act="filter-wis">Filter wissen<\/button><\/div>$/);
+  assert.match(K.tekenLijst(gefilterd('# Leeg\n', null)), /<tbody><\/tbody><\/table><div class="tl-leeg">Nog geen taken\. /);
+  // gekozen jaren veranderen de lijst niet: ook een taak buiten de jaren staat er gewoon
+  assert.equal(K.tekenLijst(K.maakModel(K.ontleed(ZOEK, 'plan.md'), { weergave: 'maanden', vandaag: BUITEN, periode: { van: 2027, tot: 2027 } })), h);
+});
+
+test('de lijst met voorgangers en fasen: de kolom Komt na, een uitroepteken bij een waarschuwing, en de fasen als tussenkoppen', function () {
+  const v = lijstRijen(K.tekenLijst(gefilterd(VOLGT, null)));
+  assert.equal(v[0], 'Taak ; Begin ; Einde ; Status ; Eigenaar ; Komt na ; Toelichting');
+  assert.deepEqual(v.slice(1).map(function (r) { return r.split(' ; ').slice(0, 6).join(' ; '); }), ['Ontwerp ; jan 2027 ; mrt 2027 ; Gepland ;  ; ', 'Bouw ; mei 2027 ; jun 2027 ; Gepland ;  ; Ontwerp', 'Testen ; jun 2027 ; jul 2027 ; Gepland! ;  ; Bouw', 'Live ; jul 2027 ; Mijlpaal ; Gepland ;  ; Testen', 'Nazorg ; aug 2027 ; sep 2027 ; Gepland! ;  ; Bestaat niet', 'Vooraf ; feb 2027 ; feb 2027 ; Gepland! ;  ; Live']);
+  assert.match(K.tekenLijst(gefilterd(VOLGT, null)), /<span class="tl-let" role="img" aria-label="Let op: De voorganger ‘Bestaat niet’ is niet gevonden\." title="De voorganger ‘Bestaat niet’ is niet gevonden\.">!<\/span>/);
+  // fasen: een kop over de hele breedte, met de periode en het aantal; de knop klapt de fase in en uit
+  const h = K.tekenLijst(gefilterd(FASEN, null));
+  assert.deepEqual(lijstRijen(h).map(function (r) { return r.split(' ; ')[0]; }), ['Taak', '# Voorbereiding | jan – mrt 2027 | 2 taken', 'Zoeken', 'Contract', '# Uitvoering | apr – sep 2027 | 2 taken', 'Bouwen', 'Kapot', '# Zonder fase | mrt 2027 | 1 taak', 'Los']);
+  assert.match(h, /<tr class="lijst-fase"><th colspan="6" scope="colgroup"><span class="lijst-fasekop"><button type="button" class="tl-fasenaam" data-act="fase-klap" data-fase="Voorbereiding" aria-expanded="true" title="Fase inklappen">Voorbereiding<\/button>/);
+  assert.match(h, /data-act="fase-klap" data-fase="" aria-expanded="true" title="Fase inklappen">Zonder fase<\/button>/);
+  const dicht = K.tekenLijst(gefilterd(FASEN, { eigenaar: '=Bram', sorteer: 'naam' }, { dicht: ['Uitvoering'] }));
+  assert.deepEqual(lijstRijen(dicht).map(function (r) { return r.split(' ; ')[0]; }), ['Taak', '# Uitvoering | apr – sep 2027 | 1 van 2 taken'], 'een fase zonder treffer staat er niet; een ingeklapte fase toont haar taken niet');
+  assert.match(dicht, /aria-expanded="false" title="Fase uitklappen">Uitvoering</);
+  assert.equal((K.tekenLijst(gefilterd(FASEN + '| Los 2 | 2027-05 | 2027-05 | gepland | | | <i>x</i> |\n', null)).match(/data-fase="&lt;i&gt;x&lt;\/i&gt;"/g) || []).length, 1);
+});
+
 // Grote en rare invoer: een regel van 10.000 tekens en 10.000 regels mogen de ontleder niet laten vastlopen.
 function binnen(ms, naam, f) {
   const start = process.hrtime.bigint();
@@ -1206,6 +1263,9 @@ test('grote invoer: 10.000 taken ontleden, wijzigen en tekenen blijft snel', fun
   assert.ok(door > 4000 && door <= 5000, 'de lijnen kruisen samen hooguit 5000 rijen: ' + door);
   assert.equal(ster.rijen.filter(function (r) { return r.voor === 0; }).length, 9999, 'de voorganger zelf is bij elke taak bekend');
   binnen(1000, 'bewaarTaak', function () { return K.bewaarTaak(metNa(function (i) { return i ? 'Taak 0' : ''; }), 0, TAAK); });
+  // de lijst (v13)
+  const lijst = binnen(3000, 'tekenLijst', function () { return K.tekenLijst(K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN })); });
+  assert.equal((lijst.match(/<tr data-nr="/g) || []).length, 10000);
   // zoeken, filteren en sorteren (v11): een lange zoektekst met veel woorden, en sorteren op naam
   const veel = binnen(1500, 'zoeken en sorteren op naam', function () { return K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN, filter: { zoek: 'taak 1 e i o a n g t l ' + 'x '.repeat(40).slice(0, 60), sorteer: 'naam' } }); });
   assert.equal(veel.toon.length, 0, 'geen taak bevat een x');

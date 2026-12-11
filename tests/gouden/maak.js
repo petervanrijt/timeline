@@ -102,6 +102,15 @@ async function bereken() {
       });
       return { keuzes: [K.tekenFilterStatus(), K.tekenSorteerKeuze(), K.tekenEigenaarKeuze(u, '=Anna'), K.tekenEigenaarKeuze(s, '-'), K.tekenEigenaarKeuze(K.ontleed(ZONDER, 'z.md'), '')], gekozen: K.kiesFilter(u, keuzes['alles samen']), uitkomsten: uit };
     })(),
+    // de lijst (v13): dezelfde modellen als tabel
+    lijst: (function () {
+      const u = K.ontleed(UITGEBREID, 'kantoor.md'), st = K.ontleed(STANDEN, 'standen.md'), m = function (project, opties) { return K.maakModel(project, Object.assign({ weergave: 'maanden', vandaag: VANDAAG }, opties || {})); };
+      return {
+        project: K.tekenLijst(m(K.ontleed(PROJECT, 'website.md'))), uitgebreid: K.tekenLijst(m(u)), standen: K.tekenLijst(m(st)), leeg: K.tekenLijst(m(K.ontleed(ZONDER, 'z.md'))),
+        dicht: K.tekenLijst(m(u, { dicht: ['Voorbereiding', ''] })), gefilterd: K.tekenLijst(m(u, { filter: { status: 'open', sorteer: 'einde' } })), niets: K.tekenLijst(m(u, { filter: { zoek: 'bestaat niet' } })),
+        beeld: [K.kiesBeeld('lijst'), K.kiesBeeld('x'), K.tekenBeeld('lijst', m(st)) === K.tekenLijst(m(st)), K.tekenBeeld('tijdlijn', m(st)) === K.tekenTijdlijn(m(st))]
+      };
+    })(),
     // de jaren kiezen (v12): korter en ruimer dan de taken (2026 en 2027); het model, de HTML, de keuzelijsten en het slepen
     jaren: (function () {
       const u = K.ontleed(UITGEBREID, 'kantoor.md'), uit = {};

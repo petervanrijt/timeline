@@ -1968,3 +1968,99 @@ test('de jaren kiezen op telefoonbreedte: de keuzelijsten passen in beeld', { sk
     assert.equal(await tekst(p, '.tl-rij[data-nr="0"] .tl-buiten'), '‹ mrt – jun 2025');
   }, 400, 800);
 });
+
+/* ---- de lijst (v13): dezelfde taken als de tijdlijn, als tabel ---- */
+// de rijen van de tabel: per rij de tekst van elke cel; de kop van een fase begint met '#'
+const LIJST = "Array.from(document.querySelectorAll('#tijdlijn table.lijst tbody tr')).map(function (tr) { return (tr.classList.contains('lijst-fase') ? '# ' : '') + Array.from(tr.children).map(function (c) { return c.textContent.trim(); }).join(' ; '); })";
+const BEELD = "(function () { const z = function (sel) { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0; }; return { beeld: document.body.dataset.beeld, knoppen: document.getElementById('beeld-tijdlijn').getAttribute('aria-pressed') + ' ' + document.getElementById('beeld-lijst').getAttribute('aria-pressed'), tabel: z('#tijdlijn table.lijst'), balken: document.querySelectorAll('.tl-balk, .tl-ruit').length, weergave: z('#weergave-maanden'), jaren: z('#periode-van'), legenda: z('.legenda'), zoek: z('#zoek'), sorteer: z('#sorteer') }; })()";
+
+test('de lijst: Tijdlijn en Lijst wisselen het beeld; in de lijst wijzig je een taak met een klik op haar naam, en het filter geldt er ook', { skip: overslaan }, async function () {
+  await metMap({ 'plan.md': ZOEKPLAN, 'verbouwing.md': FASEN }, async function (p) {
+    assert.deepEqual(await p.evalJs(BEELD), { beeld: 'tijdlijn', knoppen: 'true false', tabel: false, balken: 5, weergave: true, jaren: true, legenda: true, zoek: true, sorteer: true });
+    await klik(p, '#beeld-lijst');
+    assert.deepEqual(await p.evalJs(BEELD), { beeld: 'lijst', knoppen: 'false true', tabel: true, balken: 0, weergave: false, jaren: false, legenda: false, zoek: true, sorteer: true });
+    assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('.lijst thead th')).map(function (e) { return e.textContent; })"), ['Taak', 'Begin', 'Einde', 'Status', 'Eigenaar', 'Toelichting']);
+    assert.deepEqual(await p.evalJs(LIJST), ['Ontwerp website ; mrt 2027 ; mei 2027 ; Klaar ; Anna ; Eerste schetsen', 'Bouw ; jan 2027 ; jun 2027 ; Bezig ; bram ; ', 'Testen 10 ; aug 2026 ; sep 2026 ; GeplandTe laat ; Anna ; Met de website van Bram', 'Testen 2 ; feb 2027 ; feb 2027 ; Vertraagd ;  ; ', 'Livegang ; jul 2027 ; Mijlpaal ; Gepland ; Étienne ; ']);
+    // de tabel vult de kaart, en de kolommen staan naast elkaar in de volgorde van de kop
+    const maten = await p.evalJs("(function () { const t = document.querySelector('.lijst').getBoundingClientRect(), k = document.getElementById('tijdlijn').getBoundingClientRect(), c = Array.from(document.querySelectorAll('.lijst tbody tr:first-child td')).map(function (e) { return Math.round(e.getBoundingClientRect().left); }); return { tabel: Math.round(t.width), kaart: Math.round(k.width), cellen: c, breed: document.documentElement.scrollWidth }; })()");
+    assert.ok(maten.kaart - maten.tabel <= 2 && maten.breed === 1280, JSON.stringify(maten));
+    assert.deepEqual(maten.cellen.slice().sort(function (a, b) { return a - b; }), maten.cellen);
+    // de kleuren van de statussen zijn die van de tijdlijn
+    assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('.lijst .status')).map(function (e) { return getComputedStyle(e).backgroundColor; }).filter(function (k, i, a) { return a.indexOf(k) === i; }).length"), 4);
+    // een klik op de naam opent het taakvenster; na bewaren staat de wijziging in de lijst
+    await klik(p, '.lijst .tl-taak[data-nr="1"]');
+    await p.wachtTot("document.getElementById('taakvenster').open");
+    assert.equal(await p.evalJs("document.getElementById('taak-naam').value"), 'Bouw');
+    await vulTaak(p, { naam: 'Bouwen', toelichting: 'Met <b> en &' });
+    await p.wachtTot("'plan.md.concept' in window.__map.bestanden");
+    assert.equal((await p.evalJs(LIJST))[1], 'Bouwen ; jan 2027 ; jun 2027 ; Bezig ; bram ; Met <b> en &');
+    assert.equal(await p.evalJs("document.querySelectorAll('.lijst b').length"), 0, 'tekst van de gebruiker wordt geen opmaak');
+    assert.equal(await melding(p), 'Taak gewijzigd. Nog niet opgeslagen.');
+    // ongedaan maken, zoeken en sorteren werken in de lijst
+    await klik(p, '#knop-ongedaan');
+    assert.equal((await p.evalJs(LIJST))[1], 'Bouw ; jan 2027 ; jun 2027 ; Bezig ; bram ; ');
+    await kies(p, 'sorteer', 'begin');
+    assert.deepEqual((await p.evalJs(LIJST)).map(function (r) { return r.split(' ; ')[0]; }), ['Testen 10', 'Bouw', 'Testen 2', 'Ontwerp website', 'Livegang']);
+    await klik(p, '#zoek');
+    await typ(p, 'test');
+    assert.deepEqual((await p.evalJs(LIJST)).map(function (r) { return r.split(' ; ')[0]; }), ['Testen 10', 'Testen 2']);
+    await typ(p, 'xyz');
+    assert.deepEqual([await p.evalJs(LIJST), await tekst(p, '.tl-leeg')], [[], 'Geen enkele taak past bij wat je zoekt. Filter wissen']);
+    await klik(p, '.tl-leeg [data-act="filter-wis"]');
+    assert.equal((await p.evalJs(LIJST)).length, 5);
+    await kies(p, 'sorteer', '');
+    // een taak toevoegen vanuit de lijst
+    await klik(p, '#knop-taak-nieuw');
+    await p.wachtTot("document.getElementById('taakvenster').open");
+    await vulTaak(p, { naam: 'Nazorg', 'begin-jaar': '2027', 'begin-deel': '08', 'einde-jaar': '2027', 'einde-deel': 'Q4', na: 'Livegang' });
+    await p.wachtTot("window.__map.bestanden['plan.md.concept'].indexOf('| Nazorg |') > 0");
+    assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('.lijst thead th')).map(function (e) { return e.textContent; })"), ['Taak', 'Begin', 'Einde', 'Status', 'Eigenaar', 'Komt na', 'Toelichting'], 'met een voorganger komt de kolom Komt na erbij');
+    assert.equal((await p.evalJs(LIJST))[5], 'Nazorg ; aug 2027 ; Q4 2027 ; Gepland ;  ; Livegang ; ');
+    // een ander project: de lijst blijft; fasen zijn tussenkoppen die in- en uitklappen
+    await klik(p, '.projectknop[data-naam="verbouwing.md"]');
+    assert.equal((await p.evalJs(BEELD)).beeld, 'lijst');
+    assert.deepEqual((await p.evalJs(LIJST)).map(function (r) { return r.split(' ; ')[0]; }), ['# Voorbereidingjan – mrt 20272 taken', 'Zoeken', 'Contract', '# Uitvoeringapr – sep 20271 taak', 'Bouwen', '# Zonder fasemrt 20271 taak', 'Los']);
+    await klik(p, '.lijst [data-act="fase-klap"][data-fase="Voorbereiding"]');
+    assert.deepEqual((await p.evalJs(LIJST)).map(function (r) { return r.split(' ; ')[0]; }), ['# Voorbereidingjan – mrt 20272 taken', '# Uitvoeringapr – sep 20271 taak', 'Bouwen', '# Zonder fasemrt 20271 taak', 'Los']);
+    assert.equal(await p.evalJs("document.querySelector('.lijst [data-fase=\"Voorbereiding\"]').getAttribute('aria-expanded')"), 'false');
+    // terug naar de tijdlijn: de fase is daar ook ingeklapt, en alles van de tijdlijn staat er weer
+    await klik(p, '#beeld-tijdlijn');
+    assert.deepEqual(await p.evalJs(BEELD), { beeld: 'tijdlijn', knoppen: 'true false', tabel: false, balken: 2, weergave: true, jaren: true, legenda: true, zoek: true, sorteer: true });
+    assert.deepEqual(await namen(p), ['Bouwen', 'Los']);
+    assert.deepEqual(await p.evalJs('window.__geschreven.filter(function (n) { return n !== "plan.md.concept"; })'), [], 'wisselen van beeld schrijft niets');
+  });
+});
+
+test('de lijst in het donker, in Compact, op papier en op telefoonbreedte', { skip: overslaan }, async function () {
+  await metMap({ 'plan.md': ZOEKPLAN }, async function (p) {
+    await klik(p, '#beeld-lijst');
+    const stand = function () { return p.evalJs("(function () { const c = function (sel, k) { return getComputedStyle(document.querySelector(sel))[k]; }; return { tekst: c('.lijst td', 'fontSize'), kop: c('.lijst thead th', 'fontSize'), vlak: c('#tijdlijn', 'backgroundColor'), letter: c('.lijst .tl-taak', 'color'), laat: document.querySelector('.lijst .tl-laat').getClientRects().length > 0, rij: Math.round(document.querySelector('.lijst tbody tr').getBoundingClientRect().height) }; })()"); };
+    const donker = await stand();
+    assert.deepEqual([donker.tekst, donker.kop, donker.laat], ['14px', '12px', true]);
+    const rgb = function (k) { return k.match(/\d+/g).slice(0, 3).map(Number); };
+    assert.ok(rgb(donker.vlak).every(function (x) { return x < 60; }) && rgb(donker.letter).every(function (x) { return x > 180; }), 'donker vlak, lichte letters: ' + donker.vlak + ' ' + donker.letter);
+    // Compact: kleinere letters en lagere rijen; Te laat blijft staan (in de tijdlijn is het daar een ring om de stip)
+    await kiesStijl(p, 'compact');
+    const compact = await stand();
+    assert.deepEqual([compact.tekst, compact.kop, compact.laat], ['12px', '11px', true]);
+    assert.ok(compact.rij < donker.rij, 'de rijen zijn lager: ' + compact.rij + ' tegenover ' + donker.rij);
+    await kiesStijl(p, 'standaard');
+    // op papier: de tabel, zonder knoppen en zonder het filter; licht, ook vanaf een donker scherm
+    await p.cdp('Emulation.setEmulatedMedia', { media: 'print', features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+    const papier = await stand();
+    assert.deepEqual([await zichtbaar(p, '.lijst'), await zichtbaar(p, '#beeld-lijst'), await zichtbaar(p, '#zoek'), await zichtbaar(p, '#project-titel')], [true, false, false, true]);
+    assert.ok(rgb(papier.letter).every(function (x) { return x < 80; }), 'donkere letters op papier: ' + papier.letter);
+    assert.equal(await p.evalJs("(function () { const r = document.getElementById('tijdlijn'); return r.scrollWidth <= r.clientWidth + 1; })()"), true, 'op papier is de tabel niet afgekapt');
+    await p.cdp('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+  }, 1280, 800, { donker: true });
+  await metMap({ 'plan.md': ZOEKPLAN }, async function (p) {
+    await klik(p, '#beeld-lijst');
+    // op een telefoon: de pagina wordt niet breder dan het scherm; de tabel schuif je binnen haar kaart
+    const m = await p.evalJs("(function () { const r = document.getElementById('tijdlijn'), k = function (id) { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right)]; }; return { breed: document.documentElement.scrollWidth, kaart: r.clientWidth, tabel: r.scrollWidth, tijdlijn: k('beeld-tijdlijn'), lijst: k('beeld-lijst'), rijen: document.querySelectorAll('.lijst tbody tr').length }; })()");
+    assert.equal(m.breed, 400);
+    assert.ok(m.tabel > m.kaart && m.kaart <= 400, 'de tabel is breder dan haar kaart en schuift daarbinnen: ' + JSON.stringify(m));
+    assert.ok(m.tijdlijn[0] >= 0 && m.lijst[1] <= 400 && m.rijen === 5, JSON.stringify(m));
+    await klik(p, '.lijst .tl-taak[data-nr="0"]');
+    await p.wachtTot("document.getElementById('taakvenster').open");
+  }, 400, 800);
+});

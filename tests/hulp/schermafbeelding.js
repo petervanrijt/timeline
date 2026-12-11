@@ -137,6 +137,32 @@ async function pijlen(map, naam, breedte, hoogte, aanraak) {
   } finally { await p.sluit(); }
 }
 
+// de lijst (v13), het filter (v11) en gekozen jaren (v12): in beide stijlen, en de lijst ook als pdf
+async function beelden(map, naam, breedte, hoogte, donker) {
+  const p = await openPagina(breedte, hoogte, { donker: donker });
+  const kies = function (id, waarde) { return p.evalJs('(function () { const s = document.getElementById(' + JSON.stringify(id) + '); s.value = ' + JSON.stringify(waarde) + '; s.dispatchEvent(new Event("input", { bubbles: true })); return 0; })()'); };
+  try {
+    await openMetNepMap(p, VOORBEELD);
+    await kies('periode-van', '2027');
+    await kies('periode-tot', '2027');
+    await foto(p, map, naam + '-jaren');
+    await kies('periode-van', '');
+    await kies('periode-tot', '');
+    await kies('filter-status', 'open');
+    await kies('sorteer', 'einde');
+    await foto(p, map, naam + '-filter');
+    await kies('filter-status', '');
+    await kies('sorteer', '');
+    await p.klik('#beeld-lijst');
+    for (const stijl of ['standaard', 'compact']) {
+      await kiesStijl(p, stijl);
+      await foto(p, map, naam + '-' + stijl + '-lijst');
+    }
+    if (!donker && breedte > 1000) await pdf(p, map, naam + '-lijst', false);
+    if (p.fouten.length) throw new Error('fouten in de pagina: ' + p.fouten.join(' | '));
+  } finally { await p.sluit(); }
+}
+
 (async function () {
   if (!browserPad()) { console.log('geen Chromium-browser gevonden: geen schermafbeeldingen'); return; }
   const map = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', '.tmp', 'schermafbeeldingen'));
@@ -152,4 +178,7 @@ async function pijlen(map, naam, breedte, hoogte, aanraak) {
   await stijlen(map, 'telefoon', 400, 800, false);
   await pijlen(map, 'licht', 1280, 800, false);
   await pijlen(map, 'telefoon', 400, 800, true);
+  await beelden(map, 'licht', 1280, 800, false);
+  await beelden(map, 'donker', 1280, 800, true);
+  await beelden(map, 'telefoon', 400, 800, false);
 })().catch(function (e) { console.error(e); process.exit(1); });
