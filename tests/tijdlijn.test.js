@@ -863,11 +863,12 @@ test('opslagStand: in een map Opslaan als er iets is gewijzigd, zonder map altij
   assert.deepEqual(K.opslagStand(true, true), { knop: 'Downloaden', kan: true, weg: true, info: ' · nog niet gedownload', nog: 'Nog niet gedownload.', pas: 'Je bestand verandert niet; download daarna de nieuwe versie.' });
 });
 
-test('stijlen: Standaard en Compact; een stijl die niet bestaat wordt de standaard', function () {
-  assert.equal(K.tekenStijlKeuze(), '<option value="standaard">Standaard</option><option value="compact">Compact</option>');
+test('stijlen: Standaard, Compact en Presentatie; een stijl die niet bestaat wordt de standaard', function () {
+  assert.equal(K.tekenStijlKeuze(), '<option value="standaard">Standaard</option><option value="compact">Compact</option><option value="presentatie">Presentatie</option>');
   assert.equal(K.kiesStijl('compact'), 'compact');
+  assert.equal(K.kiesStijl('presentatie'), 'presentatie');
   assert.equal(K.kiesStijl('standaard'), 'standaard');
-  [null, undefined, '', 'Compact', 'compact ', 'groot', 0, {}].forEach(function (x) { assert.equal(K.kiesStijl(x), 'standaard', String(x)); });
+  [null, undefined, '', 'Compact', 'compact ', 'Presentatie', 'groot', 0, {}].forEach(function (x) { assert.equal(K.kiesStijl(x), 'standaard', String(x)); });
 });
 
 test('tekenTijdlijn: een leeg project, een taak zonder naam en een taak die niet te plaatsen is', function () {

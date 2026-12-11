@@ -76,7 +76,7 @@ async function bereken() {
     htmlMaanden: K.tekenTijdlijn(maanden),
     htmlKwartalen: K.tekenTijdlijn(kwartalen),
     opslag: [K.opslagStand(false, false), K.opslagStand(false, true), K.opslagStand(true, false), K.opslagStand(true, true)],
-    stijlen: { keuze: K.tekenStijlKeuze(), gekozen: ['standaard', 'compact', 'onbekend', null].map(function (s) { return K.kiesStijl(s); }) },
+    stijlen: { keuze: K.tekenStijlKeuze(), gekozen: ['standaard', 'compact', 'onbekend', null, 'presentatie'].map(function (s) { return K.kiesStijl(s); }) },
     uitgebreid: (function () {
       const u = K.ontleed(UITGEBREID, 'kantoor.md'), um = K.maakModel(u, { weergave: 'maanden', vandaag: VANDAAG }), uk = K.maakModel(u, { weergave: 'kwartalen', vandaag: VANDAAG });
       const dicht = K.maakModel(u, { weergave: 'kwartalen', vandaag: VANDAAG, dicht: ['Voorbereiding', '', 'bestaat niet'] });

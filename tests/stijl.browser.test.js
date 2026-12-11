@@ -53,10 +53,10 @@ const hoogte = function (r) { return r[3] - r[2]; };
 const breedte = function (r) { return r[1] - r[0]; };
 const bijna = function (a, b, marge, wat) { assert.ok(Math.abs(a - b) <= marge, wat + ': ' + a + ' is niet ' + b + ' (±' + marge + ')'); };
 
-test('de stijlkeuze staat rechtsboven, met Standaard en Compact; de pagina begint op Standaard', { skip: overslaan }, async function () {
+test('de stijlkeuze staat rechtsboven, met Standaard, Compact en Presentatie; de pagina begint op Standaard', { skip: overslaan }, async function () {
   await metMap(null, async function (p) {
     assert.equal(await stijl(p), 'standaard:standaard');
-    assert.deepEqual(await p.evalJs("Array.from(document.getElementById('stijl').options).map(function (o) { return o.value + '=' + o.textContent; })"), ['standaard=Standaard', 'compact=Compact']);
+    assert.deepEqual(await p.evalJs("Array.from(document.getElementById('stijl').options).map(function (o) { return o.value + '=' + o.textContent; })"), ['standaard=Standaard', 'compact=Compact', 'presentatie=Presentatie']);
     assert.equal(await tekst(p, 'label[for="stijl"] .op-breed'), 'Stijl');
     // in de bovenste balk, rechts van het midden, voor Afdrukken, Hulp en de versie
     const plek = await p.evalJs("(function () { const x = function (s) { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; }; return { balk: x('.balk'), stijl: x('#stijl'), afdruk: x('#knop-afdrukken'), hulp: x('[data-act=\"hulp-open\"]'), versie: x('#versie') }; })()");
@@ -184,9 +184,9 @@ test('Compact in donker: dezelfde donkere kleuren', { skip: overslaan }, async f
   }, 1280, 800, { donker: true });
 });
 
-test('telefoonbreedte: de bovenste balk blijft één rij, in beide stijlen; Afdrukken toont alleen de printer', { skip: overslaan }, async function () {
+test('telefoonbreedte: de bovenste balk blijft één rij, in elke stijl; Afdrukken toont alleen de printer', { skip: overslaan }, async function () {
   await metMap({ 'website.md': WEBSITE }, async function (p) {
-    for (const sleutel of ['standaard', 'compact']) {
+    for (const sleutel of ['standaard', 'compact', 'presentatie']) {
       await kies(p, sleutel);
       const m = await p.evalJs(METING);
       assert.ok(m.paginaBreder <= 0, sleutel + ': de pagina schuift niet opzij');
@@ -201,7 +201,7 @@ test('telefoonbreedte: de bovenste balk blijft één rij, in beide stijlen; Afdr
       assert.equal(await zichtbaar(p, '#knop-afdrukken svg'), true, 'de printer staat er');
       assert.match(await p.evalJs("document.getElementById('knop-afdrukken').title"), /^Afdrukken of bewaren als pdf/);
       assert.equal(await p.evalJs("document.getElementById('stijl').getAttribute('aria-label')"), 'Stijl');
-      bijna(breedte(m.namen[0]), sleutel === 'compact' ? 150 : 170, 0.6, sleutel + ': de kolom met namen');
+      bijna(breedte(m.namen[0]), { standaard: 170, compact: 150, presentatie: 190 }[sleutel], 0.6, sleutel + ': de kolom met namen');
       if (sleutel === 'compact') {
         // de naam wordt afgekapt voordat de eigenaar dat wordt
         assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('.tl-eigenaar')).map(function (e) { return e.scrollWidth <= e.clientWidth; })"), [true, true]);
@@ -291,4 +291,91 @@ test('een echte pdf uit de browser: liggend, met de naam van het project, en in 
     assert.equal(await p.evalJs('document.title'), 'Programma 2027 – Timeline');
     assert.equal(await stijl(p), 'compact:compact');
   });
+});
+
+/* ---- de stijl Presentatie (v14): groot en rustig, om te laten zien; wat wijzigt staat er niet ---- */
+const TONEN = `(function () {
+  const z = function (sel) { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0; };
+  const f = function (sel) { const e = document.querySelector(sel); return e ? getComputedStyle(e).fontSize : '-'; };
+  return {
+    zijbalk: z('#zijbalk'), filter: z('#filter'), ongedaan: z('#knop-ongedaan'), nieuw: z('#knop-taak-nieuw'), weg: z('#knop-weggooien'), opslaan: z('#knop-opslaan'),
+    beeld: z('#beeld-lijst'), weergave: z('#weergave-maanden'), stijl: z('#stijl'), afdrukken: z('#knop-afdrukken'), hulp: z('[data-act="hulp-open"]'), legenda: z('.legenda'),
+    letters: [f('body'), f('.tl-taak'), f('.tl-meta'), f('.tl-kolom'), f('.tl-jaar'), f('.tl-balk'), f('.status'), f('#project-titel')].join(' ')
+  };
+})()`;
+
+test('Presentatie: grotere letters en hogere rijen, zonder de lijst met projecten, het filter en de knoppen om te wijzigen; terug naar Standaard is precies zoals het was', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE, 'kantoor.md': KANTOOR }, async function (p) {
+    await p.klik('#projecten [data-naam="website.md"]');
+    await p.klik('#weergave-maanden');
+    const voor = await p.evalJs(METING), voorTonen = await p.evalJs(TONEN);
+    assert.deepEqual(voorTonen, { zijbalk: true, filter: true, ongedaan: true, nieuw: true, weg: true, opslaan: true, beeld: true, weergave: true, stijl: true, afdrukken: true, hulp: true, legenda: true, letters: '14px 14px 12px 12px 14px 12px 11px 22px' });
+    await kies(p, 'presentatie');
+    assert.equal(await stijl(p), 'presentatie:presentatie');
+    const m = await p.evalJs(METING);
+    assert.deepEqual(await p.evalJs(TONEN), { zijbalk: false, filter: false, ongedaan: false, nieuw: false, weg: false, opslaan: false, beeld: true, weergave: true, stijl: true, afdrukken: true, hulp: true, legenda: true, letters: '16px 18px 14px 14px 18px 14px 13px 22px' });
+    // hogere rijen en dikkere balken; de tijdlijn gebruikt de breedte van de zijbalk erbij
+    m.rijen.forEach(function (r, i) { assert.ok(hoogte(r) >= 72 && hoogte(r) > hoogte(voor.rijen[i]), 'een rij is hoger: ' + hoogte(r)); });
+    m.balken.forEach(function (b) { bijna(hoogte(b), 32, 0.1, 'een balk is 32 px hoog'); });
+    bijna(breedte(m.namen[0]), 340, 0.6, 'de kolom met namen');
+    assert.ok(m.tl[0] < voor.tl[0] - 200 && breedte(m.tl) > breedte(voor.tl) + 200, 'de tijdlijn begint links en is breder: ' + m.tl + ' tegenover ' + voor.tl);
+    assert.ok(m.paginaBreder <= 0 && m.schuift <= 0, 'alles past zonder schuiven');
+    // de balken staan nog op hun kolommen
+    m.balken.forEach(function (b, i) {
+      const spoor = m.sporen[i], kolom = breedte(spoor) / 24, vb = voor.balken[i], vs = voor.sporen[i], vk = breedte(vs) / 24;
+      bijna((b[0] - spoor[0] - 2) / kolom, (vb[0] - vs[0] - 2) / vk, 0.02, 'het begin van balk ' + i + ' in kolommen');
+      bijna((b[1] - spoor[0] + 2) / kolom, (vb[1] - vs[0] + 2) / vk, 0.02, 'het einde van balk ' + i + ' in kolommen');
+    });
+    // een klik op een balk of op de naam van een taak doet niets, en slepen ook niet
+    const b = m.balken[1], x = (b[0] + b[1]) / 2, y = (b[2] + b[3]) / 2, muis = function (type, mx, knop) { return p.cdp('Input.dispatchMouseEvent', { type: type, x: mx, y: y, button: knop ? 'left' : 'none', buttons: knop ? 1 : 0, clickCount: type === 'mouseMoved' ? 0 : 1 }); };
+    await muis('mouseMoved', x, false); await muis('mousePressed', x, true); await muis('mouseReleased', x, true);
+    await muis('mousePressed', x, true);
+    for (let i = 1; i <= 4; i++) await muis('mouseMoved', x + 30 * i, true);
+    await muis('mouseReleased', x + 120, true);
+    const t = m.taken[0];
+    await p.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: t[0] + 5, y: (t[2] + t[3]) / 2, button: 'left', clickCount: 1 });
+    await p.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: t[0] + 5, y: (t[2] + t[3]) / 2, button: 'left', clickCount: 1 });
+    assert.deepEqual(await p.evalJs("[document.getElementById('taakvenster').open, 'website.md.concept' in window.__map.bestanden, document.body.dataset.sleep || '-', window.__geschreven.length]"), [false, false, '-', 0]);
+    // Maanden of Kwartalen en Tijdlijn of Lijst kies je nog wel
+    await p.klik('#weergave-kwartalen');
+    assert.equal((await p.evalJs(METING)).kolommen.length, 8);
+    await p.klik('#beeld-lijst');
+    assert.deepEqual(await p.evalJs("[document.querySelectorAll('.lijst tbody tr').length, getComputedStyle(document.querySelector('.lijst td')).fontSize, getComputedStyle(document.querySelector('.lijst thead th')).fontSize, getComputedStyle(document.querySelector('.lijst .tl-taak')).pointerEvents]"), [3, '16px', '14px', 'none']);
+    await p.klik('#beeld-tijdlijn');
+    await p.klik('#weergave-maanden');
+    // terug naar Standaard: precies zoals het was
+    await kies(p, 'standaard');
+    assert.deepEqual(await p.evalJs(METING), voor);
+    assert.deepEqual(await p.evalJs(TONEN), voorTonen);
+    // en dan werkt een klik op een balk weer
+    await p.klik('.tl-balk[data-nr="1"]');
+    await p.wachtTot("document.getElementById('taakvenster').open");
+  });
+});
+
+test('Presentatie in het donker, met een filter dat blijft staan, op papier en op telefoonbreedte', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE }, async function (p) {
+    // eerst filteren, dan presenteren: het filter blijft gelden, ook al staat het zoekveld er niet
+    await p.evalJs('(function () { const s = document.getElementById("filter-status"); s.value = "open"; s.dispatchEvent(new Event("input", { bubbles: true })); return 0; })()');
+    await kies(p, 'presentatie');
+    assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('.tl-rij .tl-taak')).map(function (e) { return e.textContent; })"), ['Ontwerp', 'Bouw']);
+    assert.match(await tekst(p, '#project-info'), / · 2 van 3 getoond$/);
+    // de kleuren zijn die van de pagina (donker): een stijl heeft geen eigen kleuren
+    assert.equal(await css(p, 'body', 'backgroundColor'), await (async function () { await kies(p, 'standaard'); const k = await css(p, 'body', 'backgroundColor'); await kies(p, 'presentatie'); return k; })());
+    assert.equal(await css(p, '.tl-naam', 'backgroundColor'), 'rgb(24, 33, 43)');
+    // op papier: de grote letters, licht, en zonder knoppen
+    await p.cdp('Emulation.setEmulatedMedia', { media: 'print', features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+    assert.deepEqual([await css(p, '.tl-taak', 'fontSize'), await zichtbaar(p, '.projectacties'), await zichtbaar(p, '.balk'), await css(p, '.tl-naam', 'backgroundColor')], ['18px', false, false, 'rgb(255, 255, 255)']);
+    await p.cdp('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+    const pdf = await p.cdp('Page.printToPDF', { preferCSSPageSize: true });
+    assert.ok(Buffer.from(pdf.result.data, 'base64').length > 5000, 'er komt een pdf uit');
+  }, 1280, 800, { donker: true });
+  await metMap({ 'website.md': WEBSITE }, async function (p) {
+    await kies(p, 'presentatie');
+    const m = await p.evalJs(METING);
+    assert.ok(m.paginaBreder <= 0, 'de pagina schuift niet opzij');
+    bijna(breedte(m.namen[0]), 190, 0.6, 'de kolom met namen');
+    assert.ok(m.schuift > 0, 'de tijdlijn zelf schuif je binnen haar kaart');
+    assert.deepEqual([await zichtbaar(p, '#zijbalk'), await zichtbaar(p, '#knop-opslaan'), await zichtbaar(p, '#stijl'), await css(p, '.tl-taak', 'fontSize')], [false, false, true, '18px']);
+  }, 400, 800);
 });

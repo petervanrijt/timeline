@@ -165,7 +165,7 @@ function stijlen() {
 
 test('stijlen: de eerste is de standaard zonder eigen regels; elke andere heeft regels in de opmaak, en geen andere stijl heeft die', function () {
   const lijst = stijlen();
-  assert.deepEqual(lijst.map(function (s) { return s.sleutel; }), ['standaard', 'compact']);
+  assert.deepEqual(lijst.map(function (s) { return s.sleutel; }), ['standaard', 'compact', 'presentatie']);
   assert.match(OPMAAK, /<body data-map="geen" data-browser="map" data-stijl="standaard"[ >]/, 'de pagina begint in de eerste stijl');
   const inOpmaak = uniek(alle(/body\[data-stijl="([a-z]+)"\]/g, CSS));
   assert.deepEqual(inOpmaak, uniek(lijst.slice(1).map(function (s) { return s.sleutel; })));

@@ -850,12 +850,13 @@
     }
   ],
   "stijlen": {
-    "keuze": "<option value=\"standaard\">Standaard</option><option value=\"compact\">Compact</option>",
+    "keuze": "<option value=\"standaard\">Standaard</option><option value=\"compact\">Compact</option><option value=\"presentatie\">Presentatie</option>",
     "gekozen": [
       "standaard",
       "compact",
       "standaard",
-      "standaard"
+      "standaard",
+      "presentatie"
     ]
   },
   "uitgebreid": {

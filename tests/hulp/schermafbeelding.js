@@ -110,6 +110,16 @@ async function stijlen(map, naam, breedte, hoogte, donker) {
     await kiesStijl(p, 'standaard');
     await foto(p, map, naam + '-standaard-veel');
     await pdf(p, map, naam + '-standaard-veel');
+    // Presentatie (v14): de tijdlijn in maanden en in kwartalen, de lijst, en een pdf
+    await p.klik('#projecten [data-naam="kantoor-verhuizen.md"]');
+    await kiesStijl(p, 'presentatie');
+    await foto(p, map, naam + '-presentatie-kwartalen');
+    await p.evalJs("document.getElementById('weergave-maanden').click(); 0");
+    await foto(p, map, naam + '-presentatie-maanden');
+    await p.evalJs("document.getElementById('beeld-lijst').click(); 0");
+    await foto(p, map, naam + '-presentatie-lijst');
+    await p.evalJs("document.getElementById('beeld-tijdlijn').click(); document.getElementById('weergave-kwartalen').click(); 0");
+    if (!donker && breedte > 1000) await pdf(p, map, naam + '-presentatie');
     if (p.fouten.length) throw new Error('fouten in de pagina: ' + p.fouten.join(' | '));
   } finally { await p.sluit(); }
 }
