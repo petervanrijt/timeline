@@ -13,6 +13,7 @@
         "toelichting": "Interviews met gebruikers",
         "van": 24321,
         "tot": 24323,
+        "mijlpaal": false,
         "fout": ""
       },
       {
@@ -26,6 +27,7 @@
         "toelichting": "Eerste schetsen | tweede ronde",
         "van": 24323,
         "tot": 24326,
+        "mijlpaal": false,
         "fout": ""
       },
       {
@@ -39,6 +41,7 @@
         "toelichting": "",
         "van": 24327,
         "tot": 24332,
+        "mijlpaal": false,
         "fout": ""
       },
       {
@@ -52,6 +55,7 @@
         "toelichting": "Met <b>echte</b> gebruikers & \"partners\"",
         "van": 24332,
         "tot": 24335,
+        "mijlpaal": false,
         "fout": ""
       },
       {
@@ -65,6 +69,7 @@
         "toelichting": "",
         "van": 24336,
         "tot": 24336,
+        "mijlpaal": false,
         "fout": ""
       },
       {
@@ -78,6 +83,7 @@
         "toelichting": "Het einde ligt voor het begin",
         "van": 24336,
         "tot": 24335,
+        "mijlpaal": false,
         "fout": "Niet te plaatsen: het einde ligt voor het begin."
       },
       {
@@ -91,6 +97,7 @@
         "toelichting": "Geen naam, geen geldig begin",
         "van": null,
         "tot": 24341,
+        "mijlpaal": false,
         "fout": "Niet te plaatsen: het begin ‘volgend jaar’ is geen maand of kwartaal."
       }
     ],
@@ -307,9 +314,11 @@
         "eigenaar": "Anna",
         "toelichting": "Interviews met gebruikers",
         "fout": "",
+        "mijlpaal": false,
         "periode": "okt – dec 2026",
         "links": 25,
-        "breedte": 8.3333
+        "breedte": 8.3333,
+        "midden": 29.1667
       },
       {
         "nr": 1,
@@ -318,9 +327,11 @@
         "eigenaar": "Anna",
         "toelichting": "Eerste schetsen | tweede ronde",
         "fout": "",
+        "mijlpaal": false,
         "periode": "dec 2026 – mrt 2027",
         "links": 30.5556,
-        "breedte": 11.1111
+        "breedte": 11.1111,
+        "midden": 36.1111
       },
       {
         "nr": 2,
@@ -329,9 +340,11 @@
         "eigenaar": "Bram",
         "toelichting": "",
         "fout": "",
+        "mijlpaal": false,
         "periode": "Q2 – Q3 2027",
         "links": 41.6667,
-        "breedte": 16.6667
+        "breedte": 16.6667,
+        "midden": 50
       },
       {
         "nr": 3,
@@ -340,9 +353,11 @@
         "eigenaar": "",
         "toelichting": "Met <b>echte</b> gebruikers & \"partners\"",
         "fout": "",
+        "mijlpaal": false,
         "periode": "sep – Q4 2027",
         "links": 55.5556,
-        "breedte": 11.1111
+        "breedte": 11.1111,
+        "midden": 61.1111
       },
       {
         "nr": 4,
@@ -351,9 +366,11 @@
         "eigenaar": "Carla",
         "toelichting": "",
         "fout": "",
+        "mijlpaal": false,
         "periode": "jan 2028",
         "links": 66.6667,
-        "breedte": 2.7778
+        "breedte": 2.7778,
+        "midden": 68.0556
       },
       {
         "nr": 5,
@@ -362,9 +379,11 @@
         "eigenaar": "",
         "toelichting": "Het einde ligt voor het begin",
         "fout": "Niet te plaatsen: het einde ligt voor het begin.",
+        "mijlpaal": false,
         "periode": "",
         "links": 0,
-        "breedte": 0
+        "breedte": 0,
+        "midden": 0
       },
       {
         "nr": 6,
@@ -373,9 +392,11 @@
         "eigenaar": "",
         "toelichting": "Geen naam, geen geldig begin",
         "fout": "Niet te plaatsen: het begin ‘volgend jaar’ is geen maand of kwartaal.",
+        "mijlpaal": false,
         "periode": "",
         "links": 0,
-        "breedte": 0
+        "breedte": 0,
+        "midden": 0
       }
     ],
     "vandaag": 30.4167,
@@ -460,9 +481,11 @@
         "eigenaar": "Anna",
         "toelichting": "Interviews met gebruikers",
         "fout": "",
+        "mijlpaal": false,
         "periode": "okt – dec 2026",
         "links": 25,
-        "breedte": 8.3333
+        "breedte": 8.3333,
+        "midden": 29.1667
       },
       {
         "nr": 1,
@@ -471,9 +494,11 @@
         "eigenaar": "Anna",
         "toelichting": "Eerste schetsen | tweede ronde",
         "fout": "",
+        "mijlpaal": false,
         "periode": "dec 2026 – mrt 2027",
         "links": 30.5556,
-        "breedte": 11.1111
+        "breedte": 11.1111,
+        "midden": 36.1111
       },
       {
         "nr": 2,
@@ -482,9 +507,11 @@
         "eigenaar": "Bram",
         "toelichting": "",
         "fout": "",
+        "mijlpaal": false,
         "periode": "Q2 – Q3 2027",
         "links": 41.6667,
-        "breedte": 16.6667
+        "breedte": 16.6667,
+        "midden": 50
       },
       {
         "nr": 3,
@@ -493,9 +520,11 @@
         "eigenaar": "",
         "toelichting": "Met <b>echte</b> gebruikers & \"partners\"",
         "fout": "",
+        "mijlpaal": false,
         "periode": "sep – Q4 2027",
         "links": 55.5556,
-        "breedte": 11.1111
+        "breedte": 11.1111,
+        "midden": 61.1111
       },
       {
         "nr": 4,
@@ -504,9 +533,11 @@
         "eigenaar": "Carla",
         "toelichting": "",
         "fout": "",
+        "mijlpaal": false,
         "periode": "jan 2028",
         "links": 66.6667,
-        "breedte": 2.7778
+        "breedte": 2.7778,
+        "midden": 68.0556
       },
       {
         "nr": 5,
@@ -515,9 +546,11 @@
         "eigenaar": "",
         "toelichting": "Het einde ligt voor het begin",
         "fout": "Niet te plaatsen: het einde ligt voor het begin.",
+        "mijlpaal": false,
         "periode": "",
         "links": 0,
-        "breedte": 0
+        "breedte": 0,
+        "midden": 0
       },
       {
         "nr": 6,
@@ -526,9 +559,11 @@
         "eigenaar": "",
         "toelichting": "Geen naam, geen geldig begin",
         "fout": "Niet te plaatsen: het begin ‘volgend jaar’ is geen maand of kwartaal.",
+        "mijlpaal": false,
         "periode": "",
         "links": 0,
-        "breedte": 0
+        "breedte": 0,
+        "midden": 0
       }
     ],
     "vandaag": 30.4167,
@@ -578,6 +613,417 @@
       "standaard",
       "standaard"
     ]
+  },
+  "uitgebreid": {
+    "ontleed": {
+      "titel": "Kantoor verhuizen",
+      "taken": [
+        {
+          "nr": 0,
+          "regel": 4,
+          "naam": "Locatie kiezen",
+          "begin": "2026-09",
+          "einde": "2026-11",
+          "status": "klaar",
+          "eigenaar": "Anna",
+          "toelichting": "",
+          "van": 24320,
+          "tot": 24322,
+          "mijlpaal": false,
+          "fout": ""
+        },
+        {
+          "nr": 1,
+          "regel": 5,
+          "naam": "Besluit directie",
+          "begin": "2026-12",
+          "einde": "",
+          "status": "klaar",
+          "eigenaar": "Anna",
+          "toelichting": "Een mijlpaal in een maand",
+          "van": 24323,
+          "tot": 24323,
+          "mijlpaal": true,
+          "fout": ""
+        },
+        {
+          "nr": 2,
+          "regel": 6,
+          "naam": "Verbouwing",
+          "begin": "2027-Q1",
+          "einde": "2027-Q2",
+          "status": "bezig",
+          "eigenaar": "Dirk",
+          "toelichting": "",
+          "van": 24324,
+          "tot": 24329,
+          "mijlpaal": false,
+          "fout": ""
+        },
+        {
+          "nr": 3,
+          "regel": 7,
+          "naam": "Oplevering",
+          "begin": "2027-Q3",
+          "einde": "",
+          "status": "gepland",
+          "eigenaar": "",
+          "toelichting": "Een mijlpaal in een kwartaal",
+          "van": 24330,
+          "tot": 24332,
+          "mijlpaal": true,
+          "fout": ""
+        },
+        {
+          "nr": 4,
+          "regel": 8,
+          "naam": "Zonder begin",
+          "begin": "",
+          "einde": "",
+          "status": "gepland",
+          "eigenaar": "",
+          "toelichting": "Geen begin en geen einde",
+          "van": null,
+          "tot": null,
+          "mijlpaal": false,
+          "fout": "Niet te plaatsen: het begin ‘’ is geen maand of kwartaal."
+        }
+      ],
+      "tabel": {
+        "kop": 2,
+        "na": 9,
+        "index": {
+          "taak": 0,
+          "begin": 1,
+          "einde": 2,
+          "status": 3,
+          "eigenaar": 4,
+          "toelichting": 5
+        }
+      }
+    },
+    "maanden": {
+      "weergave": "maanden",
+      "start": 24312,
+      "eind": 24335,
+      "jaren": [
+        2026,
+        2027
+      ],
+      "kolommen": [
+        {
+          "label": "jan",
+          "titel": "januari 2026",
+          "nu": false
+        },
+        {
+          "label": "feb",
+          "titel": "februari 2026",
+          "nu": false
+        },
+        {
+          "label": "mrt",
+          "titel": "maart 2026",
+          "nu": false
+        },
+        {
+          "label": "apr",
+          "titel": "april 2026",
+          "nu": false
+        },
+        {
+          "label": "mei",
+          "titel": "mei 2026",
+          "nu": false
+        },
+        {
+          "label": "jun",
+          "titel": "juni 2026",
+          "nu": false
+        },
+        {
+          "label": "jul",
+          "titel": "juli 2026",
+          "nu": false
+        },
+        {
+          "label": "aug",
+          "titel": "augustus 2026",
+          "nu": false
+        },
+        {
+          "label": "sep",
+          "titel": "september 2026",
+          "nu": false
+        },
+        {
+          "label": "okt",
+          "titel": "oktober 2026",
+          "nu": false
+        },
+        {
+          "label": "nov",
+          "titel": "november 2026",
+          "nu": true
+        },
+        {
+          "label": "dec",
+          "titel": "december 2026",
+          "nu": false
+        },
+        {
+          "label": "jan",
+          "titel": "januari 2027",
+          "nu": false
+        },
+        {
+          "label": "feb",
+          "titel": "februari 2027",
+          "nu": false
+        },
+        {
+          "label": "mrt",
+          "titel": "maart 2027",
+          "nu": false
+        },
+        {
+          "label": "apr",
+          "titel": "april 2027",
+          "nu": false
+        },
+        {
+          "label": "mei",
+          "titel": "mei 2027",
+          "nu": false
+        },
+        {
+          "label": "jun",
+          "titel": "juni 2027",
+          "nu": false
+        },
+        {
+          "label": "jul",
+          "titel": "juli 2027",
+          "nu": false
+        },
+        {
+          "label": "aug",
+          "titel": "augustus 2027",
+          "nu": false
+        },
+        {
+          "label": "sep",
+          "titel": "september 2027",
+          "nu": false
+        },
+        {
+          "label": "okt",
+          "titel": "oktober 2027",
+          "nu": false
+        },
+        {
+          "label": "nov",
+          "titel": "november 2027",
+          "nu": false
+        },
+        {
+          "label": "dec",
+          "titel": "december 2027",
+          "nu": false
+        }
+      ],
+      "rijen": [
+        {
+          "nr": 0,
+          "naam": "Locatie kiezen",
+          "status": "klaar",
+          "eigenaar": "Anna",
+          "toelichting": "",
+          "fout": "",
+          "mijlpaal": false,
+          "periode": "sep – nov 2026",
+          "links": 33.3333,
+          "breedte": 12.5,
+          "midden": 39.5833
+        },
+        {
+          "nr": 1,
+          "naam": "Besluit directie",
+          "status": "klaar",
+          "eigenaar": "Anna",
+          "toelichting": "Een mijlpaal in een maand",
+          "fout": "",
+          "mijlpaal": true,
+          "periode": "dec 2026",
+          "links": 45.8333,
+          "breedte": 4.1667,
+          "midden": 47.9167
+        },
+        {
+          "nr": 2,
+          "naam": "Verbouwing",
+          "status": "bezig",
+          "eigenaar": "Dirk",
+          "toelichting": "",
+          "fout": "",
+          "mijlpaal": false,
+          "periode": "Q1 – Q2 2027",
+          "links": 50,
+          "breedte": 25,
+          "midden": 62.5
+        },
+        {
+          "nr": 3,
+          "naam": "Oplevering",
+          "status": "gepland",
+          "eigenaar": "",
+          "toelichting": "Een mijlpaal in een kwartaal",
+          "fout": "",
+          "mijlpaal": true,
+          "periode": "Q3 2027",
+          "links": 75,
+          "breedte": 12.5,
+          "midden": 81.25
+        },
+        {
+          "nr": 4,
+          "naam": "Zonder begin",
+          "status": "gepland",
+          "eigenaar": "",
+          "toelichting": "Geen begin en geen einde",
+          "fout": "Niet te plaatsen: het begin ‘’ is geen maand of kwartaal.",
+          "mijlpaal": false,
+          "periode": "",
+          "links": 0,
+          "breedte": 0,
+          "midden": 0
+        }
+      ],
+      "vandaag": 45.625,
+      "samenvatting": "3 taken · 2 mijlpalen · 2026 – 2027"
+    },
+    "kwartalen": {
+      "weergave": "kwartalen",
+      "start": 24312,
+      "eind": 24335,
+      "jaren": [
+        2026,
+        2027
+      ],
+      "kolommen": [
+        {
+          "label": "Q1",
+          "titel": "Q1 2026",
+          "nu": false
+        },
+        {
+          "label": "Q2",
+          "titel": "Q2 2026",
+          "nu": false
+        },
+        {
+          "label": "Q3",
+          "titel": "Q3 2026",
+          "nu": false
+        },
+        {
+          "label": "Q4",
+          "titel": "Q4 2026",
+          "nu": true
+        },
+        {
+          "label": "Q1",
+          "titel": "Q1 2027",
+          "nu": false
+        },
+        {
+          "label": "Q2",
+          "titel": "Q2 2027",
+          "nu": false
+        },
+        {
+          "label": "Q3",
+          "titel": "Q3 2027",
+          "nu": false
+        },
+        {
+          "label": "Q4",
+          "titel": "Q4 2027",
+          "nu": false
+        }
+      ],
+      "rijen": [
+        {
+          "nr": 0,
+          "naam": "Locatie kiezen",
+          "status": "klaar",
+          "eigenaar": "Anna",
+          "toelichting": "",
+          "fout": "",
+          "mijlpaal": false,
+          "periode": "sep – nov 2026",
+          "links": 33.3333,
+          "breedte": 12.5,
+          "midden": 39.5833
+        },
+        {
+          "nr": 1,
+          "naam": "Besluit directie",
+          "status": "klaar",
+          "eigenaar": "Anna",
+          "toelichting": "Een mijlpaal in een maand",
+          "fout": "",
+          "mijlpaal": true,
+          "periode": "dec 2026",
+          "links": 45.8333,
+          "breedte": 4.1667,
+          "midden": 47.9167
+        },
+        {
+          "nr": 2,
+          "naam": "Verbouwing",
+          "status": "bezig",
+          "eigenaar": "Dirk",
+          "toelichting": "",
+          "fout": "",
+          "mijlpaal": false,
+          "periode": "Q1 – Q2 2027",
+          "links": 50,
+          "breedte": 25,
+          "midden": 62.5
+        },
+        {
+          "nr": 3,
+          "naam": "Oplevering",
+          "status": "gepland",
+          "eigenaar": "",
+          "toelichting": "Een mijlpaal in een kwartaal",
+          "fout": "",
+          "mijlpaal": true,
+          "periode": "Q3 2027",
+          "links": 75,
+          "breedte": 12.5,
+          "midden": 81.25
+        },
+        {
+          "nr": 4,
+          "naam": "Zonder begin",
+          "status": "gepland",
+          "eigenaar": "",
+          "toelichting": "Geen begin en geen einde",
+          "fout": "Niet te plaatsen: het begin ‘’ is geen maand of kwartaal.",
+          "mijlpaal": false,
+          "periode": "",
+          "links": 0,
+          "breedte": 0,
+          "midden": 0
+        }
+      ],
+      "vandaag": 45.625,
+      "samenvatting": "3 taken · 2 mijlpalen · 2026 – 2027"
+    },
+    "htmlMaanden": "<div class=\"tl met-vandaag\" data-weergave=\"maanden\" style=\"--tl-kolommen:24;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"januari 2026\">jan</div><div class=\"tl-kolom\" title=\"februari 2026\">feb</div><div class=\"tl-kolom\" title=\"maart 2026\">mrt</div><div class=\"tl-kolom\" title=\"april 2026\">apr</div><div class=\"tl-kolom\" title=\"mei 2026\">mei</div><div class=\"tl-kolom\" title=\"juni 2026\">jun</div><div class=\"tl-kolom\" title=\"juli 2026\">jul</div><div class=\"tl-kolom\" title=\"augustus 2026\">aug</div><div class=\"tl-kolom\" title=\"september 2026\">sep</div><div class=\"tl-kolom\" title=\"oktober 2026\">okt</div><div class=\"tl-kolom nu\" title=\"november 2026\">nov</div><div class=\"tl-kolom\" title=\"december 2026\">dec</div><div class=\"tl-kolom\" title=\"januari 2027\">jan</div><div class=\"tl-kolom\" title=\"februari 2027\">feb</div><div class=\"tl-kolom\" title=\"maart 2027\">mrt</div><div class=\"tl-kolom\" title=\"april 2027\">apr</div><div class=\"tl-kolom\" title=\"mei 2027\">mei</div><div class=\"tl-kolom\" title=\"juni 2027\">jun</div><div class=\"tl-kolom\" title=\"juli 2027\">jul</div><div class=\"tl-kolom\" title=\"augustus 2027\">aug</div><div class=\"tl-kolom\" title=\"september 2027\">sep</div><div class=\"tl-kolom\" title=\"oktober 2027\">okt</div><div class=\"tl-kolom\" title=\"november 2027\">nov</div><div class=\"tl-kolom\" title=\"december 2027\">dec</div></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Locatie kiezen</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">sep – nov 2026</span><span class=\"tl-eigenaar\">Anna</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-klaar\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Locatie kiezen\nsep – nov 2026\nKlaar · Anna\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Besluit directie</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">dec 2026</span><span class=\"tl-eigenaar\">Anna</span></span><span class=\"tl-toelichting\" title=\"Een mijlpaal in een maand\">Een mijlpaal in een maand</span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-klaar\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:47.9167%\" title=\"Besluit directie\nMijlpaal: dec 2026\nKlaar · Anna\nEen mijlpaal in een maand\"></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Verbouwing</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">Q1 – Q2 2027</span><span class=\"tl-eigenaar\">Dirk</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(50% + 2px);width:calc(25% - 4px)\" title=\"Verbouwing\nQ1 – Q2 2027\nBezig · Dirk\"><span>Q1 – Q2 2027</span></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Oplevering</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-wanneer\">Q3 2027</span></span><span class=\"tl-toelichting\" title=\"Een mijlpaal in een kwartaal\">Een mijlpaal in een kwartaal</span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-gepland\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:81.25%\" title=\"Oplevering\nMijlpaal: Q3 2027\nGepland\nEen mijlpaal in een kwartaal\"></div></div></div><div class=\"tl-rij\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Zonder begin</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span></span><span class=\"tl-toelichting\" title=\"Geen begin en geen einde\">Geen begin en geen einde</span></div><div class=\"tl-spoor\"><span class=\"tl-fout\">Niet te plaatsen: het begin ‘’ is geen maand of kwartaal.</span></div></div></div>",
+    "htmlKwartalen": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Locatie kiezen</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">sep – nov 2026</span><span class=\"tl-eigenaar\">Anna</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-klaar\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Locatie kiezen\nsep – nov 2026\nKlaar · Anna\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Besluit directie</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">dec 2026</span><span class=\"tl-eigenaar\">Anna</span></span><span class=\"tl-toelichting\" title=\"Een mijlpaal in een maand\">Een mijlpaal in een maand</span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-klaar\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:47.9167%\" title=\"Besluit directie\nMijlpaal: dec 2026\nKlaar · Anna\nEen mijlpaal in een maand\"></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Verbouwing</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">Q1 – Q2 2027</span><span class=\"tl-eigenaar\">Dirk</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(50% + 2px);width:calc(25% - 4px)\" title=\"Verbouwing\nQ1 – Q2 2027\nBezig · Dirk\"><span>Q1 – Q2 2027</span></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Oplevering</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-wanneer\">Q3 2027</span></span><span class=\"tl-toelichting\" title=\"Een mijlpaal in een kwartaal\">Een mijlpaal in een kwartaal</span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-gepland\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:81.25%\" title=\"Oplevering\nMijlpaal: Q3 2027\nGepland\nEen mijlpaal in een kwartaal\"></div></div></div><div class=\"tl-rij\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Zonder begin</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span></span><span class=\"tl-toelichting\" title=\"Geen begin en geen einde\">Geen begin en geen einde</span></div><div class=\"tl-spoor\"><span class=\"tl-fout\">Niet te plaatsen: het begin ‘’ is geen maand of kwartaal.</span></div></div></div>"
   },
   "projecten": "<ul class=\"projectlijst\"><li><button type=\"button\" class=\"projectknop actief\" data-act=\"project-open\" data-naam=\"website.md\" aria-current=\"true\"><span class=\"projectnaam\">Website vernieuwen</span><span class=\"stip\" title=\"Niet opgeslagen\">●</span></button></li><li><span class=\"projectknop onleesbaar\" title=\"Dit bestand is niet te lezen of niet als UTF-8 opgeslagen. De pagina laat het ongemoeid.\">stuk.md (niet te lezen)</span></li></ul>"
 }

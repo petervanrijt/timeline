@@ -72,8 +72,8 @@ test('ontleed: de titel en de taken uit de tabel', function () {
   const p = K.ontleed(PROJECT, 'website.md');
   assert.equal(p.titel, 'Website vernieuwen');
   assert.equal(p.taken.length, 3);
-  assert.deepEqual(p.taken[0], { nr: 0, regel: 6, naam: 'Ontwerp', begin: '2027-01', einde: '2027-03', status: 'bezig', eigenaar: 'Anna', toelichting: 'Eerste schetsen', van: JAN27, tot: JAN27 + 2, fout: '' });
-  assert.deepEqual(p.taken[1], { nr: 1, regel: 7, naam: 'Bouw', begin: '2027-Q2', einde: '2027-Q3', status: 'gepland', eigenaar: 'Bram', toelichting: '', van: JAN27 + 3, tot: JAN27 + 8, fout: '' });
+  assert.deepEqual(p.taken[0], { nr: 0, regel: 6, naam: 'Ontwerp', begin: '2027-01', einde: '2027-03', status: 'bezig', eigenaar: 'Anna', toelichting: 'Eerste schetsen', van: JAN27, tot: JAN27 + 2, mijlpaal: false, fout: '' });
+  assert.deepEqual(p.taken[1], { nr: 1, regel: 7, naam: 'Bouw', begin: '2027-Q2', einde: '2027-Q3', status: 'gepland', eigenaar: 'Bram', toelichting: '', van: JAN27 + 3, tot: JAN27 + 8, mijlpaal: false, fout: '' });
   assert.equal(p.taken[2].status, 'klaar');
   assert.deepEqual(p.tabel, { kop: 4, na: 9, index: { taak: 0, begin: 1, einde: 2, status: 3, eigenaar: 4, toelichting: 5 } });
 });
@@ -282,6 +282,54 @@ test('tekenTijdlijn: elke taak is te wijzigen via haar naam en haar balk; positi
   // er is geen weergave zonder knoppen meer: ook zonder map is alles te wijzigen (v2)
   assert.equal((h.match(/data-act="taak-bewerk"/g) || []).length, 6, 'per taak de naam en de balk');
   assert.equal(K.tekenTijdlijn(m, { bewerkbaar: false }), h);
+});
+
+/* ---- mijlpalen (v4) ---- */
+const MIJLPALEN = '# Plan\n\n| Taak | Begin | Einde | Status | Eigenaar |\n| --- | --- | --- | --- | --- |\n| Bouw | 2027-01 | 2027-06 | bezig | Bram |\n| Besluit | 2027-03 | | klaar | Anna |\n| Oplevering | 2027-Q3 |  | gepland | |\n| Kapot | maart | | gepland | |\n';
+
+test('mijlpaal: een regel met een begin en een leeg einde; een leeg einde zonder geldig begin blijft een fout', function () {
+  const t = K.ontleed(MIJLPALEN, 'x.md').taken;
+  assert.deepEqual(t.map(function (x) { return [x.naam, x.mijlpaal, x.van, x.tot, x.einde, x.fout]; }), [
+    ['Bouw', false, JAN27, JAN27 + 5, '2027-06', ''],
+    ['Besluit', true, JAN27 + 2, JAN27 + 2, '', ''],
+    ['Oplevering', true, JAN27 + 6, JAN27 + 8, '', ''],
+    ['Kapot', false, null, null, '', 'Niet te plaatsen: het begin ‘maart’ is geen maand of kwartaal.']
+  ]);
+  // een einde dat er wel staat maar niet klopt, is geen mijlpaal maar een fout
+  assert.equal(K.ontleed('| Taak | Begin | Einde |\n|---|---|---|\n| A | 2027-01 | straks |\n', 'x.md').taken[0].fout, 'Niet te plaatsen: het einde ‘straks’ is geen maand of kwartaal.');
+});
+
+test('mijlpaal: het taakvenster laat het einde leeg, en zetTaak schrijft een lege cel', function () {
+  const c = K.controleerTaak({ naam: 'Besluit', begin: '2027-3', einde: '2020-01', mijlpaal: true, status: 'klaar', eigenaar: '', toelichting: '' });
+  assert.deepEqual(c, { ok: true, fouten: {}, taak: { naam: 'Besluit', begin: '2027-03', einde: '', status: 'klaar', eigenaar: '', toelichting: '' } }, 'het einde uit het venster telt niet mee, ook niet als het voor het begin ligt');
+  assert.deepEqual(K.controleerTaak({ naam: 'x', begin: 'onzin', einde: '', mijlpaal: true }).fouten, { begin: 'Vul bij het begin een jaar in tussen 1900 en 2200.' });
+  assert.deepEqual(K.controleerTaak({ naam: 'x', begin: '2027-01', einde: '' }).fouten, { einde: 'Vul bij het einde een jaar in tussen 1900 en 2200.' }, 'zonder het vinkje is een leeg einde een fout');
+  const na = K.zetTaak(MIJLPALEN, null, c.taak).split('\n');
+  assert.equal(na[8], '| Besluit | 2027-03 | | klaar | |');
+  // een taak wordt een mijlpaal en weer een taak: alleen haar eigen regel verandert
+  const mijlpaal = K.zetTaak(MIJLPALEN, 0, { naam: 'Bouw', begin: '2027-01', einde: '', status: 'bezig', eigenaar: 'Bram', toelichting: '' });
+  assert.equal(mijlpaal.split('\n')[4], '| Bouw | 2027-01 | | bezig | Bram |');
+  assert.equal(K.ontleed(mijlpaal, 'x.md').taken[0].mijlpaal, true);
+  assert.equal(K.zetTaak(mijlpaal, 0, { naam: 'Bouw', begin: '2027-01', einde: '2027-06', status: 'bezig', eigenaar: 'Bram', toelichting: '' }), MIJLPALEN);
+  // dezelfde waarden laten de regel van een mijlpaal zoals de gebruiker hem schreef (met twee spaties in de lege cel)
+  assert.equal(K.zetTaak(MIJLPALEN, 2, { naam: 'Oplevering', begin: '2027-Q3', einde: '', status: 'gepland', eigenaar: '', toelichting: '' }), MIJLPALEN);
+});
+
+test('mijlpaal: in het model midden in haar maand of kwartaal, apart geteld; op de tijdlijn een ruit', function () {
+  const m = K.maakModel(K.ontleed(MIJLPALEN, 'x.md'), { weergave: 'maanden', vandaag: BUITEN });
+  assert.deepEqual(m.rijen.map(function (r) { return [r.naam, r.mijlpaal, r.periode, r.midden]; }), [
+    ['Bouw', false, 'jan – jun 2027', 25], ['Besluit', true, 'mrt 2027', 20.8333], ['Oplevering', true, 'Q3 2027', 62.5], ['Kapot', false, '', 0]
+  ]);
+  assert.equal(m.samenvatting, '2 taken · 2 mijlpalen · 2027');
+  assert.equal(K.maakModel(K.ontleed('| Taak | Begin | Einde |\n|---|---|---|\n| M | 2027-05 | |\n', 'x.md'), { weergave: null, vandaag: BUITEN }).samenvatting, '0 taken · 1 mijlpaal · 2027', 'ook een mijlpaal alleen bepaalt de jaren');
+  const h = K.tekenTijdlijn(m);
+  assert.match(h, /<div class="tl-ruit status-klaar" data-act="taak-bewerk" data-nr="1" style="left:20\.8333%" title="Besluit\nMijlpaal: mrt 2027\nKlaar · Anna"><\/div>/);
+  assert.match(h, /<div class="tl-ruit status-gepland" data-act="taak-bewerk" data-nr="2" style="left:62\.5%" title="Oplevering\nMijlpaal: Q3 2027\nGepland"><\/div>/);
+  assert.equal((h.match(/class="tl-ruit/g) || []).length, 2);
+  assert.equal((h.match(/class="tl-balk/g) || []).length, 1, 'een mijlpaal heeft geen balk');
+  assert.match(h, /<span class="tl-wanneer">mrt 2027<\/span>/, 'onder de naam staat het moment');
+  // de plaats hangt niet van de weergave af
+  assert.deepEqual(K.maakModel(K.ontleed(MIJLPALEN, 'x.md'), { weergave: 'kwartalen', vandaag: BUITEN }).rijen.map(function (r) { return r.midden; }), [25, 20.8333, 62.5, 0]);
 });
 
 test('opslagStand: in een map Opslaan als er iets is gewijzigd, zonder map altijd Downloaden', function () {

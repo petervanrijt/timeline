@@ -640,3 +640,111 @@ test('de gegevenslaag geeft in de browser precies dezelfde uitkomst als in Node'
     assert.deepEqual(inBrowser, vast);
   });
 });
+
+/* ---- mijlpalen (v4) ---- */
+const MIJLPALEN = '# Verhuizing\n\n' + KOP + '| Bouw | 2027-01 | 2027-06 | bezig | Bram | |\n| Besluit | 2027-03 | | klaar | Anna | Directie akkoord |\n| Oplevering | 2027-Q3 |  | gepland | | |\n';
+// van elke ruit het midden en de maten (de ruit is een gedraaid vierkant: gemeten wordt het vak eromheen), en de kolommen
+const RUITEN = `(function () {
+  const r = function (e) { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; };
+  return {
+    ruiten: Array.from(document.querySelectorAll('.tl-ruit')).map(function (e) {
+      const b = e.getBoundingClientRect(), s = e.closest('.tl-spoor').getBoundingClientRect(), c = getComputedStyle(e);
+      return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, breed: b.width, hoog: b.height, rijMidden: (s.top + s.bottom) / 2, rijBoven: s.top, rijOnder: s.bottom, vlak: c.backgroundColor, rand: c.borderTopColor, nr: e.dataset.nr, titel: e.title, druk: c.printColorAdjust };
+    }),
+    kolommen: Array.from(document.querySelectorAll('.tl-kolom')).map(r),
+    balken: document.querySelectorAll('.tl-balk').length
+  };
+})()`;
+const midden = function (k) { return (k[0] + k[1]) / 2; };
+
+test('een mijlpaal is een ruit midden in haar maand of kwartaal, in de kleur van de status', { skip: overslaan }, async function () {
+  await metMap({ 'plan.md': MIJLPALEN }, async function (p) {
+    assert.equal(await tekst(p, '#project-info'), '1 taak · 2 mijlpalen · 2027');
+    let m = await p.evalJs(RUITEN);
+    assert.equal(m.kolommen.length, 12);
+    assert.equal(m.balken, 1, 'alleen de taak heeft een balk');
+    assert.deepEqual(m.ruiten.map(function (r) { return r.nr; }), ['1', '2']);
+    bijna(m.ruiten[0].x, midden(m.kolommen[2]), 1, 'Besluit staat midden in maart');
+    bijna(m.ruiten[1].x, midden(m.kolommen[7]), 1, 'Oplevering staat midden in het derde kwartaal (augustus)');
+    m.ruiten.forEach(function (r, i) {
+      bijna(r.y, r.rijMidden, 1, 'ruit ' + i + ' staat midden in haar rij');
+      // een vierkant van 0,7 × de balkhoogte (24 px), een kwartslag gedraaid: ongeveer zo hoog als een balk
+      bijna(r.breed, 24 * 0.7 * Math.SQRT2, 1.5, 'ruit ' + i + ' breed');
+      bijna(r.hoog, r.breed, 0.5, 'ruit ' + i + ' is even hoog als breed');
+      assert.ok(r.y - r.hoog / 2 > r.rijBoven && r.y + r.hoog / 2 < r.rijOnder, 'ruit ' + i + ' past in haar rij');
+    });
+    assert.deepEqual(m.ruiten.map(function (r) { return [r.vlak, r.rand]; }), [['rgb(43, 122, 87)', 'rgb(43, 122, 87)'], ['rgb(230, 235, 242)', 'rgb(140, 159, 184)']], 'klaar is groen, gepland licht met een rand');
+    assert.deepEqual(m.ruiten.map(function (r) { return r.titel; }), ['Besluit\nMijlpaal: mrt 2027\nKlaar · Anna\nDirectie akkoord', 'Oplevering\nMijlpaal: Q3 2027\nGepland']);
+    assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('.tl-meta')).map(function (e) { return Array.from(e.children).map(function (x) { return x.textContent; }).join('|'); })"), ['Bezig|jan – jun 2027|Bram', 'Klaar|mrt 2027|Anna', 'Gepland|Q3 2027']);
+    assert.match(await tekst(p, '.legenda'), /Klaar\s*Mijlpaal\s*Vandaag/);
+    assert.equal(await zichtbaar(p, '.legenda-ruit'), true);
+    // in kwartalen staat ze op hetzelfde moment: maart is de derde maand van Q1
+    await klik(p, '#weergave-kwartalen');
+    m = await p.evalJs(RUITEN);
+    assert.equal(m.kolommen.length, 4);
+    bijna(m.ruiten[0].x, m.kolommen[0][0] + (m.kolommen[0][1] - m.kolommen[0][0]) * 2.5 / 3, 1, 'Besluit in kwartalen');
+    bijna(m.ruiten[1].x, midden(m.kolommen[2]), 1, 'Oplevering midden in Q3');
+    // Compact: een kleinere ruit, op dezelfde plek
+    await p.evalJs('(function () { const s = document.getElementById("stijl"); s.value = "compact"; s.dispatchEvent(new Event("change", { bubbles: true })); return 0; })()');
+    m = await p.evalJs(RUITEN);
+    bijna(m.ruiten[0].breed, 16 * 0.7 * Math.SQRT2, 1.5, 'de ruit in Compact');
+    bijna(m.ruiten[1].x, midden(m.kolommen[2]), 1, 'Oplevering in Compact');
+    m.ruiten.forEach(function (r, i) {
+      bijna(r.y, r.rijMidden, 1, 'ruit ' + i + ' in Compact midden in haar rij');
+      assert.ok(r.y - r.hoog / 2 >= r.rijBoven && r.y + r.hoog / 2 <= r.rijOnder, 'ruit ' + i + ' past in haar rij in Compact');
+    });
+    // op papier houdt de ruit haar kleur, ook als de browser achtergronden weglaat
+    await p.cdp('Emulation.setEmulatedMedia', { media: 'print' });
+    m = await p.evalJs(RUITEN);
+    assert.deepEqual(m.ruiten.map(function (r) { return [r.druk, r.vlak]; }), [['exact', 'rgb(43, 122, 87)'], ['exact', 'rgb(230, 235, 242)']]);
+    assert.equal(await p.evalJs("getComputedStyle(document.querySelector('.legenda-ruit')).printColorAdjust"), 'exact');
+    await p.cdp('Emulation.setEmulatedMedia', { media: '' });
+  });
+});
+
+test('een mijlpaal maken in het taakvenster, openen via de ruit, en er weer een taak van maken', { skip: overslaan }, async function () {
+  await metMap({ 'plan.md': MIJLPALEN }, async function (p) {
+    const einde = function () { return p.evalJs("[document.getElementById('taak-mijlpaal').checked, document.getElementById('taak-einde-deel').disabled, document.getElementById('taak-einde-jaar').disabled, document.getElementById('taak-einde-deel').value, document.getElementById('taak-einde-jaar').value]"); };
+    await klik(p, '#knop-taak-nieuw');
+    assert.deepEqual(await einde(), [false, false, false, '11', '2026'], 'een nieuwe taak is geen mijlpaal');
+    await klik(p, '#taak-mijlpaal');
+    assert.deepEqual((await einde()).slice(0, 3), [true, true, true], 'met het vinkje doen de velden van het einde niet mee');
+    await vulTaak(p, { naam: 'Sleuteloverdracht', 'begin-deel': '10', 'begin-jaar': '2027' });
+    await p.wachtTot("document.querySelectorAll('.tl-ruit').length === 3");
+    assert.equal(await melding(p), 'Taak toegevoegd. Nog niet opgeslagen.');
+    assert.equal(await tekst(p, '#project-info'), '1 taak · 3 mijlpalen · 2027 · niet opgeslagen');
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('knop-opslaan').disabled");
+    assert.equal(await bestand(p, 'plan.md'), MIJLPALEN + '| Sleuteloverdracht | 2027-10 | | gepland | | |\n', 'in het bestand is het einde leeg');
+    // de ruit opent het taakvenster; het einde staat klaar op het begin
+    await klik(p, '.tl-ruit[data-nr="1"]');
+    assert.equal(await tekst(p, '#taakvenster-titel'), 'Taak wijzigen');
+    assert.equal(await p.evalJs("document.getElementById('taak-naam').value"), 'Besluit');
+    assert.deepEqual(await einde(), [true, true, true, '03', '2027']);
+    // niets veranderen: de regel blijft zoals hij was
+    await vulTaak(p, {});
+    assert.equal(await p.evalJs("document.getElementById('knop-opslaan').disabled"), true);
+    // het vinkje uit en een einde erbij: het wordt een taak met een balk
+    await klik(p, '.tl-taak[data-nr="1"]');
+    await klik(p, '#taak-mijlpaal');
+    assert.deepEqual(await einde(), [false, false, false, '03', '2027']);
+    await vulTaak(p, { 'einde-deel': '05' });
+    await p.wachtTot("document.querySelectorAll('.tl-balk').length === 2");
+    assert.equal(await p.evalJs("document.querySelector('.tl-rij[data-nr=\"1\"] .tl-ruit')"), null);
+    // en van een taak een mijlpaal
+    await klik(p, '.tl-balk[data-nr="0"]');
+    assert.deepEqual(await einde(), [false, false, false, '06', '2027']);
+    await klik(p, '#taak-mijlpaal');
+    await vulTaak(p, {});
+    await p.wachtTot("!!document.querySelector('.tl-rij[data-nr=\"0\"] .tl-ruit')");
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('knop-opslaan').disabled");
+    assert.equal(await bestand(p, 'plan.md'), '# Verhuizing\n\n' + KOP + '| Bouw | 2027-01 | | bezig | Bram | |\n| Besluit | 2027-03 | 2027-05 | klaar | Anna | Directie akkoord |\n| Oplevering | 2027-Q3 |  | gepland | | |\n| Sleuteloverdracht | 2027-10 | | gepland | | |\n');
+    // een fout in het begin van een mijlpaal houdt het venster open, zonder melding over het einde
+    await klik(p, '#knop-taak-nieuw');
+    await klik(p, '#taak-mijlpaal');
+    await vulTaak(p, { naam: 'x', 'begin-jaar': '12' });
+    assert.equal(await open(p, 'taakvenster'), true);
+    assert.equal(await tekst(p, '#taak-fout'), 'Vul bij het begin een jaar in tussen 1900 en 2200.');
+  });
+});

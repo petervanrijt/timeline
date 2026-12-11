@@ -28,6 +28,19 @@ const PROJECT = [
 ].join('\n');
 const ANDERS = '﻿# Andere volgorde\r\n\r\n| Prio | Einde | Taak | Begin |\r\n|:--|--:|:-:|---|\r\n| 1 | 2027-06 | Een | 2027-04 | extra |\r\n| 2 | 2027-Q4 | Twee | 2027-Q3\r\n\r\nslot\r\n';
 const ZONDER = '# Zonder tabel\n\nAlleen tekst.';
+// alles wat er na v3 bij is gekomen: mijlpalen (v4: een begin en een leeg einde)
+const UITGEBREID = [
+  '# Kantoor verhuizen', '',
+  '| Taak | Begin | Einde | Status | Eigenaar | Toelichting |',
+  '| --- | --- | --- | --- | --- | --- |',
+  '| Locatie kiezen | 2026-09 | 2026-11 | klaar | Anna | |',
+  '| Besluit directie | 2026-12 | | klaar | Anna | Een mijlpaal in een maand |',
+  '| Verbouwing | 2027-Q1 | 2027-Q2 | bezig | Dirk | |',
+  '| Oplevering | 2027-Q3 |  | gepland | | Een mijlpaal in een kwartaal |',
+  '| Zonder begin | | | gepland | | Geen begin en geen einde |',
+  ''
+].join('\n');
+const MIJLPAAL = { naam: 'Sleuteloverdracht', begin: '2027-10', einde: '', status: 'gepland', eigenaar: 'Anna', toelichting: '' };
 const VANDAAG = { jaar: 2026, maand: 11, dag: 29, dagen: 30 };
 const TAAK = { naam: 'Nieuwe taak', begin: '2027-5', einde: '2027-k3', status: 'bezig', eigenaar: 'Dana', toelichting: 'Een | streep\nen een nieuwe regel' };
 
@@ -45,11 +58,15 @@ async function bereken() {
     htmlKwartalen: K.tekenTijdlijn(kwartalen),
     opslag: [K.opslagStand(false, false), K.opslagStand(false, true), K.opslagStand(true, false), K.opslagStand(true, true)],
     stijlen: { keuze: K.tekenStijlKeuze(), gekozen: ['standaard', 'compact', 'onbekend', null].map(function (s) { return K.kiesStijl(s); }) },
+    uitgebreid: (function () {
+      const u = K.ontleed(UITGEBREID, 'kantoor.md'), um = K.maakModel(u, { weergave: 'maanden', vandaag: VANDAAG }), uk = K.maakModel(u, { weergave: 'kwartalen', vandaag: VANDAAG });
+      return { ontleed: u, maanden: um, kwartalen: uk, htmlMaanden: K.tekenTijdlijn(um), htmlKwartalen: K.tekenTijdlijn(uk) };
+    })(),
     projecten: K.tekenProjecten([{ naam: 'website.md', titel: 'Website vernieuwen', gewijzigd: true, leesfout: false }, { naam: 'stuk.md', titel: 'stuk.md', gewijzigd: false, leesfout: true }], 'website.md')
   };
 
   const bewerkingen = {};
-  const teksten = { project: PROJECT, anders: ANDERS, zonder: ZONDER, leeg: '', nieuw: K.nieuwProject('Nieuw project') };
+  const teksten = { project: PROJECT, anders: ANDERS, zonder: ZONDER, leeg: '', nieuw: K.nieuwProject('Nieuw project'), uitgebreid: UITGEBREID };
   Object.keys(teksten).forEach(function (naam) {
     const t = teksten[naam], aantal = K.ontleed(t, naam + '.md').taken.length;
     bewerkingen[naam + ': toevoegen'] = K.zetTaak(t, null, TAAK);
@@ -61,6 +78,12 @@ async function bereken() {
     const erbij = K.zetTaak(t, null, TAAK);
     bewerkingen[naam + ': toevoegen en weer verwijderen'] = K.verwijderTaak(erbij, aantal);
   });
+
+  // mijlpalen: toevoegen, van een taak een mijlpaal maken en omgekeerd
+  bewerkingen['uitgebreid: mijlpaal toevoegen'] = K.zetTaak(UITGEBREID, null, MIJLPAAL);
+  bewerkingen['uitgebreid: taak 0 wordt een mijlpaal'] = K.zetTaak(UITGEBREID, 0, MIJLPAAL);
+  bewerkingen['uitgebreid: mijlpaal 1 wordt een taak'] = K.zetTaak(UITGEBREID, 1, TAAK);
+  bewerkingen['anders: mijlpaal toevoegen'] = K.zetTaak(ANDERS, null, MIJLPAAL);
 
   const k = kernMetMap({}, {});
   const reeks = k.gewoon(await nepReeks(k.ctx.__maakNepMap, k.TIMELINE, k.ctx));
