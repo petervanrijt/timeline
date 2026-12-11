@@ -101,6 +101,7 @@ main { flex: 1; min-width: 0; padding: var(--r5); }
 .start { max-width: 560px; margin: 8vh auto 0; padding: var(--r5); display: flex; flex-direction: column; gap: var(--r3); }
 .start h1 { font-size: var(--tekst-22); line-height: 1.2; }
 .start-keuze { display: flex; flex-direction: column; align-items: flex-start; gap: var(--r2); }
+.start-knoppen { display: flex; flex-wrap: wrap; gap: var(--r2); }
 .let-op { padding: var(--r2) var(--r3); border-left: 3px solid var(--vandaag); background: var(--vlak-hover); border-radius: var(--rond); }
 .projectkop { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--r3) var(--r4); margin-bottom: var(--r4); }
 .projectkop-tekst { flex: 1; min-width: 200px; }
@@ -245,7 +246,7 @@ dialog::backdrop { background: var(--sluier); }
   </div>
   <span id="melding" class="melding" role="status" aria-live="polite"></span>
   <button type="button" class="knop stil" data-act="hulp-open">Hulp</button>
-  <button type="button" class="knop stil" id="versie" data-act="versies-open" title="Wat is er nieuw?">v1</button>
+  <button type="button" class="knop stil" id="versie" data-act="versies-open" title="Wat is er nieuw?">v2</button>
 </header>
 
 <div class="indeling">
@@ -263,21 +264,25 @@ dialog::backdrop { background: var(--sluier); }
   <main>
     <section id="start" class="start kaart">
       <h1>Zet je projecten op een tijdlijn</h1>
-      <p>Elk project is één leesbaar markdown-bestand in een map die je zelf kiest. Je kunt de bestanden ook buiten deze pagina openen en bewerken.</p>
+      <p>Elk project is één leesbaar markdown-bestand dat je zelf bewaart. Je kunt de bestanden ook buiten deze pagina openen en bewerken.</p>
       <div class="start-keuze alleen-map">
         <button type="button" class="knop primair" data-act="map-kies">Map kiezen</button>
         <p class="zacht">Nog geen map? Maak een lege map aan en kies die. Daarna voeg je je eerste project toe.</p>
       </div>
       <div class="start-keuze alleen-bestanden">
-        <p class="let-op">Deze browser kan niet in een map schrijven. Je kunt hier tijdlijnen bekijken, maar niet wijzigen. Gebruik Edge of Chrome om te bewerken. Werk je in Brave? Zet dan op de pagina brave://flags de instelling File System Access API aan en start Brave opnieuw.</p>
-        <button type="button" class="knop primair" data-act="bestanden-kies">Bestanden kiezen om te bekijken</button>
-        <input type="file" id="bestanden" multiple accept=".md,text/markdown" hidden>
+        <p class="let-op">Deze browser kan niet rechtstreeks in een map werken. Je kiest daarom zelf de bestanden van je projecten, en opslaan wordt downloaden: het gewijzigde bestand zet je daarna zelf op de plaats van het oude.</p>
+        <div class="start-knoppen">
+          <button type="button" class="knop primair" data-act="bestanden-kies">Bestanden kiezen</button>
+          <button type="button" class="knop" data-act="project-nieuw">Nieuw project</button>
+        </div>
+        <p class="zacht">In Edge en Chrome op een computer werkt de pagina rechtstreeks in een map. In Brave zet je dat aan op de pagina brave://flags, met de instelling File System Access API.</p>
+        <input type="file" id="bestanden" multiple hidden>
       </div>
     </section>
 
     <section id="geen-project" class="start kaart" hidden>
       <h1>Nog geen projecten</h1>
-      <p>In deze map staat nog geen tijdlijn. Klik links op Nieuw project om er een te maken.</p>
+      <p>Hier staat nog geen tijdlijn. Klik op Nieuw project om er een te maken.</p>
     </section>
 
     <section id="project" hidden>
@@ -383,13 +388,14 @@ dialog::backdrop { background: var(--sluier); }
 
     <h3>Beginnen</h3>
     <p>Klik op Map kiezen en kies de map waarin je tijdlijnen staan. De browser vraagt of de pagina de bestanden in die map mag bekijken en wijzigen; die toestemming geldt tot je de pagina sluit. Een lege map is ook goed.</p>
+    <p>Zie je geen Map kiezen, zoals op een telefoon? Dan werk je zonder map: klik op Bestanden kiezen om projecten te openen, of op Nieuw project om te beginnen. Verderop staat hoe dat werkt.</p>
 
     <h3>Projecten</h3>
     <ul>
       <li>Links staan je projecten. Elk project is één <code>.md</code>-bestand in de map; klik op een project om de tijdlijn te zien.</li>
-      <li>Met Nieuw project maak je een project aan. De pagina zet het bestand meteen in je map.</li>
+      <li>Met Nieuw project maak je een project aan. De pagina zet het bestand meteen in je map; zonder map staat het pas in een bestand als je het downloadt.</li>
       <li>Een stip achter de naam betekent dat het project wijzigingen heeft die nog niet zijn opgeslagen.</li>
-      <li>Met Andere map kiezen open je een andere map.</li>
+      <li>Met Andere map kiezen open je een andere map; zonder map heet dat Andere bestanden kiezen.</li>
     </ul>
 
     <h3>Taken</h3>
@@ -419,6 +425,16 @@ dialog::backdrop { background: var(--sluier); }
     <h3>Niet-opgeslagen werk</h3>
     <p>Na elke wijziging zet de pagina een reservekopie naast het bestand, met <code>.concept</code> achter de naam. Sluit de pagina onverwacht, dan vraagt ze bij het openen van het project of je dat werk wilt terugzetten. Na het opslaan verdwijnt de reservekopie.</p>
 
+    <h3>Werken zonder map</h3>
+    <p>Op een telefoon, en in Firefox, Safari en Brave, kan de pagina niet rechtstreeks in een map werken. Je kunt er wel alles mee doen:</p>
+    <ul>
+      <li>Klik op Bestanden kiezen en kies de <code>.md</code>-bestanden van je projecten. Andere bestanden slaat de pagina over.</li>
+      <li>Taken en projecten voeg je toe en wijzig je zoals altijd.</li>
+      <li>In plaats van Opslaan staat er Downloaden: je krijgt het project als bestand in je downloads. Zet dat bestand daarna zelf op de plaats van het oude; de pagina kan dat niet voor je doen. Downloaden kan zo vaak als je wilt.</li>
+      <li>Er is geen reservekopie. Sluit je de pagina voordat je hebt gedownload, dan is je werk weg; de pagina waarschuwt daarvoor waar de browser dat toelaat.</li>
+      <li>De pagina merkt het niet als het bestand intussen ergens anders is gewijzigd.</li>
+    </ul>
+
     <h3>De bestanden</h3>
     <p>Een project is gewone tekst. De eerste regel met <code>#</code> is de naam; de taken staan in een tabel:</p>
     <pre># Website vernieuwen
@@ -435,13 +451,13 @@ dialog::backdrop { background: var(--sluier); }
     </ul>
 
     <h3>Browsers</h3>
-    <p>Bewerken werkt in Edge en Chrome. In Firefox en Safari, en in Brave met de standaardinstellingen, kun je alleen bekijken: kies daar de bestanden van je projecten met Bestanden kiezen om te bekijken. In Brave kun je bewerken aanzetten: zet op de pagina brave://flags de instelling File System Access API aan en start Brave opnieuw.</p>
+    <p>In Edge en Chrome op een computer werkt de pagina rechtstreeks in een map, met Opslaan en een reservekopie. In andere browsers en op een telefoon werk je zonder map, met Downloaden. In Brave op een computer kun je de map aanzetten: zet op de pagina brave://flags de instelling File System Access API aan en start Brave opnieuw.</p>
 
     <h3>Afdrukken en delen</h3>
     <p>Druk de pagina af (of bewaar haar als pdf) om een tijdlijn te delen: alleen de naam van het project, de tijdlijn en de legenda komen op papier. Liggend past het best.</p>
 
     <h3>Je gegevens</h3>
-    <p>De pagina werkt zonder internet en verstuurt niets. Je gegevens staan alleen in de bestanden in je eigen map.</p>
+    <p>De pagina werkt zonder internet en verstuurt niets. Je gegevens staan alleen in je eigen bestanden.</p>
 
     <div class="venster-knoppen">
       <button type="button" class="knop primair" data-act="venster-sluit">Sluiten</button>
@@ -452,6 +468,7 @@ dialog::backdrop { background: var(--sluier); }
 <dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
   <div class="venster tekstblok">
     <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v2</span> Werken zonder map, ook op je telefoon <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>In een browser die niet in een map kan werken (op een telefoon, en in Firefox, Safari en Brave) kun je nu ook taken en projecten toevoegen, wijzigen en verwijderen. Eerder kon je daar alleen bekijken.</li><li><span class="soort nieuw">nieuw</span>Zonder map heet Opslaan daar Downloaden: je krijgt het project als bestand en zet dat zelf op de plaats van het oude. Er is dan geen reservekopie en geen controle op wijzigingen van buitenaf; de pagina vraagt het eerst als je andere bestanden kiest terwijl er werk is dat nog niet is gedownload.</li><li><span class="soort nieuw">nieuw</span>Nieuw project staat zonder map ook op het startscherm. Een nieuw project dat nog niet is gedownload, kun je weggooien.</li><li><span class="soort nieuw">nieuw</span>Bij Bestanden kiezen zijn alle bestanden te kiezen; de pagina opent daarvan de <code>.md</code>-bestanden. Je kunt hetzelfde bestand opnieuw kiezen.</li><li>Tests: de volledige suite; nieuw zijn tests voor werken zonder map, met een echte download. De gouden uitkomst model.json is opnieuw vastgelegd: de tijdlijn zonder knoppen bestaat niet meer.</li><li>Handmatige actie: geen. Werk je zonder map, zet dan na Downloaden het bestand zelf op de plaats van het oude.</li></ul></div>
     <div class="release"><h2><span class="versie">v1</span> Eerste versie: projecten en taken op een tijdlijn <span class="datum">10 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Kies een map; elk project is daar één markdown-bestand met een tabel van taken.</li><li><span class="soort nieuw">nieuw</span>Tijdlijn over hele jaren, in maanden of kwartalen, met een balk per taak, de status in kleur en een lijn voor vandaag.</li><li><span class="soort nieuw">nieuw</span>Taken toevoegen, wijzigen en verwijderen; begin en einde per maand of per kwartaal; status, eigenaar en toelichting.</li><li><span class="soort nieuw">nieuw</span>Bewust opslaan, met een reservekopie van niet-opgeslagen werk en een vraag als het bestand buiten de pagina is gewijzigd.</li><li><span class="soort nieuw">nieuw</span>Alleen bekijken in browsers die niet in een map kunnen schrijven; licht en donker; een afdrukweergave; hulp.</li><li>Tests: rooktest, structuurtest, kern, gegevenslaag, gouden uitkomsten en browsertests.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="venster-knoppen">
       <button type="button" class="knop primair" data-act="venster-sluit">Sluiten</button>
@@ -597,7 +614,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
   }
 
   // Een map om alleen te lezen, gemaakt van losse bestanden die de gebruiker heeft gekozen (voor browsers die geen map
-  // kunnen openen). Gedraagt zich voor lijst en lees als een map.
+  // kunnen openen). Gedraagt zich voor lijst en lees als een map. De pagina werkt er wel mee, maar schrijft er nooit in:
+  // opslaan wordt daar een download (zie het schermdeel).
   function vanBestanden(bestanden) {
     const alle = Array.prototype.slice.call(bestanden);
     function handvat(b) { return { kind: 'file', name: b.name, getFile: async function () { return b; } }; }
@@ -872,9 +890,17 @@ window.TIMELINE = { hulp: {}, kern: {} };
     };
   }
 
+  // Wat de knoppen en de teksten rond opslaan zeggen. In een map: Opslaan, alleen als er iets is gewijzigd. Zonder map
+  // (losse bestanden): Downloaden, en dat kan altijd, ook opnieuw, want de pagina ziet niet of een download is aangekomen.
+  function opslagStand(zonderMap, gewijzigd) {
+    return zonderMap
+      ? { knop: 'Downloaden', kan: true, weg: gewijzigd, info: gewijzigd ? ' · nog niet gedownload' : '', nog: 'Nog niet gedownload.', pas: 'Je bestand verandert niet; download daarna de nieuwe versie.' }
+      : { knop: 'Opslaan', kan: gewijzigd, weg: gewijzigd, info: gewijzigd ? ' · niet opgeslagen' : '', nog: 'Nog niet opgeslagen.', pas: 'Het bestand verandert pas als je opslaat.' };
+  }
+
   /* ---- HTML: alle tekst van de gebruiker gaat eerst door esc ---- */
-  function tekenTijdlijn(m, opties) {
-    const bewerkbaar = !!(opties && opties.bewerkbaar), h = [];
+  function tekenTijdlijn(m) {
+    const h = [];
     h.push('<div class="tl' + (m.vandaag !== null ? ' met-vandaag' : '') + '" data-weergave="' + m.weergave + '" style="--tl-kolommen:' + m.kolommen.length + ';--tl-jaren:' + m.jaren.length + (m.vandaag !== null ? ';--tl-vandaag:' + m.vandaag + '%' : '') + '">');
     h.push('<div class="tl-kop"><div class="tl-hoek">Taak</div><div class="tl-schaal"><div class="tl-jaren">');
     m.jaren.forEach(function (j) { h.push('<div class="tl-jaar">' + j + '</div>'); });
@@ -885,17 +911,15 @@ window.TIMELINE = { hulp: {}, kern: {} };
       const naam = r.naam || '(zonder naam)';
       const uitleg = esc([naam, r.periode, STATUS_LABEL[r.status] + (r.eigenaar ? ' · ' + r.eigenaar : ''), r.toelichting].filter(Boolean).join('\n'));
       h.push('<div class="tl-rij" data-nr="' + r.nr + '"><div class="tl-naam">');
-      h.push(bewerkbaar
-        ? '<button type="button" class="tl-taak" data-act="taak-bewerk" data-nr="' + r.nr + '" title="Taak wijzigen">' + esc(naam) + '</button>'
-        : '<span class="tl-taak" title="' + uitleg + '">' + esc(naam) + '</span>');
+      h.push('<button type="button" class="tl-taak" data-act="taak-bewerk" data-nr="' + r.nr + '" title="Taak wijzigen">' + esc(naam) + '</button>');
       h.push('<span class="tl-meta"><span class="status status-' + r.status + '">' + STATUS_LABEL[r.status] + '</span>' + (r.periode ? '<span class="tl-wanneer">' + esc(r.periode) + '</span>' : '') + (r.eigenaar ? '<span class="tl-eigenaar">' + esc(r.eigenaar) + '</span>' : '') + '</span>');
       if (r.toelichting) h.push('<span class="tl-toelichting" title="' + esc(r.toelichting) + '">' + esc(r.toelichting) + '</span>');
       h.push('</div><div class="tl-spoor">');
       if (r.fout) h.push('<span class="tl-fout">' + esc(r.fout) + '</span>');
-      else h.push('<div class="tl-balk status-' + r.status + '"' + (bewerkbaar ? ' data-act="taak-bewerk" data-nr="' + r.nr + '"' : '') + ' style="left:calc(' + r.links + '% + 2px);width:calc(' + r.breedte + '% - 4px)" title="' + uitleg + '"><span>' + esc(r.periode) + '</span></div>');
+      else h.push('<div class="tl-balk status-' + r.status + '" data-act="taak-bewerk" data-nr="' + r.nr + '" style="left:calc(' + r.links + '% + 2px);width:calc(' + r.breedte + '% - 4px)" title="' + uitleg + '"><span>' + esc(r.periode) + '</span></div>');
       h.push('</div></div>');
     });
-    if (!m.rijen.length) h.push('<div class="tl-leeg">' + (bewerkbaar ? 'Nog geen taken. Klik op Taak toevoegen om de eerste taak op de tijdlijn te zetten.' : 'Dit project heeft nog geen taken.') + '</div>');
+    if (!m.rijen.length) h.push('<div class="tl-leeg">Nog geen taken. Klik op Taak toevoegen om de eerste taak op de tijdlijn te zetten.</div>');
     h.push('</div>');
     return h.join('');
   }
@@ -927,7 +951,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     CONCEPT: CONCEPT, STATUSSEN: STATUSSEN,
     leesPeriode: leesPeriode, periodeTekst: periodeTekst, periodeLabel: periodeLabel, periodeBereik: periodeBereik, periodeDelen: periodeDelen,
     ontleed: ontleed, zetTaak: zetTaak, verwijderTaak: verwijderTaak, projectTitel: projectTitel, nieuwProject: nieuwProject, bestandsnaam: bestandsnaam,
-    controleerTaak: controleerTaak, standaardWeergave: standaardWeergave, maakModel: maakModel,
+    controleerTaak: controleerTaak, standaardWeergave: standaardWeergave, maakModel: maakModel, opslagStand: opslagStand,
     tekenTijdlijn: tekenTijdlijn, tekenProjecten: tekenProjecten, tekenPeriodeKeuze: tekenPeriodeKeuze, tekenStatusKeuze: tekenStatusKeuze, tekenVraagKnoppen: tekenVraagKnoppen
   };
 })();
@@ -937,19 +961,21 @@ window.TIMELINE = { hulp: {}, kern: {} };
 'use strict';
 // Het schermdeel: tekent wat de kern opbouwt, en handelt klikken en vensters af. Bestanden gaan altijd via TIMELINE.gegevens.
 (function () {
-  const { CONCEPT, ontleed, zetTaak, verwijderTaak, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
+  const { CONCEPT, ontleed, zetTaak, verwijderTaak, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
   const gegevens = TIMELINE.gegevens;
   const el = function (id) { return document.getElementById(id); };
   const ANNULEER = { sleutel: 'annuleer', tekst: 'Annuleren', soort: '' };
 
-  // projecten: [{ naam, basis, tekst, leesfout, herstel }]; basis is de tekst in het bestand, tekst de werkversie in de pagina,
-  // herstel een gevonden reservekopie waarover nog niet is beslist
+  // projecten: [{ naam, basis, tekst, leesfout, herstel }]; basis is de tekst in het bestand (null: het project staat nog in
+  // geen bestand), tekst de werkversie in de pagina, herstel een gevonden reservekopie waarover nog niet is beslist
   const staat = { laag: null, mapNaam: '', projecten: [], huidig: null, weergave: null, taakNr: null, bezig: false };
   let vraagKlaar = null, vraagVeilig = '';
 
   function huidig() { return staat.projecten.find(function (p) { return p.naam === staat.huidig; }) || null; }
   function gewijzigd(p) { return !p.leesfout && p.tekst !== p.basis; }
-  function alleenLezen() { return !staat.laag || staat.laag.alleenLezen; }
+  // zonder map: de gebruiker koos losse bestanden. De gegevenslaag kan die alleen lezen; opslaan wordt dan downloaden.
+  function zonderMap() { return !!staat.laag && staat.laag.alleenLezen; }
+  function stand(p) { return opslagStand(zonderMap(), !!p && gewijzigd(p)); }
   function vandaag() {
     const d = new Date();
     return { jaar: d.getFullYear(), maand: d.getMonth() + 1, dag: d.getDate(), dagen: new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() };
@@ -962,28 +988,24 @@ window.TIMELINE = { hulp: {}, kern: {} };
 
   /* ---- tekenen ---- */
   function teken() {
-    const p = huidig(), open = !!staat.laag, lezen = alleenLezen();
-    document.body.dataset.map = !open ? 'geen' : lezen ? 'lezen' : 'schrijven';
+    const p = huidig(), open = !!staat.laag, s = stand(p);
+    document.body.dataset.map = !open ? 'geen' : zonderMap() ? 'bestanden' : 'schrijven';
     el('start').hidden = open;
     el('zijbalk').hidden = !open;
     el('geen-project').hidden = !open || !!p;
     el('project').hidden = !p;
     el('mapnaam').textContent = staat.mapNaam;
-    el('knop-project-nieuw').hidden = lezen;
     el('projecten').innerHTML = tekenProjecten(staat.projecten.map(function (x) {
       return { naam: x.naam, titel: x.leesfout ? x.naam : ontleed(x.tekst, x.naam).titel, gewijzigd: gewijzigd(x), leesfout: x.leesfout };
     }), staat.huidig);
-    const kan = !!p && gewijzigd(p) && !lezen;
-    el('knop-opslaan').disabled = !kan;
-    el('knop-weggooien').disabled = !kan;
-    el('knop-opslaan').hidden = lezen;
-    el('knop-weggooien').hidden = lezen;
-    el('knop-taak-nieuw').hidden = lezen;
+    el('knop-opslaan').textContent = s.knop;
+    el('knop-opslaan').disabled = !p || !s.kan;
+    el('knop-weggooien').disabled = !p || !s.weg;
     if (!p) { document.title = 'Timeline'; return; }
     const project = ontleed(p.tekst, p.naam), m = maakModel(project, { weergave: staat.weergave, vandaag: vandaag() });
     el('project-titel').textContent = project.titel;
-    el('project-info').textContent = m.samenvatting + (lezen ? ' · alleen bekijken' : gewijzigd(p) ? ' · niet opgeslagen' : '');
-    el('tijdlijn').innerHTML = tekenTijdlijn(m, { bewerkbaar: !lezen });
+    el('project-info').textContent = m.samenvatting + s.info;
+    el('tijdlijn').innerHTML = tekenTijdlijn(m);
     el('weergave-maanden').setAttribute('aria-pressed', String(m.weergave === 'maanden'));
     el('weergave-kwartalen').setAttribute('aria-pressed', String(m.weergave === 'kwartalen'));
     document.title = (gewijzigd(p) ? '● ' : '') + project.titel + ' – Timeline';
@@ -1027,7 +1049,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
       projecten.push(p);
     }
     staat.laag = laag;
-    staat.mapNaam = map.name ? 'Map: ' + map.name : '';
+    staat.mapNaam = laag.alleenLezen ? 'Zonder map: opslaan wordt downloaden' : 'Map: ' + map.name;
     staat.projecten = projecten;
     const eerste = projecten.find(function (p) { return !p.leesfout; });
     meld(projecten.length === 1 ? '1 project geopend.' : projecten.length + ' projecten geopend.');
@@ -1052,8 +1074,34 @@ window.TIMELINE = { hulp: {}, kern: {} };
     if (a === 'terug') { p.tekst = p.herstel; p.herstel = null; teken(); meld('Het niet-opgeslagen werk is teruggezet. Klik op Opslaan om het te bewaren.'); }
     else { p.herstel = null; await bewaarConcept(p); meld('Het niet-opgeslagen werk is weggegooid.'); }
   }
-  function projectNieuw() {
-    if (alleenLezen()) return;
+  // zonder map: de bestanden als download aanbieden is het enige wat de pagina kan; dit is de enige plek die dat doet
+  function leverDownload(naam, tekst) {
+    const adres = URL.createObjectURL(new Blob([tekst], { type: 'text/markdown;charset=utf-8' })), a = document.createElement('a');
+    a.href = adres;
+    a.download = naam;
+    a.hidden = true;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(adres); }, 60000);
+  }
+  // andere bestanden kiezen vervangt de projecten in de pagina: eerst vragen als er werk is dat nog niet is gedownload
+  async function kiesBestanden() {
+    const n = staat.projecten.filter(gewijzigd).length;
+    if (n) {
+      const a = await vraag('Andere bestanden kiezen?', (n === 1 ? 'Eén project heeft' : n + ' projecten hebben') + ' wijzigingen die nog niet zijn gedownload. Kies je andere bestanden, dan gaan die verloren.',
+        [ANNULEER, { sleutel: 'door', tekst: 'Toch kiezen', soort: 'gevaar' }], 'annuleer');
+      if (a !== 'door') return;
+    }
+    el('bestanden').click();
+  }
+  function voegProjectToe(naam, basis, tekst) {
+    staat.projecten.push({ naam: naam, basis: basis, tekst: tekst, leesfout: false, herstel: null });
+    staat.projecten.sort(function (a, b) { return a.naam < b.naam ? -1 : a.naam > b.naam ? 1 : 0; });
+  }
+  async function projectNieuw() {
+    // op het startscherm zonder map is er nog niets geopend: begin dan met een lege verzameling bestanden
+    if (!staat.laag && !(await openMap(gegevens.vanBestanden([]), { alleenLezen: true }))) return;
     el('project-naam').value = '';
     el('project-fout').textContent = '';
     el('projectvenster').showModal();
@@ -1062,21 +1110,30 @@ window.TIMELINE = { hulp: {}, kern: {} };
   async function projectBewaar() {
     const titel = projectTitel(el('project-naam').value), laag = staat.laag;
     if (!titel) { el('project-fout').textContent = 'Geef het project een naam.'; return; }
+    if (zonderMap()) {
+      const los = bestandsnaam(titel, staat.projecten.map(function (p) { return p.naam; }));
+      el('projectvenster').close();
+      voegProjectToe(los, null, nieuwProject(titel));
+      await toonProject(los);
+      meld('Project aangemaakt. Het staat nog niet in een bestand: klik op Downloaden.');
+      return;
+    }
     const l = await laag.lijst();
     if (l.uitkomst !== 'gelezen') { el('project-fout').textContent = 'De map is niet te lezen. Kies de map opnieuw.'; return; }
     const naam = bestandsnaam(titel, l.namen), tekst = nieuwProject(titel);
     const r = await laag.schrijf(naam, tekst, { basis: null });
     if (r.uitkomst !== 'geschreven') { el('project-fout').textContent = 'Het project kon niet worden aangemaakt. Controleer of je in deze map mag schrijven.'; return; }
     el('projectvenster').close();
-    staat.projecten.push({ naam: naam, basis: tekst, tekst: tekst, leesfout: false, herstel: null });
-    staat.projecten.sort(function (a, b) { return a.naam < b.naam ? -1 : a.naam > b.naam ? 1 : 0; });
+    voegProjectToe(naam, tekst, tekst);
     await toonProject(naam);
     meld('Project aangemaakt in ' + naam + '.');
   }
 
   /* ---- wijzigen en opslaan ---- */
-  // de reservekopie van niet-opgeslagen werk bijwerken: er is er een zolang de werkversie afwijkt van het bestand
+  // de reservekopie van niet-opgeslagen werk bijwerken: er is er een zolang de werkversie afwijkt van het bestand.
+  // Zonder map kan de pagina nergens een reservekopie neerzetten.
   async function bewaarConcept(p) {
+    if (zonderMap()) return;
     const r = gewijzigd(p) ? await staat.laag.schrijf(p.naam + CONCEPT, p.tekst, { eigen: true }) : await staat.laag.verwijder(p.naam + CONCEPT, { eigen: true });
     if (r.uitkomst === 'schrijffout' || r.uitkomst === 'leesfout') meld('Let op: de reservekopie van je niet-opgeslagen werk is niet bijgewerkt.', 'fout');
   }
@@ -1089,7 +1146,16 @@ window.TIMELINE = { hulp: {}, kern: {} };
   }
   async function opslaan() {
     const p = huidig(), laag = staat.laag;
-    if (!p || !gewijzigd(p) || staat.bezig || alleenLezen()) return;
+    if (!p || staat.bezig) return;
+    if (zonderMap()) {
+      // de pagina ziet niet of de download is aangekomen; daarom blijft Downloaden mogelijk, ook zonder nieuwe wijziging
+      leverDownload(p.naam, p.tekst);
+      p.basis = p.tekst;
+      teken();
+      meld('De download van ' + p.naam + ' is gestart. Zet het bestand daarna zelf op de plaats van het oude.');
+      return;
+    }
+    if (!gewijzigd(p)) return;
     staat.bezig = true;
     try {
       let opties = { basis: p.basis, magLeeg: false };
@@ -1128,6 +1194,17 @@ window.TIMELINE = { hulp: {}, kern: {} };
   async function weggooien() {
     const p = huidig();
     if (!p || !gewijzigd(p)) return;
+    if (p.basis === null) {
+      // een nieuw project dat nog in geen bestand staat: weggooien haalt het uit de pagina
+      const nieuw = await vraag('Nieuw project weggooien?', '‘' + ontleed(p.tekst, p.naam).titel + '’ staat nog niet in een bestand. Na het weggooien is het weg.',
+        [ANNULEER, { sleutel: 'weg', tekst: 'Weggooien', soort: 'gevaar' }], 'annuleer');
+      if (nieuw !== 'weg') return;
+      staat.projecten = staat.projecten.filter(function (x) { return x !== p; });
+      const eerste = staat.projecten.find(function (x) { return !x.leesfout; });
+      await toonProject(eerste ? eerste.naam : null);
+      meld('Het nieuwe project is weggegooid.');
+      return;
+    }
     const a = await vraag('Wijzigingen weggooien?', 'Je gaat terug naar de versie van ‘' + ontleed(p.tekst, p.naam).titel + '’ uit het bestand. Dit kan niet ongedaan worden gemaakt.',
       [ANNULEER, { sleutel: 'weg', tekst: 'Weggooien', soort: 'gevaar' }], 'annuleer');
     if (a === 'weg') await wijzig(p, p.basis, 'De wijzigingen zijn weggegooid.');
@@ -1142,7 +1219,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
   }
   function taakOpen(nr) {
     const p = huidig();
-    if (!p || alleenLezen()) return;
+    if (!p) return;
     const t = nr === null ? null : ontleed(p.tekst, p.naam).taken[nr], v = vandaag();
     if (nr !== null && !t) return;
     const b = periodeDelen(t ? t.begin : '', v), e = periodeDelen(t ? t.einde : '', v);
@@ -1172,23 +1249,23 @@ window.TIMELINE = { hulp: {}, kern: {} };
     toonTaakFouten(c.fouten);
     if (!c.ok) return;
     el('taakvenster').close();
-    await wijzig(p, zetTaak(p.tekst, nr, c.taak), nr === null ? 'Taak toegevoegd. Nog niet opgeslagen.' : 'Taak gewijzigd. Nog niet opgeslagen.');
+    await wijzig(p, zetTaak(p.tekst, nr, c.taak), (nr === null ? 'Taak toegevoegd. ' : 'Taak gewijzigd. ') + stand(p).nog);
   }
   async function taakVerwijder() {
     const p = huidig(), nr = staat.taakNr;
     const t = p && nr !== null ? ontleed(p.tekst, p.naam).taken[nr] : null;
     if (!t) return;
-    const a = await vraag('Taak verwijderen?', '‘' + (t.naam || '(zonder naam)') + '’ verdwijnt van de tijdlijn. Het bestand verandert pas als je opslaat.',
+    const a = await vraag('Taak verwijderen?', '‘' + (t.naam || '(zonder naam)') + '’ verdwijnt van de tijdlijn. ' + stand(p).pas,
       [ANNULEER, { sleutel: 'weg', tekst: 'Verwijderen', soort: 'gevaar' }], 'annuleer');
     if (a !== 'weg') return;
     el('taakvenster').close();
-    await wijzig(p, verwijderTaak(p.tekst, nr), 'Taak verwijderd. Nog niet opgeslagen.');
+    await wijzig(p, verwijderTaak(p.tekst, nr), 'Taak verwijderd. ' + stand(p).nog);
   }
 
   /* ---- klikken: één tabel van data-act naar functie; formulieren via data-indien ---- */
   const ACTIES = {
     'map-kies': kiesMap,
-    'bestanden-kies': function () { el('bestanden').click(); },
+    'bestanden-kies': kiesBestanden,
     'project-open': function (knop) { return toonProject(knop.dataset.naam); },
     'project-nieuw': projectNieuw,
     'taak-nieuw': function () { taakOpen(null); },
@@ -1222,6 +1299,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
   el('bestanden').addEventListener('change', function (e) {
     const bestanden = e.target.files;
     if (bestanden.length) voerUit(function () { return openMap(gegevens.vanBestanden(bestanden), { alleenLezen: true }); }, e.target);
+    // het veld weer leeg, zodat hetzelfde bestand opnieuw te kiezen is (de gekozen bestanden zijn dan al overgenomen)
+    e.target.value = '';
   });
   el('vraag').addEventListener('cancel', function (e) { e.preventDefault(); vraagAntwoord(vraagVeilig); });
   window.addEventListener('beforeunload', function (e) {
@@ -1232,7 +1311,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
   el('taak-einde-deel').innerHTML = tekenPeriodeKeuze();
   el('taak-status').innerHTML = tekenStatusKeuze();
   el('versie').textContent = document.querySelector('#releasenotes .versie').textContent;
-  // in een map schrijven kan alleen met showDirectoryPicker (Edge, Chrome); anders: bestanden kiezen om te bekijken
+  // in een map werken kan alleen met showDirectoryPicker (Edge, Chrome); anders: zonder map, met losse bestanden
   document.body.dataset.browser = typeof window.showDirectoryPicker === 'function' ? 'map' : 'bestanden';
   teken();
 
