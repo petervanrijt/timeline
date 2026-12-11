@@ -84,6 +84,17 @@ test('bestanden gaan alleen via de gegevenslaag', function () {
   assert.equal(alle(/removeEntry\(/g, laag, 0).length, 2);
 });
 
+test('zonder map: een download komt van één plek, en het bestandsveld laat alle bestanden kiezen', function () {
+  const scherm = deel('tijdlijn');
+  assert.equal((CODE.match(/createObjectURL/g) || []).length, 1, 'één plek die een download maakt');
+  assert.match(scherm, /function leverDownload\(naam, tekst\) \{\s*const adres = URL\.createObjectURL\(new Blob\(\[tekst\], \{ type: 'text\/markdown;charset=utf-8' \}\)\)/);
+  assert.equal((scherm.match(/leverDownload\(/g) || []).length, 2, 'de functie en één aanroep (in opslaan)');
+  assert.ok(!/createObjectURL|\.download\b/.test(deel('gegevens-kern') + deel('tijdlijn-kern')), 'de kernen maken geen download');
+  // zonder accept: op een telefoon zijn .md-bestanden met een filter soms niet te kiezen; de pagina filtert zelf op .md
+  assert.deepEqual(alle(/(<input type="file"[^>]*>)/g, OPMAAK), ['<input type="file" id="bestanden" multiple hidden>']);
+  assert.match(scherm, /if \(!\/\\\.md\$\/i\.test\(naam\)\) continue;/);
+});
+
 test('namen die het schermdeel uit de kern ophaalt, worden ook gebruikt; en ze bestaan in de kern', function () {
   const scherm = deel('tijdlijn');
   const m = /const \{([^}]+)\} = TIMELINE\.kern\.tijdlijn;/.exec(scherm);
@@ -166,12 +177,12 @@ test('de hulp staat in de pagina, in de je-vorm, en noemt elke knop', function (
   const hulp = (/<dialog id="hulp"[\s\S]*?<\/dialog>/.exec(HTML) || [''])[0];
   assert.ok(hulp.length > 1000);
   assert.ok(!/\b(u|uw)\b/i.test(hulp.replace(/<[^>]+>/g, ' ')), 'de hulp spreekt je aan met je, niet met u');
-  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen om te bekijken', '.concept', '2027-Q2', 'Edge', 'Chrome'].forEach(function (woord) {
+  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome'].forEach(function (woord) {
     assert.ok(hulp.indexOf(woord) >= 0, 'de hulp noemt ' + woord);
   });
   // elke knop met een vaste tekst in de werkbalken komt in de hulp voor
   alle(/<button type="button" class="knop[^"]*"[^>]*data-act="(?:map-kies|bestanden-kies|project-nieuw|taak-nieuw|weggooien|opslaan)"[^>]*>([^<]+)<\/button>/g, OPMAAK).forEach(function (tekst) {
-    assert.ok(hulp.indexOf(tekst) >= 0 || tekst === 'Andere bestanden kiezen', 'de hulp noemt de knop ' + tekst);
+    assert.ok(hulp.indexOf(tekst) >= 0, 'de hulp noemt de knop ' + tekst);
   });
 });
 
@@ -245,7 +256,7 @@ test('CSS: elke klasse in de stijl komt voor in de pagina, en omgekeerd', functi
 
 /* ---- de bronbestanden ---- */
 test('geen onzichtbare tekens in het HTML-bestand (een BOM schrijf je als \\uFEFF)', function () {
-  assert.deepEqual(alle(/([﻿​‌‍⁠­])/g, HTML).map(function (c) { return 'U+' + c.charCodeAt(0).toString(16); }), []);
+  assert.deepEqual(alle(/([\uFEFF\u200B\u200C\u200D\u2060\u00AD])/g, HTML).map(function (c) { return 'U+' + c.charCodeAt(0).toString(16); }), []);
   assert.ok(!/\t/.test(HTML), 'geen tabs');
   assert.ok(!/[ \t]+\n/.test(HTML), 'geen spaties aan het eind van een regel');
   assert.match(HTML, /^<!DOCTYPE html>\n<html lang="nl">/);

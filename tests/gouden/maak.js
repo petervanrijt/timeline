@@ -41,8 +41,9 @@ async function bereken() {
     standaard: K.maakModel(project, { weergave: null, vandaag: VANDAAG }).weergave,
     maanden: maanden,
     kwartalen: kwartalen,
-    htmlMaanden: K.tekenTijdlijn(maanden, { bewerkbaar: true }),
-    htmlKwartalenBekijken: K.tekenTijdlijn(kwartalen, { bewerkbaar: false }),
+    htmlMaanden: K.tekenTijdlijn(maanden),
+    htmlKwartalen: K.tekenTijdlijn(kwartalen),
+    opslag: [K.opslagStand(false, false), K.opslagStand(false, true), K.opslagStand(true, false), K.opslagStand(true, true)],
     projecten: K.tekenProjecten([{ naam: 'website.md', titel: 'Website vernieuwen', gewijzigd: true, leesfout: false }, { naam: 'stuk.md', titel: 'stuk.md', gewijzigd: false, leesfout: true }], 'website.md')
   };
 

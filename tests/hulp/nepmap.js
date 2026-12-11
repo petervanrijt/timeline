@@ -222,6 +222,18 @@ async function openMetNepMap(p, bestanden, mappen, opties) {
   if (!onleesbaar.testmap) await p.wachtTot("document.body.dataset.map === 'schrijven'");
 }
 
+// De pagina opnieuw laden met een showDirectoryPicker die de gebruiker annuleert (aan), of juist zonder (uit: de pagina
+// werkt dan zonder map, met losse bestanden). Zo hangt een test niet af van welke browser er op de computer staat.
+// Met aan telt window.__gevraagd hoe vaak de kiezer is gevraagd.
+async function herlaadMetKiezer(p, aan) {
+  await p.cdp('Page.addScriptToEvaluateOnNewDocument', { source: aan
+    ? 'window.showDirectoryPicker = async function () { window.__gevraagd = (window.__gevraagd || 0) + 1; throw new DOMException("geannuleerd", "AbortError"); };'
+    : 'Object.defineProperty(window, "showDirectoryPicker", { value: undefined, configurable: true, writable: true });' });
+  await p.evalJs('window.__oudePagina = true; 0');
+  await p.cdp('Page.reload', {});
+  await p.wachtTot("!window.__oudePagina && document.readyState === 'complete' && !!(window.TIMELINE && window.TIMELINE.tijdlijn)", 20000);
+}
+
 // Eén vaste reeks handelingen op de nagebootste map, via de gegevenslaag van de pagina (TIMELINE.gegevens). Draait
 // ongewijzigd in Node (kernMetMap, tests/gegevens.test.js) en in de browser (tests/tijdlijn.browser.test.js); beide moeten
 // precies dezelfde uitkomst geven, en die ligt vast in tests/gouden/gegevensreeks.json. De functie gebruikt niets van buiten
@@ -303,4 +315,4 @@ async function nepReeks(maak, TIMELINE, win) {
   const sorteer = function (o) { return Object.keys(o).sort().reduce(function (u, k) { u[k] = o[k]; return u; }, {}); };
   return { stappen: uit, bestanden: sorteer(kopie(map.bestanden)), geschreven: kopie(win.__geschreven) };
 }
-module.exports = { NEPMAP: NEPMAP, openMetNepMap: openMetNepMap, nepReeks: nepReeks };
+module.exports = { NEPMAP: NEPMAP, openMetNepMap: openMetNepMap, herlaadMetKiezer: herlaadMetKiezer, nepReeks: nepReeks };

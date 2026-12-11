@@ -16,7 +16,7 @@ test('de hele pagina bouwt op in een nep-DOM, zonder fout', function () {
   assert.equal(p.element('start').hidden, false);
   assert.equal(p.element('project').hidden, true);
   assert.equal(p.document.body.dataset.map, 'geen');
-  // zonder showDirectoryPicker (zoals in Firefox en Safari): alleen bekijken
+  // zonder showDirectoryPicker (zoals in Firefox, Safari en op een telefoon): werken zonder map, met losse bestanden
   assert.equal(p.document.body.dataset.browser, 'bestanden');
 });
 

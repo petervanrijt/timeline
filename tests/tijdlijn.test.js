@@ -268,9 +268,9 @@ test('maakModel: de standaardweergave, een leeg project en taken die niet te pla
   assert.equal(K.maakModel(K.ontleed('| Taak | Begin | Einde |\n|---|---|---|\n| A | 2027-01 | 2027-01 |\n', 'x.md'), { weergave: null, vandaag: BUITEN }).samenvatting, '1 taak · 2027');
 });
 
-test('tekenTijdlijn: bewerkbaar met knoppen, anders zonder; posities in de stijl', function () {
+test('tekenTijdlijn: elke taak is te wijzigen via haar naam en haar balk; posities in de stijl', function () {
   const m = K.maakModel(K.ontleed(PROJECT, 'x.md'), { weergave: 'kwartalen', vandaag: { jaar: 2027, maand: 7, dag: 16, dagen: 31 } });
-  const h = K.tekenTijdlijn(m, { bewerkbaar: true });
+  const h = K.tekenTijdlijn(m);
   assert.match(h, /^<div class="tl met-vandaag" data-weergave="kwartalen" style="--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:27\.0833%">/);
   assert.equal((h.match(/class="tl-rij"/g) || []).length, 3);
   assert.equal((h.match(/class="tl-kolom/g) || []).length - (h.match(/class="tl-kolommen/g) || []).length, 8);
@@ -279,17 +279,24 @@ test('tekenTijdlijn: bewerkbaar met knoppen, anders zonder; posities in de stijl
   assert.match(h, /<span class="tl-meta"><span class="status status-bezig">Bezig<\/span><span class="tl-wanneer">jan – mrt 2027<\/span><span class="tl-eigenaar">Anna<\/span><\/span>/);
   assert.match(h, /<span class="status status-klaar">Klaar<\/span><span class="tl-wanneer">jan 2028<\/span><\/span>/, 'zonder eigenaar');
   assert.match(h, /<span class="tl-toelichting" title="Eerste schetsen">Eerste schetsen<\/span>/);
-  const lezen = K.tekenTijdlijn(m, { bewerkbaar: false });
-  assert.ok(!/data-act|<button/.test(lezen), 'alleen bekijken: niets om op te klikken');
-  assert.match(lezen, /<span class="tl-taak" title="Bouw\nQ2 – Q3 2027\nGepland · Bram">Bouw<\/span>/);
+  // er is geen weergave zonder knoppen meer: ook zonder map is alles te wijzigen (v2)
+  assert.equal((h.match(/data-act="taak-bewerk"/g) || []).length, 6, 'per taak de naam en de balk');
+  assert.equal(K.tekenTijdlijn(m, { bewerkbaar: false }), h);
+});
+
+test('opslagStand: in een map Opslaan als er iets is gewijzigd, zonder map altijd Downloaden', function () {
+  assert.deepEqual(K.opslagStand(false, false), { knop: 'Opslaan', kan: false, weg: false, info: '', nog: 'Nog niet opgeslagen.', pas: 'Het bestand verandert pas als je opslaat.' });
+  assert.deepEqual(K.opslagStand(false, true), { knop: 'Opslaan', kan: true, weg: true, info: ' · niet opgeslagen', nog: 'Nog niet opgeslagen.', pas: 'Het bestand verandert pas als je opslaat.' });
+  // zonder map ziet de pagina niet of een download is aangekomen: downloaden kan daarom altijd, ook opnieuw
+  assert.deepEqual(K.opslagStand(true, false), { knop: 'Downloaden', kan: true, weg: false, info: '', nog: 'Nog niet gedownload.', pas: 'Je bestand verandert niet; download daarna de nieuwe versie.' });
+  assert.deepEqual(K.opslagStand(true, true), { knop: 'Downloaden', kan: true, weg: true, info: ' · nog niet gedownload', nog: 'Nog niet gedownload.', pas: 'Je bestand verandert niet; download daarna de nieuwe versie.' });
 });
 
 test('tekenTijdlijn: een leeg project, een taak zonder naam en een taak die niet te plaatsen is', function () {
   const leeg = K.maakModel(K.ontleed('# Leeg\n', 'x.md'), { weergave: null, vandaag: BUITEN });
-  assert.match(K.tekenTijdlijn(leeg, { bewerkbaar: true }), /<div class="tl-leeg">Nog geen taken\. Klik op Taak toevoegen/);
-  assert.match(K.tekenTijdlijn(leeg, { bewerkbaar: false }), /<div class="tl-leeg">Dit project heeft nog geen taken\.<\/div>/);
+  assert.match(K.tekenTijdlijn(leeg), /<div class="tl-leeg">Nog geen taken\. Klik op Taak toevoegen/);
   const m = K.maakModel(K.ontleed('| Taak | Begin | Einde |\n|---|---|---|\n| | 2027-01 | 2027-02 |\n| Fout | x | y |\n', 'x.md'), { weergave: null, vandaag: BUITEN });
-  const h = K.tekenTijdlijn(m, { bewerkbaar: true });
+  const h = K.tekenTijdlijn(m);
   assert.match(h, />\(zonder naam\)<\/button>/);
   assert.match(h, /<span class="tl-fout">Niet te plaatsen: het begin ‘x’ is geen maand of kwartaal\.<\/span>/);
   assert.equal((h.match(/class="tl-balk/g) || []).length, 1);
@@ -303,8 +310,7 @@ test('alle tekst van de gebruiker wordt ontsnapt voordat ze in HTML komt', funct
   assert.equal(p.titel, vuil);
   assert.equal(p.taken[0].naam, vuil);
   const fout = K.zetTaak(tekst, null, { naam: 'f', begin: '<b>', einde: '2027-02', status: 'bezig', eigenaar: '', toelichting: '' });
-  [K.tekenTijdlijn(K.maakModel(K.ontleed(fout, 'x.md'), { weergave: null, vandaag: BUITEN }), { bewerkbaar: true }),
-    K.tekenTijdlijn(K.maakModel(K.ontleed(fout, 'x.md'), { weergave: null, vandaag: BUITEN }), { bewerkbaar: false }),
+  [K.tekenTijdlijn(K.maakModel(K.ontleed(fout, 'x.md'), { weergave: null, vandaag: BUITEN })),
     K.tekenProjecten([{ naam: vuil + '.md', titel: vuil, gewijzigd: true, leesfout: false }, { naam: vuil + '2.md', titel: vuil, gewijzigd: false, leesfout: true }], vuil + '.md'),
     K.tekenVraagKnoppen([{ sleutel: vuil, tekst: vuil, soort: vuil }])
   ].forEach(function (h, i) {
@@ -350,7 +356,7 @@ test('grote invoer: 10.000 taken ontleden, wijzigen en tekenen blijft snel', fun
   const na = binnen(1000, 'zetTaak', function () { return K.zetTaak(tekst, 9999, TAAK); });
   assert.equal(K.ontleed(na, 'groot.md').taken[9999].naam, 'Testen');
   binnen(1000, 'verwijderTaak', function () { return K.verwijderTaak(tekst, 5000); });
-  const h = binnen(3000, 'maakModel en tekenTijdlijn', function () { return K.tekenTijdlijn(K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN }), { bewerkbaar: true }); });
+  const h = binnen(3000, 'maakModel en tekenTijdlijn', function () { return K.tekenTijdlijn(K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN })); });
   assert.equal((h.match(/class="tl-rij"/g) || []).length, 10000);
 });
 
@@ -372,7 +378,7 @@ test('rare invoer: regels van 10.000 tekens lopen niet vast', function () {
     const p = binnen(1000, naam + ': ontleed', function () { return K.ontleed(tekst, 'x.md'); });
     const na = binnen(1000, naam + ': zetTaak', function () { return K.zetTaak(tekst, null, TAAK); });
     assert.ok(K.ontleed(na, 'x.md').taken.some(function (t) { return t.naam === 'Testen'; }), naam + ': de nieuwe taak staat erin');
-    binnen(1000, naam + ': tekenen', function () { return K.tekenTijdlijn(K.maakModel(p, { weergave: null, vandaag: BUITEN }), { bewerkbaar: true }); });
+    binnen(1000, naam + ': tekenen', function () { return K.tekenTijdlijn(K.maakModel(p, { weergave: null, vandaag: BUITEN })); });
   });
   binnen(200, 'leesPeriode en controleerTaak', function () {
     assert.equal(K.leesPeriode('2'.repeat(10000) + '-03'), null);

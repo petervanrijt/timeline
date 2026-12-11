@@ -22,6 +22,6 @@ test('de gouden bewerkingen laten de rest van het bestand staan', async function
   assert.equal(project.length - b['project: toevoegen en weer verwijderen'].split('\n').length, 1);
   assert.match(b['project: toevoegen'], /\| Nieuwe taak \| 2027-05 \| 2027-Q3 \| bezig \| Dana \| Een \\\| streep en een nieuwe regel \|/);
   assert.match(b['project: toevoegen'], /## Notities\n\n- een eigen lijstje\n$/);
-  assert.ok(b['anders: wijzig 0'].indexOf('﻿# Andere volgorde\r\n') === 0, 'de BOM en CRLF blijven');
+  assert.ok(b['anders: wijzig 0'].indexOf('\uFEFF# Andere volgorde\r\n') === 0, 'de BOM en CRLF blijven');
   assert.ok(!/[^\r]\n/.test(b['anders: toevoegen']), 'elke regel van een CRLF-bestand houdt CRLF');
 });

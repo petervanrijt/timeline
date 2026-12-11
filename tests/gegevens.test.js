@@ -87,10 +87,10 @@ test('schrijven: een leesfout is geen leeg bestand, dus wat niet te lezen is wor
 });
 
 test('schrijven: regeleinden en een BOM blijven zoals ze zijn', async function () {
-  const o = opzet({ 'a.md': '﻿een\r\ntwee\r\n' });
-  assert.equal((await o.laag.lees('a.md')).tekst, '﻿een\r\ntwee\r\n');
-  await o.laag.schrijf('a.md', '﻿een\r\ntwee\r\ndrie\n', { basis: '﻿een\r\ntwee\r\n' });
-  assert.equal(o.map.bestanden['a.md'], '﻿een\r\ntwee\r\ndrie\n');
+  const o = opzet({ 'a.md': '\uFEFFeen\r\ntwee\r\n' });
+  assert.equal((await o.laag.lees('a.md')).tekst, '\uFEFFeen\r\ntwee\r\n');
+  await o.laag.schrijf('a.md', '\uFEFFeen\r\ntwee\r\ndrie\n', { basis: '\uFEFFeen\r\ntwee\r\n' });
+  assert.equal(o.map.bestanden['a.md'], '\uFEFFeen\r\ntwee\r\ndrie\n');
 });
 
 test('schrijven: de rem op leegmaken', async function () {
