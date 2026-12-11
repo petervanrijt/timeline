@@ -126,10 +126,10 @@ test('de tijdlijn: balken liggen precies op hun kolommen, in maanden en in kwart
     assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('.tl-kolom')).map(function (e) { return e.textContent; })"), ['Q1', 'Q2', 'Q3', 'Q4', 'Q1', 'Q2', 'Q3', 'Q4']);
     // onder de naam: de status, de periode en de eigenaar; de toelichting eronder
     assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('.tl-naam')).map(function (e) { return Array.from(e.children).map(function (c) { return c.className.split(' ')[0] + '=' + Array.from(c.children).map(function (x) { return x.textContent; }).join('|') + (c.children.length ? '' : c.textContent); }); })"), [
-      ['tl-taak=Ontwerp', 'tl-meta=Bezig|okt 2026 – jan 2027|Anna', 'tl-toelichting=Eerste schetsen'],
-      ['tl-taak=Bouw', 'tl-meta=Gepland|Q1 – Q2 2027|Bram'],
-      ['tl-taak=Livegang', 'tl-meta=Klaar|jul 2027']
-    ]);
+      ['tl-taak=Ontwerp', 'tl-meta=Bezig|okt 2026 – jan 2027|Anna', 'tl-toelichting=Eerste schetsen', 'tl-schuif=|'],
+      ['tl-taak=Bouw', 'tl-meta=Gepland|Q1 – Q2 2027|Bram', 'tl-schuif=|'],
+      ['tl-taak=Livegang', 'tl-meta=Klaar|jul 2027', 'tl-schuif=|']
+    ], 'en sinds v6 de twee pijlen voor de volgorde');
     // de status in kleur: gepland licht met een rand, bezig blauw, klaar groen
     assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('.tl-balk')).map(function (e) { return getComputedStyle(e).backgroundColor; })"), ['rgb(31, 95, 191)', 'rgb(230, 235, 242)', 'rgb(43, 122, 87)']);
   });
@@ -907,6 +907,8 @@ test('fasen: een fase hernoemen met het potlood, voor al haar taken tegelijk', {
 
 test('fasen op telefoonbreedte: de kop past in de smalle kolom met namen', { skip: overslaan }, async function () {
   await metMap({ 'verbouwing.md': FASEN.replace(/Voorbereiding/g, 'Voorbereiding en vergunningen aanvragen') }, async function (p) {
+    // een telefoon heeft geen aanwijzer: de pijlen voor de volgorde staan er pas na een tik op Volgorde
+    await p.cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
     for (const stijl of ['standaard', 'compact']) {
       await kiesStijl(p, stijl);
       const m = await p.evalJs(RIJEN);
@@ -922,5 +924,143 @@ test('fasen op telefoonbreedte: de kop past in de smalle kolom met namen', { ski
     }
     await klik(p, '.tl-fasepen');
     assert.equal(await p.evalJs("(function () { const b = document.getElementById('fasevenster').getBoundingClientRect(); return b.left >= 0 && b.right <= window.innerWidth; })()"), true, 'het venster past op het scherm');
+  }, 400, 800);
+});
+
+/* ---- de volgorde wijzigen (v6) ---- */
+// per rij met pijlen: zijn ze te zien, waar staan ze, en welke kan
+const PIJLEN = `(function () {
+  const r = function (e) { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; };
+  return Array.from(document.querySelectorAll('.tl-schuif')).map(function (e) {
+    const rij = e.closest('.tl-rij'), knoppen = Array.from(e.querySelectorAll('.tl-pijl')), naam = rij.querySelector('.tl-taak, .tl-fasenaam');
+    return { naam: naam.textContent, fase: rij.classList.contains('tl-fase'), zicht: getComputedStyle(e).opacity, weer: getComputedStyle(e).display, vak: r(e), naamVak: r(rij.querySelector('.tl-naam')), tekst: r(naam),
+      kan: knoppen.map(function (k) { return !k.disabled; }), titels: knoppen.map(function (k) { return k.title + '/' + k.getAttribute('aria-label'); }), maat: knoppen.map(function (k) { return k.getBoundingClientRect().width; }) };
+  });
+})()`;
+const focus = function (p) { return p.evalJs("(function () { const a = document.activeElement; return a ? (a.dataset.act || a.id || a.tagName) + ':' + (a.dataset.nr !== undefined ? a.dataset.nr : a.dataset.fase) : ''; })()"); };
+async function wijs(p, sel) {
+  const m = await p.evalJs('(function () { const b = document.querySelector(' + q(sel) + ').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()');
+  await p.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: m[0], y: m[1] });
+}
+async function enter(p) {
+  await p.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+  await p.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+}
+
+test('de volgorde: de pijlen verschijnen bij de taak die je aanwijst; omhoog en omlaag wisselen de regels in het bestand', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE }, async function (p) {
+    let m = await p.evalJs(PIJLEN);
+    assert.deepEqual(m.map(function (x) { return [x.naam, x.zicht, x.kan]; }), [['Ontwerp', '0', [false, true]], ['Bouw', '0', [true, true]], ['Livegang', '0', [true, false]]], 'zonder aanwijzen zijn de pijlen niet te zien');
+    assert.deepEqual(m[0].titels, ['Omhoog/Omhoog', 'Omlaag/Omlaag']);
+    await wijs(p, '.tl-rij[data-nr="1"] .tl-naam');
+    m = await p.evalJs(PIJLEN);
+    assert.deepEqual(m.map(function (x) { return x.zicht; }), ['0', '1', '0'], 'alleen de pijlen van de aangewezen taak');
+    m.forEach(function (x) {
+      assert.ok(x.vak[0] >= x.naamVak[0] && x.vak[1] <= x.naamVak[1] && x.vak[2] >= x.naamVak[2] && x.vak[3] <= x.naamVak[3], 'de pijlen van ' + x.naam + ' staan in het vak met de naam');
+      bijna(x.naamVak[1] - x.vak[1], 4, 1.5, 'rechts in het vak');
+      x.maat.forEach(function (b) { bijna(b, 18, 1, 'een pijl is 18 px breed'); });
+    });
+    // omlaag: Ontwerp wisselt met Bouw; de focus blijft op dezelfde pijl van dezelfde taak
+    await klik(p, '.tl-pijl[data-act="taak-omlaag"][data-nr="0"]');
+    assert.deepEqual(await namen(p), ['Bouw', 'Ontwerp', 'Livegang']);
+    assert.equal(await melding(p), 'Volgorde gewijzigd. Nog niet opgeslagen.');
+    assert.equal(await focus(p), 'taak-omlaag:1');
+    // met het toetsenbord verder: nog een plaats omlaag; lager kan niet, dus de focus gaat naar omhoog
+    await enter(p);
+    await p.wachtTot("document.querySelector('.tl-rij:last-child .tl-taak').textContent === 'Ontwerp'");
+    assert.deepEqual(await namen(p), ['Bouw', 'Livegang', 'Ontwerp']);
+    assert.equal(await focus(p), 'taak-omhoog:2');
+    await enter(p);
+    await p.wachtTot("document.querySelector('.tl-rij:last-child .tl-taak').textContent === 'Livegang'");
+    assert.deepEqual(await namen(p), ['Bouw', 'Ontwerp', 'Livegang']);
+    assert.equal(await focus(p), 'taak-omhoog:1');
+    // wie er met het toetsenbord is, ziet de pijlen ook zonder aanwijzen
+    await p.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+    assert.deepEqual((await p.evalJs(PIJLEN)).map(function (x) { return x.zicht; }), ['0', '1', '0']);
+    // de balk van de taak verhuist mee, en de taak opent nog gewoon
+    assert.equal(await p.evalJs("document.querySelector('.tl-rij[data-nr=\"0\"] .tl-balk').title.split('\\n')[0]"), 'Bouw');
+    // het bestand: eerst nog niet gewijzigd, na Opslaan zijn alleen de twee regels van plaats gewisseld
+    assert.equal(await bestand(p, 'website.md'), WEBSITE);
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('knop-opslaan').disabled");
+    const regels = WEBSITE.split('\n'), i = regels.findIndex(function (x) { return x.indexOf('| Ontwerp') === 0; });
+    const verwacht = regels.slice();
+    verwacht[i] = regels[i + 1];
+    verwacht[i + 1] = regels[i];
+    assert.equal(await bestand(p, 'website.md'), verwacht.join('\n'));
+    // op papier staan de pijlen er niet
+    await p.cdp('Emulation.setEmulatedMedia', { media: 'print' });
+    assert.deepEqual((await p.evalJs(PIJLEN)).map(function (x) { return x.weer; }), ['none', 'none', 'none']);
+    await p.cdp('Emulation.setEmulatedMedia', { media: '' });
+  });
+});
+
+test('de volgorde met fasen: een taak schuift binnen haar fase, en een fase schuift als geheel', { skip: overslaan }, async function () {
+  await metMap({ 'verbouwing.md': FASEN }, async function (p) {
+    let m = await p.evalJs(PIJLEN);
+    assert.deepEqual(m.map(function (x) { return [x.naam, x.fase, x.kan]; }), [['Voorbereiding', true, [false, true]], ['Zoeken', false, [false, true]], ['Contract', false, [true, false]], ['Uitvoering', true, [true, true]], ['Zonder fase', true, [true, false]]], 'Bouwen en Los staan alleen in hun groep: geen pijlen');
+    m.filter(function (x) { return x.fase; }).forEach(function (x) {
+      assert.equal(x.zicht, '1', 'in de kop van een fase staan de pijlen er altijd');
+      assert.ok(x.vak[1] <= x.naamVak[1] && x.tekst[1] <= x.vak[0], 'naast de naam van ' + x.naam);
+    });
+    await klik(p, '.tl-pijl[data-act="taak-omlaag"][data-nr="0"]');
+    assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Voorbereiding] 2 taken', 'Contract', 'Zoeken', '[Uitvoering] 1 taak', 'Bouwen', '[Zonder fase] 1 taak', 'Los']);
+    assert.equal(await focus(p), 'taak-omhoog:3', 'Zoeken is nu de laatste van haar fase: de focus staat op omhoog');
+    // een ingeklapte fase verplaatsen: ze blijft ingeklapt, en de focus blijft op haar pijl
+    await klik(p, '.tl-fasenaam[data-fase="Voorbereiding"]');
+    await klik(p, '.tl-pijl[data-act="fase-omlaag"][data-fase="Voorbereiding"]');
+    assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Uitvoering] 1 taak', 'Bouwen', '[Voorbereiding dicht] 2 taken', '[Zonder fase] 1 taak', 'Los']);
+    assert.equal(await focus(p), 'fase-omlaag:Voorbereiding');
+    await enter(p);
+    await p.wachtTot("document.querySelector('.tl-rij:last-child .tl-fasenaam') !== null");
+    assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Uitvoering] 1 taak', 'Bouwen', '[Zonder fase] 1 taak', 'Los', '[Voorbereiding dicht] 2 taken']);
+    assert.equal(await focus(p), 'fase-omhoog:Voorbereiding', 'lager kan niet');
+    // de taken zonder fase zijn ook een groep die kan schuiven
+    await klik(p, '.tl-pijl[data-act="fase-omhoog"][data-fase=""]');
+    assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Zonder fase] 1 taak', 'Los', '[Uitvoering] 1 taak', 'Bouwen', '[Voorbereiding dicht] 2 taken']);
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('knop-opslaan').disabled");
+    // in het bestand staan de regels nu per fase bij elkaar; elke regel is nog zoals hij was
+    assert.equal(await bestand(p, 'verbouwing.md'), '# Verbouwing\n\n' + KOP7 + '| Los | 2027-03 | 2027-03 | gepland | | | |\n| Bouwen | 2027-04 | 2027-09 | bezig | Bram | | Uitvoering |\n| Contract | 2027-03 | | gepland | Anna | | Voorbereiding |\n| Zoeken | 2027-01 | 2027-02 | klaar | Anna | | Voorbereiding |\n');
+  });
+});
+
+test('de volgorde op een scherm zonder aanwijzer (telefoon): de knop Volgorde zet de pijlen aan en uit', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE.replace('| Bouw |', '| Bouw en inrichting van de nieuwe website |'), 'verbouwing.md': FASEN }, async function (p) {
+    const knop = function () { return p.evalJs("(function () { const k = document.getElementById('knop-volgorde'); return [k.getClientRects().length > 0, k.getAttribute('aria-pressed'), document.body.dataset.schuif]; })()"); };
+    assert.deepEqual(await knop(), [false, 'false', 'uit'], 'met een muis is de knop Volgorde er niet: de pijlen verschijnen bij aanwijzen');
+    await p.cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
+    assert.equal(await p.evalJs("matchMedia('(hover: none)').matches"), true);
+    assert.deepEqual(await knop(), [true, 'false', 'uit']);
+    await klik(p, '#projecten [data-naam="website.md"]');
+    // zonder Volgorde: geen pijlen, en de namen hebben de hele kolom
+    let m = await p.evalJs(PIJLEN);
+    assert.deepEqual(m.map(function (x) { return x.weer; }), ['none', 'none', 'none']);
+    const zonder = m.map(function (x) { return x.tekst[1] - x.tekst[0]; });
+    await klik(p, '#knop-volgorde');
+    assert.deepEqual(await knop(), [true, 'true', 'aan']);
+    for (const stijl of ['standaard', 'compact']) {
+      await kiesStijl(p, stijl);
+      m = await p.evalJs(PIJLEN);
+      assert.equal(m.length, 3);
+      m.forEach(function (x) {
+        assert.ok(x.weer !== 'none' && x.zicht === '1', stijl + ': de pijlen van ' + x.naam + ' zijn te zien');
+        assert.ok(x.tekst[1] <= x.vak[0] + 0.5, stijl + ': de naam ' + x.naam + ' loopt niet onder de pijlen door');
+        assert.ok(x.vak[1] <= x.naamVak[1] && x.vak[2] >= x.naamVak[2] && x.vak[3] <= x.naamVak[3], stijl + ': de pijlen passen in het vak');
+      });
+      assert.equal(await p.evalJs("document.documentElement.scrollWidth <= window.innerWidth"), true);
+    }
+    await kiesStijl(p, 'standaard');
+    await klik(p, '.tl-pijl[data-act="taak-omhoog"][data-nr="2"]');
+    assert.deepEqual(await namen(p), ['Ontwerp', 'Livegang', 'Bouw en inrichting van de nieuwe website']);
+    // de stand blijft bij een ander project; daar hebben ook de fasen hun pijlen
+    await klik(p, '#projecten [data-naam="verbouwing.md"]');
+    assert.deepEqual((await p.evalJs(PIJLEN)).map(function (x) { return x.naam + ':' + (x.weer !== 'none'); }), ['Voorbereiding:true', 'Zoeken:true', 'Contract:true', 'Uitvoering:true', 'Zonder fase:true']);
+    // weer uit: de pijlen zijn weg en de namen hebben hun ruimte terug
+    await klik(p, '#knop-volgorde');
+    assert.deepEqual(await knop(), [true, 'false', 'uit']);
+    assert.deepEqual((await p.evalJs(PIJLEN)).map(function (x) { return x.weer; }), ['none', 'none', 'none', 'none', 'none']);
+    await klik(p, '#projecten [data-naam="website.md"]');
+    assert.deepEqual((await p.evalJs(PIJLEN)).map(function (x) { return x.tekst[1] - x.tekst[0]; }).sort(), zonder.slice().sort(), 'de namen zijn weer zo breed als eerst');
   }, 400, 800);
 });

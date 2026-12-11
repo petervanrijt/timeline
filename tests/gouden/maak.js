@@ -99,6 +99,17 @@ async function bereken() {
   bewerkingen['uitgebreid: fase samenvoegen'] = K.hernoemFase(UITGEBREID, 'Uitvoering <b>', 'Voorbereiding');
   bewerkingen['project: fase hernoemen zonder kolom'] = K.hernoemFase(PROJECT, 'Voorbereiding', 'Anders');
 
+  // de volgorde: een taak omhoog of omlaag (binnen haar fase), en een hele fase
+  bewerkingen['project: taak 0 omlaag'] = K.verplaatsTaak(PROJECT, 0, 1);
+  bewerkingen['project: taak 6 omhoog'] = K.verplaatsTaak(PROJECT, 6, -1);
+  bewerkingen['project: taak 0 omhoog (kan niet)'] = K.verplaatsTaak(PROJECT, 0, -1);
+  bewerkingen['anders: taak 1 omhoog'] = K.verplaatsTaak(ANDERS, 1, -1);
+  bewerkingen['uitgebreid: taak 0 omlaag'] = K.verplaatsTaak(UITGEBREID, 0, 1);
+  bewerkingen['uitgebreid: taak 5 omhoog'] = K.verplaatsTaak(UITGEBREID, 5, -1);
+  bewerkingen['uitgebreid: fase Uitvoering omhoog'] = K.verplaatsFase(UITGEBREID, 'Uitvoering <b>', -1);
+  bewerkingen['uitgebreid: zonder fase omhoog'] = K.verplaatsFase(UITGEBREID, '', -1);
+  bewerkingen['uitgebreid: fase Voorbereiding omlaag'] = K.verplaatsFase(UITGEBREID, 'Voorbereiding', 1);
+
   const k = kernMetMap({}, {});
   const reeks = k.gewoon(await nepReeks(k.ctx.__maakNepMap, k.TIMELINE, k.ctx));
   return { 'model.json': model, 'bewerkingen.json': bewerkingen, 'gegevensreeks.json': reeks };

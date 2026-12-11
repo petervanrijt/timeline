@@ -166,7 +166,7 @@ function stijlen() {
 test('stijlen: de eerste is de standaard zonder eigen regels; elke andere heeft regels in de opmaak, en geen andere stijl heeft die', function () {
   const lijst = stijlen();
   assert.deepEqual(lijst.map(function (s) { return s.sleutel; }), ['standaard', 'compact']);
-  assert.match(OPMAAK, /<body data-map="geen" data-browser="map" data-stijl="standaard">/, 'de pagina begint in de eerste stijl');
+  assert.match(OPMAAK, /<body data-map="geen" data-browser="map" data-stijl="standaard"[ >]/, 'de pagina begint in de eerste stijl');
   const inOpmaak = uniek(alle(/body\[data-stijl="([a-z]+)"\]/g, CSS));
   assert.deepEqual(inOpmaak, uniek(lijst.slice(1).map(function (s) { return s.sleutel; })));
   // de stijl staat op één plek: op body. Het schermdeel zet haar daar en nergens anders, en bewaart haar nergens
@@ -222,7 +222,7 @@ test('de hulp staat in de pagina, in de je-vorm, en noemt elke knop', function (
   const hulp = (/<dialog id="hulp"[\s\S]*?<\/dialog>/.exec(HTML) || [''])[0];
   assert.ok(hulp.length > 1000);
   assert.ok(!/\b(u|uw)\b/i.test(hulp.replace(/<[^>]+>/g, ' ')), 'de hulp spreekt je aan met je, niet met u');
-  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>'].forEach(function (woord) {
+  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>', 'Omhoog en Omlaag', 'tik je eerst op Volgorde'].forEach(function (woord) {
     assert.ok(hulp.indexOf(woord) >= 0, 'de hulp noemt ' + woord);
   });
   // de knop om af te drukken, en elke stijl uit de keuzelijst
@@ -262,7 +262,7 @@ test('CSS: geen dubbele selectors', function () {
     assert.ok(!gezien[sleutel], 'dubbele selector: ' + sleutel);
     gezien[sleutel] = true;
   });
-  assert.deepEqual(uniek(regels.map(function (r) { return r.omgeving; })), ['', '@media (max-width: 720px)', '@media print', '@media screen and (prefers-color-scheme: dark)']);
+  assert.deepEqual(uniek(regels.map(function (r) { return r.omgeving; })), ['', '@media (hover: none)', '@media (max-width: 720px)', '@media print', '@media screen and (prefers-color-scheme: dark)']);
 });
 
 test('CSS: lettergroottes alleen via de vaste schaal', function () {

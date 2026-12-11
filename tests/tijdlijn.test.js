@@ -409,7 +409,7 @@ test('fasen: op de tijdlijn een kop per fase met haar taken eronder; een ingekla
     ['fase Voorbereiding', 'Zoeken', 'Contract', 'fase Uitvoering', 'Bouwen', 'Kapot', 'fase Zonder fase', 'Los']);
   assert.match(h, /<div class="tl-rij tl-fase"><div class="tl-naam"><button type="button" class="tl-fasenaam" data-act="fase-klap" data-fase="Voorbereiding" aria-expanded="true" title="Fase inklappen">Voorbereiding<\/button><span class="tl-fasetel">2 taken<\/span><button type="button" class="tl-fasepen" data-act="fase-bewerk" data-fase="Voorbereiding" title="Fase hernoemen" aria-label="Fase hernoemen">/);
   assert.match(h, /<div class="tl-fasebalk" style="left:calc\(0% \+ 2px\);width:calc\(25% - 4px\)" title="Voorbereiding\njan – mrt 2027\n2 taken"><\/div>/);
-  assert.match(h, /data-act="fase-klap" data-fase="" aria-expanded="true" title="Fase inklappen">Zonder fase<\/button><span class="tl-fasetel">1 taak<\/span><\/div>/, 'Zonder fase is geen echte fase: geen potlood');
+  assert.match(h, /data-act="fase-klap" data-fase="" aria-expanded="true" title="Fase inklappen">Zonder fase<\/button><span class="tl-fasetel">1 taak<\/span><span class="tl-schuif">/, 'Zonder fase is geen echte fase: geen potlood');
   assert.equal((h.match(/data-act="fase-bewerk"/g) || []).length, 2);
   assert.equal((h.match(/class="tl-rij"/g) || []).length, 5, 'elke taak staat er één keer');
   const dicht = K.tekenTijdlijn(K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN, dicht: ['Voorbereiding', ''] }));
@@ -422,6 +422,79 @@ test('fasen: op de tijdlijn een kop per fase met haar taken eronder; een ingekla
   const vuil = K.tekenTijdlijn(K.maakModel(K.ontleed(KOP7 + '| A | 2027-01 | 2027-01 | | | | <img src=x onerror="alert(1)"> |\n', 'x.md'), { weergave: null, vandaag: BUITEN }));
   assert.ok(!/<img/.test(vuil));
   assert.equal((vuil.match(/&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;/g) || []).length, 4, 'in de knop, de twee kenmerken data-fase en de tooltip van de balk');
+});
+
+/* ---- de volgorde wijzigen (v6) ---- */
+test('verplaatsTaak: de regel van de taak wisselt met die van haar buur; de regels zelf blijven zoals ze zijn', function () {
+  const tekst = '# Plan\n\n| Taak    | Begin   | Einde   |\n|---|---|---|\n| Een     | 2027-01 | 2027-02 |\n| Twee | 2027-03 | 2027-04 | extra |\n|Drie|2027-05|2027-06|\n\nslot\n';
+  const voor = tekst.split('\n');
+  let r = K.verplaatsTaak(tekst, 0, 1);
+  assert.equal(r.nr, 1, 'de taak heeft daarna het nummer van haar buur');
+  assert.deepEqual(r.tekst.split('\n'), [voor[0], voor[1], voor[2], voor[3], voor[5], voor[4], voor[6], voor[7], voor[8], voor[9]]);
+  r = K.verplaatsTaak(tekst, 2, -1);
+  assert.equal(r.nr, 1);
+  assert.deepEqual(r.tekst.split('\n').slice(4, 7), [voor[4], voor[6], voor[5]]);
+  // heen en terug geeft precies het bestand van het begin
+  assert.equal(K.verplaatsTaak(K.verplaatsTaak(tekst, 1, 1).tekst, 2, -1).tekst, tekst);
+  // de eerste kan niet omhoog, de laatste niet omlaag, en een taak die niet bestaat verandert niets
+  assert.deepEqual(K.verplaatsTaak(tekst, 0, -1), { tekst: tekst, nr: 0 });
+  assert.deepEqual(K.verplaatsTaak(tekst, 2, 1), { tekst: tekst, nr: 2 });
+  assert.deepEqual(K.verplaatsTaak(tekst, 7, 1), { tekst: tekst, nr: 7 });
+  assert.deepEqual(K.verplaatsTaak('# Leeg\n', 0, 1), { tekst: '# Leeg\n', nr: 0 });
+});
+
+test('verplaatsTaak: CRLF blijft, ook als de laatste regel van de tabel geen regeleinde heeft', function () {
+  const tekst = '\uFEFF# Plan\r\n\r\n| Taak | Begin | Einde |\r\n|---|---|---|\r\n| Een | 2027-01 | 2027-02 |\r\n| Twee | 2027-03 | 2027-04 |';
+  const na = K.verplaatsTaak(tekst, 0, 1).tekst;
+  assert.equal(na, '\uFEFF# Plan\r\n\r\n| Taak | Begin | Einde |\r\n|---|---|---|\r\n| Twee | 2027-03 | 2027-04 |\r\n| Een | 2027-01 | 2027-02 |');
+  assert.equal(K.verplaatsTaak(na, 1, -1).tekst, tekst);
+});
+
+test('verplaatsTaak: binnen haar fase, ook als de taken van de fase in het bestand niet bij elkaar staan', function () {
+  // FASEN: Zoeken (Voorbereiding), Bouwen (Uitvoering), Los (zonder), Contract (Voorbereiding), Kapot (Uitvoering)
+  const voor = FASEN.split('\n');
+  const r = K.verplaatsTaak(FASEN, 0, 1), na = r.tekst.split('\n');
+  assert.equal(r.nr, 3, 'Zoeken wisselt met Contract, de volgende taak van haar fase');
+  assert.deepEqual(na.slice(4, 9), [voor[7], voor[5], voor[6], voor[4], voor[8]]);
+  assert.deepEqual(K.verplaatsTaak(FASEN, 3, 1), { tekst: FASEN, nr: 3 }, 'Contract is de laatste van haar fase');
+  assert.deepEqual(K.verplaatsTaak(FASEN, 2, -1), { tekst: FASEN, nr: 2 }, 'Los is de enige zonder fase');
+  assert.equal(K.verplaatsTaak(FASEN, 4, -1).nr, 1, 'Kapot (niet te plaatsen) schuift gewoon mee');
+});
+
+test('verplaatsFase: de hele fase een plaats hoger of lager; de regels komen per fase bij elkaar', function () {
+  const voor = FASEN.split('\n');
+  // de volgorde is Voorbereiding, Uitvoering, Zonder fase
+  let na = K.verplaatsFase(FASEN, 'Uitvoering', -1);
+  assert.deepEqual(na.split('\n').slice(4, 9), [voor[5], voor[8], voor[4], voor[7], voor[6]], 'Uitvoering (Bouwen, Kapot), Voorbereiding (Zoeken, Contract), Zonder fase (Los)');
+  assert.deepEqual(K.faseNamen(K.ontleed(na, 'x.md')), ['Uitvoering', 'Voorbereiding']);
+  assert.deepEqual(na.split('\n').slice(0, 4).concat(na.split('\n').slice(9)), voor.slice(0, 4).concat(voor.slice(9)), 'buiten de regels van de taken verandert niets');
+  // de taken zonder fase zijn ook een groep die kan schuiven
+  na = K.verplaatsFase(FASEN, '', -1);
+  assert.deepEqual(K.maakModel(K.ontleed(na, 'x.md'), { weergave: null, vandaag: BUITEN }).fasen.map(function (f) { return f.label; }), ['Voorbereiding', 'Zonder fase', 'Uitvoering']);
+  assert.equal(K.verplaatsFase(FASEN, 'Voorbereiding', -1), FASEN, 'de eerste kan niet omhoog');
+  assert.equal(K.verplaatsFase(FASEN, '', 1), FASEN, 'de laatste kan niet omlaag');
+  assert.equal(K.verplaatsFase(FASEN, 'Bestaat niet', 1), FASEN);
+  assert.equal(K.verplaatsFase(PROJECT, '', 1), PROJECT, 'zonder fasen is er niets te verplaatsen');
+  // elke taak staat er daarna nog precies één keer
+  assert.deepEqual(K.ontleed(K.verplaatsFase(FASEN, 'Voorbereiding', 1), 'x.md').taken.map(function (t) { return t.naam; }).sort(), ['Bouwen', 'Contract', 'Kapot', 'Los', 'Zoeken']);
+});
+
+test('de volgorde in het model en op de tijdlijn: pijlen per taak en per fase, uit waar het niet verder kan', function () {
+  const m = K.maakModel(K.ontleed(FASEN, 'x.md'), { weergave: 'maanden', vandaag: BUITEN });
+  assert.deepEqual(m.rijen.map(function (r) { return [r.naam, r.op, r.neer]; }), [['Zoeken', false, true], ['Bouwen', false, true], ['Los', false, false], ['Contract', true, false], ['Kapot', true, false]]);
+  assert.deepEqual(m.fasen.map(function (f) { return [f.label, f.op, f.neer]; }), [['Voorbereiding', false, true], ['Uitvoering', true, true], ['Zonder fase', true, false]]);
+  const h = K.tekenTijdlijn(m);
+  assert.match(h, /<span class="tl-schuif"><button type="button" class="tl-pijl" data-act="taak-omhoog" data-nr="0" title="Omhoog" aria-label="Omhoog" disabled><svg [^>]*aria-hidden="true"><path d="[^"]+"\/><\/svg><\/button><button type="button" class="tl-pijl" data-act="taak-omlaag" data-nr="0" title="Omlaag" aria-label="Omlaag"><svg /);
+  assert.match(h, /data-act="taak-omhoog" data-nr="3" title="Omhoog" aria-label="Omhoog"><svg .*?data-act="taak-omlaag" data-nr="3" title="Omlaag" aria-label="Omlaag" disabled>/);
+  assert.ok(!/data-act="taak-om(hoog|laag)" data-nr="2"/.test(h), 'een taak die alleen in haar groep staat, heeft geen pijlen');
+  assert.match(h, /data-act="fase-omhoog" data-fase="Uitvoering" title="Omhoog" aria-label="Omhoog"><svg .*?data-act="fase-omlaag" data-fase="Uitvoering" title="Omlaag" aria-label="Omlaag"><svg /);
+  assert.match(h, /data-act="fase-omlaag" data-fase="" title="Omlaag" aria-label="Omlaag" disabled>/);
+  // zonder fasen: alle taken zijn één groep
+  const zonder = K.maakModel(K.ontleed(PROJECT, 'x.md'), { weergave: null, vandaag: BUITEN });
+  assert.deepEqual(zonder.rijen.map(function (r) { return [r.op, r.neer]; }), [[false, true], [true, true], [true, false]]);
+  assert.ok(!/fase-om/.test(K.tekenTijdlijn(zonder)));
+  // één taak: niets te verplaatsen, dus geen pijlen
+  assert.ok(!/tl-schuif/.test(K.tekenTijdlijn(K.maakModel(K.ontleed('| Taak | Begin | Einde |\n|---|---|---|\n| A | 2027-01 | 2027-01 |\n', 'x.md'), { weergave: null, vandaag: BUITEN }))));
 });
 
 test('opslagStand: in een map Opslaan als er iets is gewijzigd, zonder map altijd Downloaden', function () {
@@ -503,6 +576,13 @@ test('grote invoer: 10.000 taken ontleden, wijzigen en tekenen blijft snel', fun
   const na = binnen(1000, 'zetTaak', function () { return K.zetTaak(tekst, 9999, TAAK); });
   assert.equal(K.ontleed(na, 'groot.md').taken[9999].naam, 'Testen');
   binnen(1000, 'verwijderTaak', function () { return K.verwijderTaak(tekst, 5000); });
+  assert.equal(binnen(1000, 'verplaatsTaak', function () { return K.verplaatsTaak(tekst, 5000, -1); }).nr, 4999);
+  // met fasen: tien fasen door elkaar, en een hele fase verplaatsen
+  const metFasen = tekst.replace('| Toelichting |\n| --- |', '| Toelichting | Fase |\n| --- | --- |').replace(/ Toelichting (\d+) \|\n/g, function (x, i) { return ' Toelichting ' + i + ' | Fase ' + (i % 10) + ' |\n'; });
+  assert.equal(K.faseNamen(K.ontleed(metFasen, 'groot.md')).length, 10);
+  const verplaatst = binnen(1000, 'verplaatsFase', function () { return K.verplaatsFase(metFasen, 'Fase 9', -1); });
+  assert.deepEqual(K.faseNamen(K.ontleed(verplaatst, 'groot.md')).slice(7), ['Fase 7', 'Fase 9', 'Fase 8']);
+  binnen(3000, 'maakModel en tekenTijdlijn met fasen', function () { return K.tekenTijdlijn(K.maakModel(K.ontleed(metFasen, 'groot.md'), { weergave: 'maanden', vandaag: BUITEN })); });
   const h = binnen(3000, 'maakModel en tekenTijdlijn', function () { return K.tekenTijdlijn(K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN })); });
   assert.equal((h.match(/class="tl-rij"/g) || []).length, 10000);
 });

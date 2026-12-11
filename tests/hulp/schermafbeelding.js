@@ -4,7 +4,7 @@
 //   node tests/hulp/schermafbeelding.js [map]     standaard .tmp/schermafbeeldingen
 //
 // Maakt per stand een PNG: het startscherm, de tijdlijn in maanden en kwartalen (licht en donker), de telefoonbreedte
-// (400 px), het taakvenster en een vraag, werken zonder map (losse bestanden, met Downloaden), en de stijl Compact. Van elke
+// (400 px), het taakvenster en een vraag, werken zonder map (losse bestanden, met Downloaden), de stijl Compact, en de pijlen om de volgorde te wijzigen. Van elke
 // stijl komt er ook een pdf bij, zoals de browser die maakt bij Opslaan als pdf (ook vanuit een donker scherm, en van een
 // project met veel taken). Gebruikt dezelfde browser en dezelfde vaste klok als de browsertests.
 const fs = require('node:fs');
@@ -114,6 +114,29 @@ async function stijlen(map, naam, breedte, hoogte, donker) {
   } finally { await p.sluit(); }
 }
 
+// de pijlen om de volgorde te wijzigen: bij de taak die je aanwijst, en op een scherm zonder aanwijzer (telefoon) na een tik
+// op Volgorde
+async function pijlen(map, naam, breedte, hoogte, aanraak) {
+  const p = await openPagina(breedte, hoogte);
+  try {
+    await openMetNepMap(p, VOORBEELD);
+    if (aanraak) {
+      await p.cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
+      await foto(p, map, naam + '-aanraak');
+      await p.klik('#knop-volgorde');
+    }
+    for (const stijl of ['standaard', 'compact']) {
+      await kiesStijl(p, stijl);
+      if (!aanraak) {
+        const m = await p.evalJs("(function () { const b = document.querySelector('.tl-rij[data-nr=\"1\"] .tl-naam').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()");
+        await p.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: m[0], y: m[1] });
+      }
+      await foto(p, map, naam + '-' + stijl + '-pijlen');
+    }
+    if (p.fouten.length) throw new Error('fouten in de pagina: ' + p.fouten.join(' | '));
+  } finally { await p.sluit(); }
+}
+
 (async function () {
   if (!browserPad()) { console.log('geen Chromium-browser gevonden: geen schermafbeeldingen'); return; }
   const map = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', '.tmp', 'schermafbeeldingen'));
@@ -127,4 +150,6 @@ async function stijlen(map, naam, breedte, hoogte, donker) {
   await stijlen(map, 'licht', 1280, 800, false);
   await stijlen(map, 'donker', 1280, 800, true);
   await stijlen(map, 'telefoon', 400, 800, false);
+  await pijlen(map, 'licht', 1280, 800, false);
+  await pijlen(map, 'telefoon', 400, 800, true);
 })().catch(function (e) { console.error(e); process.exit(1); });
