@@ -1864,3 +1864,107 @@ test('zoeken en filteren met fasen, en op telefoonbreedte: de fasen blijven staa
     assert.deepEqual(await koppen(), voor);
   }, 400, 800);
 });
+
+/* ---- de jaren kiezen (v12): korter om een deel van dichtbij te zien, ruimer om naar een ander jaar te slepen ---- */
+const JARENPLAN = '# Plan\n\n| Taak | Begin | Einde | Status | Na |\n| --- | --- | --- | --- | --- |\n| Vroeg | 2025-03 | 2025-06 | klaar | |\n| Lang | 2025-11 | 2027-02 | bezig | Vroeg |\n| Midden | 2026-04 | 2026-09 | klaar | Lang |\n| Mijlpaal | 2027-Q3 | | gepland | Midden |\n| Laat | 2028-01 | 2028-12 | gepland | Mijlpaal |\n';
+const JAREN = "(function () { const k = function (id) { const s = document.getElementById(id); return s.value + '|' + s.options[s.selectedIndex].textContent + '|' + s.options.length; }; return { van: k('periode-van'), tot: k('periode-tot'), jaren: Array.from(document.querySelectorAll('.tl-jaar')).map(function (e) { return e.textContent; }).join(' '), kolommen: document.querySelectorAll('.tl-kolom').length, info: document.getElementById('project-info').textContent, lijnen: document.querySelectorAll('.tl-lijn.tl-stomp').length }; })()";
+// waar iets staat binnen zijn spoor: [afstand tot de linkerrand, afstand tot de rechterrand] in px
+const inSpoor = function (p, sel) { return p.evalJs('(function () { const e = document.querySelector(' + q(sel) + '), b = e.getBoundingClientRect(), s = e.closest(".tl-spoor").getBoundingClientRect(); return [Math.round(b.left - s.left), Math.round(s.right - b.right)]; })()'); };
+
+test('de jaren kiezen: korter knipt balken af en zet taken buiten beeld aan de rand; Automatisch toont alles weer; per project', { skip: overslaan }, async function () {
+  await metMap({ 'plan.md': JARENPLAN, 'website.md': WEBSITE }, async function (p) {
+    await klik(p, '#weergave-maanden');
+    assert.deepEqual(await p.evalJs(JAREN), { van: '|Automatisch (2025)|15', tot: '|Automatisch (2028)|15', jaren: '2025 2026 2027 2028', kolommen: 48, info: '4 taken · 1 mijlpaal · 2025 – 2028 · 1 waarschuwing', lijnen: 4 });
+    // vanaf 2026: Vroeg valt ervoor (alleen haar periode, links), Lang is aan het begin afgeknipt
+    await kies(p, 'periode-van', '2026');
+    assert.deepEqual(await p.evalJs(JAREN), { van: '2026|2026|15', tot: '|Automatisch (2028)|15', jaren: '2026 2027 2028', kolommen: 36, info: '4 taken · 1 mijlpaal · 2026 – 2028 · 1 waarschuwing · 1 buiten de gekozen jaren', lijnen: 3 });
+    assert.equal(await tekst(p, '.tl-rij[data-nr="0"] .tl-buiten'), '‹ mrt – jun 2025');
+    assert.ok((await inSpoor(p, '.tl-rij[data-nr="0"] .tl-buiten'))[0] < 16, 'de periode van een eerdere taak staat links in het spoor');
+    assert.equal(await p.evalJs("document.querySelectorAll('.tl-rij[data-nr=\"0\"] .tl-balk').length"), 0);
+    assert.deepEqual(await p.evalJs("(function () { const b = document.querySelector('.tl-balk[data-nr=\"1\"]'), c = getComputedStyle(b); return [b.className, c.borderLeftStyle, c.borderTopLeftRadius, c.borderRightStyle, c.borderTopRightRadius]; })()"), ['tl-balk status-bezig knip-begin', 'dashed', '0px', 'solid', '5px']);
+    assert.equal((await inSpoor(p, '.tl-balk[data-nr="1"]'))[0], 2, 'de afgeknipte balk begint aan de rand');
+    // alleen 2026: ook de mijlpaal en Laat vallen erbuiten (rechts); er lopen geen lijnen meer van of naar buiten
+    await kies(p, 'periode-tot', '2026');
+    assert.deepEqual(await p.evalJs(JAREN), { van: '2026|2026|15', tot: '2026|2026|15', jaren: '2026', kolommen: 12, info: '4 taken · 1 mijlpaal · 2026 · 1 waarschuwing · 3 buiten de gekozen jaren', lijnen: 0 });
+    assert.equal(await tekst(p, '.tl-rij[data-nr="4"] .tl-buiten'), 'jan – dec 2028 ›');
+    assert.ok((await inSpoor(p, '.tl-rij[data-nr="4"] .tl-buiten'))[1] < 16, 'de periode van een latere taak staat rechts in het spoor');
+    assert.equal(await p.evalJs("document.querySelectorAll('.tl-ruit').length"), 0);
+    assert.equal(await p.evalJs("document.querySelector('.tl-balk[data-nr=\"1\"]').className"), 'tl-balk status-bezig knip-begin knip-einde');
+    assert.deepEqual(await inSpoor(p, '.tl-balk[data-nr="1"]'), [2, 2]);
+    // Midden (apr – sep 2026) staat precies op haar kolommen
+    const kolom = await kolomBreedte(p), midden = await inSpoor(p, '.tl-balk[data-nr="2"]');
+    bijna(midden[0], kolom * 3 + 2, 1, 'het begin van Midden');
+    bijna(midden[1], kolom * 3 + 2, 1, 'het einde van Midden');
+    assert.deepEqual(await namen(p), ['Vroeg', 'Lang', 'Midden', 'Mijlpaal', 'Laat'], 'elke taak houdt haar rij');
+    // een balk die aan beide kanten is afgeknipt, versleep je niet: er verandert niets
+    await sleepMuis(p, '.tl-balk[data-nr="1"]', 'midden', kolom * 2);
+    assert.deepEqual([await werk(p, 'plan.md'), await open(p, 'taakvenster')], [null, false]);
+    // het zoekveld en het filter werken er gewoon naast
+    await kies(p, 'filter-status', 'gepland');
+    assert.deepEqual([await namen(p), (await p.evalJs(JAREN)).info], [['Mijlpaal', 'Laat'], '4 taken · 1 mijlpaal · 2026 · 1 waarschuwing · 3 buiten de gekozen jaren · 2 van 5 getoond']);
+    await klik(p, '#knop-filter-wis');
+    assert.equal((await p.evalJs(JAREN)).van, '2026|2026|15', 'Filter wissen laat de jaren staan');
+    // een ander project heeft zijn eigen jaren; terug bij dit project staat de keuze er nog
+    await klik(p, '.projectknop[data-naam="website.md"]');
+    assert.deepEqual([(await p.evalJs(JAREN)).van, (await p.evalJs(JAREN)).jaren], ['|Automatisch (2026)|13', '2026 2027']);
+    await klik(p, '.projectknop[data-naam="plan.md"]');
+    assert.deepEqual([(await p.evalJs(JAREN)).van, (await p.evalJs(JAREN)).tot, (await p.evalJs(JAREN)).jaren], ['2026|2026|15', '2026|2026|15', '2026']);
+    // het laatste jaar voor het eerste kiezen kan niet: het eerste jaar wint
+    await kies(p, 'periode-tot', '2022');
+    assert.deepEqual([(await p.evalJs(JAREN)).van, (await p.evalJs(JAREN)).tot, (await p.evalJs(JAREN)).jaren], ['2026|2026|15', '2026|2026|15', '2026']);
+    // op papier: de keuzelijsten niet, de gekozen jaren wel
+    await p.cdp('Emulation.setEmulatedMedia', { media: 'print' });
+    assert.deepEqual([await zichtbaar(p, '#periode-van'), (await p.evalJs(JAREN)).jaren, await zichtbaar(p, '.tl-rij[data-nr="4"] .tl-buiten')], [false, '2026', true]);
+    await p.cdp('Emulation.setEmulatedMedia', { media: '' });
+    // Automatisch: alles weer
+    await kies(p, 'periode-van', '');
+    await kies(p, 'periode-tot', '');
+    // (na het wisselen van project kiest de weergave zichzelf weer: vier jaar is kwartalen)
+    assert.deepEqual(await p.evalJs(JAREN), { van: '|Automatisch (2025)|15', tot: '|Automatisch (2028)|15', jaren: '2025 2026 2027 2028', kolommen: 16, info: '4 taken · 1 mijlpaal · 2025 – 2028 · 1 waarschuwing', lijnen: 4 });
+    assert.deepEqual(await p.evalJs('[window.__geschreven.length, Object.keys(window.__map.bestanden).length]'), [0, 2], 'de jaren kiezen schrijft niets');
+  });
+});
+
+test('ruimere jaren: een taak naar een later jaar slepen, en het zichtbare einde van een afgeknipte balk verzetten', { skip: overslaan }, async function () {
+  await metMap({ 'plan.md': JARENPLAN }, async function (p) {
+    // tot en met 2030: zes jaren, dus kwartalen; Laat (2028) vier kwartalen verder is 2029
+    await kies(p, 'periode-tot', '2030');
+    assert.deepEqual([(await p.evalJs(JAREN)).jaren, (await p.evalJs(JAREN)).tot, await p.evalJs("document.getElementById('weergave-kwartalen').getAttribute('aria-pressed')")], ['2025 2026 2027 2028 2029 2030', '2030|2030|15', 'true']);
+    let kolom = await kolomBreedte(p);
+    await p.evalJs("document.querySelector('.tl-balk[data-nr=\"4\"]').scrollIntoView({ block: 'nearest', inline: 'center' }); 0");
+    await sleepMuis(p, '.tl-balk[data-nr="4"]', 'midden', kolom * 4);
+    await p.wachtTot("'plan.md.concept' in window.__map.bestanden");
+    assert.equal(await regel(p, 'plan.md', 'Laat'), '| Laat | 2029-01 | 2029-12 | gepland | Mijlpaal |');
+    // de taken lopen nu tot en met 2029: Automatisch zou dat jaar tonen; de keuze 2030 blijft staan
+    assert.deepEqual([(await p.evalJs(JAREN)).jaren, (await p.evalJs(JAREN)).tot], ['2025 2026 2027 2028 2029 2030', '2030|2030|16']);
+    // vanaf 2026 tot en met 2027, in maanden: van Lang (nov 2025 – feb 2027) is het begin afgeknipt; het einde kan een maand verder
+    await kies(p, 'periode-van', '2026');
+    await kies(p, 'periode-tot', '2027');
+    await klik(p, '#weergave-maanden');
+    kolom = await kolomBreedte(p);
+    await sleepMuis(p, '.tl-balk[data-nr="1"]', 'einde', kolom);
+    await p.wachtTot("window.__map.bestanden['plan.md.concept'].indexOf('| Lang | 2025-11 | 2027-03 |') > 0");
+    assert.equal(await melding(p), 'Einde verzet. Nog niet opgeslagen.');
+    assert.equal(await p.evalJs("document.querySelector('.tl-balk[data-nr=\"1\"]').className"), 'tl-balk status-bezig knip-begin');
+    // het afgeknipte begin vastpakken doet niets
+    const zo = await werk(p, 'plan.md');
+    await sleepMuis(p, '.tl-balk[data-nr="1"]', 'begin', kolom * 2);
+    assert.deepEqual([await werk(p, 'plan.md'), await open(p, 'taakvenster')], [zo, false]);
+    // ongedaan maken zet het einde terug; de gekozen jaren blijven
+    await klik(p, '#knop-ongedaan');
+    await p.wachtTot("window.__map.bestanden['plan.md.concept'].indexOf('| Lang | 2025-11 | 2027-02 |') > 0");
+    assert.equal((await p.evalJs(JAREN)).jaren, '2026 2027');
+  });
+});
+
+test('de jaren kiezen op telefoonbreedte: de keuzelijsten passen in beeld', { skip: overslaan }, async function () {
+  await metMap({ 'plan.md': JARENPLAN }, async function (p) {
+    const maten = await p.evalJs("(function () { const m = function (id) { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), Math.round(b.top)]; }; return { breed: document.documentElement.scrollWidth, van: m('periode-van'), tot: m('periode-tot'), sorteer: m('sorteer') }; })()");
+    assert.equal(maten.breed, 400);
+    assert.ok(maten.van[0] >= 0 && maten.tot[1] <= 400 && maten.van[1] <= maten.tot[0], 'de twee jaren staan naast elkaar in beeld: ' + JSON.stringify(maten));
+    assert.ok(maten.van[2] === maten.tot[2] && maten.van[2] > maten.sorteer[2], 'op een eigen rij onder het filter');
+    await kies(p, 'periode-van', '2028');
+    assert.deepEqual([(await p.evalJs(JAREN)).jaren, await p.evalJs('document.documentElement.scrollWidth')], ['2028', 400]);
+    assert.equal(await tekst(p, '.tl-rij[data-nr="0"] .tl-buiten'), '‹ mrt – jun 2025');
+  }, 400, 800);
+});

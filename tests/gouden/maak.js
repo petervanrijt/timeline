@@ -102,6 +102,18 @@ async function bereken() {
       });
       return { keuzes: [K.tekenFilterStatus(), K.tekenSorteerKeuze(), K.tekenEigenaarKeuze(u, '=Anna'), K.tekenEigenaarKeuze(s, '-'), K.tekenEigenaarKeuze(K.ontleed(ZONDER, 'z.md'), '')], gekozen: K.kiesFilter(u, keuzes['alles samen']), uitkomsten: uit };
     })(),
+    // de jaren kiezen (v12): korter en ruimer dan de taken (2026 en 2027); het model, de HTML, de keuzelijsten en het slepen
+    jaren: (function () {
+      const u = K.ontleed(UITGEBREID, 'kantoor.md'), uit = {};
+      const keuzes = { 'vanaf 2027': { van: '2027' }, 'tot en met 2026': { tot: '2026' }, 'alleen 2027': { van: 2027, tot: 2027 }, 'ruim': { van: 2024, tot: 2029 }, 'omgekeerd': { van: 2028, tot: 2025 }, 'ongeldig': { van: 'x', tot: 1800 } };
+      Object.keys(keuzes).forEach(function (naam) {
+        const m = K.maakModel(u, { vandaag: VANDAAG, periode: keuzes[naam] }), sleep = {};
+        u.taken.forEach(function (t) { ['schuif', 'begin', 'einde'].forEach(function (soort) { [-30, -1, 1, 30].forEach(function (k) { sleep[t.nr + ' ' + soort + ' ' + k] = K.versleep(u, m, t.nr, soort, k); }); }); });
+        uit[naam] = { model: m, html: K.tekenTijdlijn(m), van: K.tekenJaarKeuze(m.periode, 'van'), tot: K.tekenJaarKeuze(m.periode, 'tot'), versleep: sleep };
+      });
+      uit.leeg = K.kiesJaren(K.ontleed(ZONDER, 'z.md'), VANDAAG, { van: 2030 });
+      return uit;
+    })(),
     // slepen (v10): elke taak van het voorbeeld, elke soort, een paar afstanden, in beide weergaven
     versleep: (function () {
       const u = K.ontleed(UITGEBREID, 'kantoor.md'), uit = {};

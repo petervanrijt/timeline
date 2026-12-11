@@ -1059,6 +1059,114 @@ test('filteren en sorteren met fasen: de fasen blijven op hun plaats, een fase z
   assert.deepEqual(om.rijen.map(function (r) { return soorten(r).join(' '); }), ['stomp onder door!', 'boven recht stomp! onder! door!', 'in-boven! stomp onder door!', 'boven terug stomp! boven!', '', 'onder! terug!']);
 });
 
+/* ---- de jaren kiezen (v12): vanzelf de jaren van de taken, of de jaren die de gebruiker kiest ---- */
+const JAREN = '# Plan\n\n| Taak | Begin | Einde | Status | Na |\n| --- | --- | --- | --- | --- |\n' +
+  '| Vroeg | 2025-03 | 2025-06 | klaar | |\n| Lang | 2025-11 | 2027-02 | bezig | Vroeg |\n| Midden | 2026-04 | 2026-09 | gepland | Lang |\n| Mijlpaal | 2027-Q3 | | gepland | Midden |\n| Laat | 2028-01 | 2028-12 | gepland | Mijlpaal |\n';
+function metJaren(periode, weergave) { return K.maakModel(K.ontleed(JAREN, 'plan.md'), { weergave: weergave || 'maanden', vandaag: BUITEN, periode: periode }); }
+
+test('kiesJaren: zonder keuze de jaren van de taken; een keuze geldt als ze kan, en de andere kant schuift zo nodig mee', function () {
+  const p = K.ontleed(JAREN, 'plan.md'), kies = function (k) { const j = K.kiesJaren(p, BUITEN, k); return [j.van, j.tot, j.eerste, j.laatste]; };
+  assert.deepEqual(K.kiesJaren(p, BUITEN, null), { van: null, tot: null, eerste: 2025, laatste: 2028, autoVan: 2025, autoTot: 2028, min: 2020, max: 2033 });
+  assert.deepEqual(kies({ van: '', tot: '' }), [null, null, 2025, 2028]);
+  assert.deepEqual(kies({ van: '2026', tot: '2026' }), [2026, 2026, 2026, 2026]);
+  assert.deepEqual(kies({ van: 2027 }), [2027, null, 2027, 2028]);
+  assert.deepEqual(kies({ tot: '2026' }), [null, 2026, 2025, 2026]);
+  assert.deepEqual(kies({ van: 2021, tot: 2033 }), [2021, 2033, 2021, 2033], 'ruimer dan de taken, tot vijf jaar ervoor en erna');
+  assert.deepEqual(kies({ van: 2027, tot: 2026 }), [2027, 2027, 2027, 2027], 'het laatste jaar ligt nooit voor het eerste');
+  assert.deepEqual(kies({ van: 2031 }), [2031, null, 2031, 2031], 'voorbij het laatste jaar van de taken: het einde schuift mee');
+  assert.deepEqual(kies({ tot: 2021 }), [null, 2021, 2021, 2021]);
+  // wat geen jaar is of niet te kiezen valt, telt als automatisch
+  ['26', 'abcd', '2026x', 2019, 2034, 2026.5, {}, [], true, '0x7EA', ' 2026', -2026, Infinity, NaN].forEach(function (x) {
+    assert.deepEqual(kies({ van: x, tot: x }), [null, null, 2025, 2028], String(x));
+  });
+  // zonder taken: het jaar van vandaag; de grenzen van de kalender van de pagina (1900 tot en met 2200)
+  assert.deepEqual(K.kiesJaren(K.ontleed('# Leeg\n', 'leeg.md'), BUITEN, { van: 2030 }), { van: 2030, tot: null, eerste: 2030, laatste: 2030, autoVan: 2026, autoTot: 2026, min: 2021, max: 2031 });
+  const oud = K.kiesJaren(K.ontleed('# Oud\n\n| Taak | Begin | Einde |\n| --- | --- | --- |\n| Eeuw | 1900-01 | 2200-12 |\n', 'oud.md'), BUITEN, { van: 1899, tot: 2201 });
+  assert.deepEqual([oud.min, oud.max, oud.van, oud.tot, oud.eerste, oud.laatste], [1900, 2200, null, null, 1900, 2200]);
+  // de keuzelijsten
+  const auto = K.kiesJaren(p, BUITEN, null), gekozen = K.kiesJaren(p, BUITEN, { van: 2031 });
+  assert.match(K.tekenJaarKeuze(auto, 'van'), /^<option value="" selected>Automatisch \(2025\)<\/option><option value="2020">2020<\/option>.*<option value="2033">2033<\/option>$/);
+  assert.equal((K.tekenJaarKeuze(auto, 'tot').match(/<option/g) || []).length, 15);
+  assert.match(K.tekenJaarKeuze(auto, 'tot'), /^<option value="" selected>Automatisch \(2028\)<\/option>/);
+  assert.ok(!/ selected>20/.test(K.tekenJaarKeuze(auto, 'van')));
+  assert.match(K.tekenJaarKeuze(gekozen, 'van'), /^<option value="">Automatisch \(2025\)<\/option>.*<option value="2031" selected>2031<\/option>/, 'naast een gekozen jaar staat wat automatisch zou zijn');
+  assert.match(K.tekenJaarKeuze(gekozen, 'tot'), /^<option value="" selected>Automatisch \(2031\)<\/option>/, 'de kant die meeschuift zegt welk jaar het is geworden');
+});
+
+test('gekozen jaren: een taak die er deels buiten valt is afgeknipt, een taak die er helemaal buiten valt heeft geen balk', function () {
+  const alles = metJaren(null);
+  assert.deepEqual([alles.start, alles.eind, alles.jaren, alles.rijen.map(function (r) { return r.knip; })], [2025 * 12, 2028 * 12 + 11, [2025, 2026, 2027, 2028], ['', '', '', '', '']]);
+  assert.ok(!/buiten/.test(alles.samenvatting) && !/knip-|tl-buiten/.test(K.tekenTijdlijn(alles)));
+  // alleen 2026
+  const m = metJaren({ van: '2026', tot: '2026' }), h = K.tekenTijdlijn(m);
+  assert.deepEqual([m.start, m.eind, m.jaren, m.kolommen.length], [2026 * 12, 2026 * 12 + 11, [2026], 12]);
+  assert.deepEqual(m.periode, { van: 2026, tot: 2026, eerste: 2026, laatste: 2026, autoVan: 2025, autoTot: 2028, min: 2020, max: 2033 });
+  assert.deepEqual(m.rijen.map(function (r) { return [r.naam, r.knip, r.links, r.breedte]; }), [['Vroeg', 'eerder', 0, 0], ['Lang', 'beide', 0, 100], ['Midden', '', 25, 50], ['Mijlpaal', 'later', 0, 0], ['Laat', 'later', 0, 0]]);
+  assert.equal(m.samenvatting, '4 taken · 1 mijlpaal · 2026 · 1 te laat · 1 waarschuwing · 3 buiten de gekozen jaren');
+  assert.ok(m.vandaag > 80 && m.vandaag < 100, 'vandaag (29 november 2026) staat in het jaar: ' + m.vandaag);
+  assert.match(h, /<span class="tl-buiten tl-eerder" title="Vroeg\nmrt – jun 2025\nKlaar">‹ mrt – jun 2025<\/span>/);
+  assert.match(h, /<span class="tl-buiten tl-later" title="Laat\njan – dec 2028\nGepland\nNa: Mijlpaal">jan – dec 2028 ›<\/span>/);
+  assert.match(h, /<span class="tl-buiten tl-later" title="Mijlpaal\nMijlpaal: Q3 2027\nGepland\nNa: Midden">Q3 2027 ›<\/span>/);
+  assert.match(h, /<div class="tl-balk status-bezig knip-begin knip-einde" data-act="taak-bewerk" data-nr="1" style="left:calc\(0% \+ 2px\);width:calc\(100% - 4px\)"/);
+  assert.match(h, /<div class="tl-balk status-gepland laat" data-act="taak-bewerk" data-nr="2" style="left:calc\(25% \+ 2px\);width:calc\(50% - 4px\)"/);
+  assert.equal((h.match(/class="tl-ruit/g) || []).length, 0, 'de mijlpaal buiten de jaren heeft geen ruit');
+  assert.equal((h.match(/class="tl-rij/g) || []).length, 5, 'elke taak houdt haar rij');
+  assert.deepEqual(m.rijen.map(function (r) { return r.lijnen.length; }), [0, 0, 0, 0, 0], 'geen lijn van of naar een taak buiten beeld, en niet vanaf een afgeknipt einde');
+  assert.equal(m.rijen[2].waarschuwing !== '', true, 'de waarschuwing zelf blijft');
+  // 2026 en 2027: Lang is alleen aan het begin afgeknipt; de lijnen naar Midden en naar de mijlpaal lopen weer
+  const twee = metJaren({ van: 2026, tot: 2027 });
+  assert.deepEqual(twee.rijen.map(function (r) { return [r.knip, r.links, r.breedte, soorten(r).length > 0]; }), [['eerder', 0, 0, false], ['begin', 0, 58.3333, true], ['', 12.5, 25, true], ['', 75, 12.5, true], ['later', 0, 0, false]]);
+  assert.equal(twee.rijen[3].midden, 81.25, 'de mijlpaal staat midden in Q3 2027');
+  assert.match(K.tekenTijdlijn(twee), /class="tl-balk status-bezig knip-begin" data-act="taak-bewerk" data-nr="1"/);
+  // alleen het einde afgeknipt; vandaag buiten de jaren
+  const begin = metJaren({ tot: 2025 });
+  assert.deepEqual(begin.rijen.map(function (r) { return r.knip; }), ['', 'einde', 'later', 'later', 'later']);
+  assert.match(K.tekenTijdlijn(begin), /class="tl-balk status-bezig knip-einde" data-act="taak-bewerk" data-nr="1" style="left:calc\(83\.3333% \+ 2px\);width:calc\(16\.6667% - 4px\)"/);
+  assert.equal(begin.vandaag, null);
+  // ruimer dan de taken: alles past, en de weergave kiest zichzelf (meer dan 24 maanden: kwartalen)
+  const ruim = K.maakModel(K.ontleed(JAREN, 'plan.md'), { vandaag: BUITEN, periode: { van: 2024, tot: 2030 } });
+  assert.deepEqual([ruim.jaren.length, ruim.weergave, ruim.kolommen.length, ruim.rijen.map(function (r) { return r.knip; }).join('')], [7, 'kwartalen', 28, '']);
+  assert.equal(K.maakModel(K.ontleed(JAREN, 'plan.md'), { vandaag: BUITEN, periode: { van: 2026, tot: 2027 } }).weergave, 'maanden', 'twee jaar: maanden');
+  // zoeken en sorteren werken op alle taken, ook die buiten de jaren
+  const zoek = K.maakModel(K.ontleed(JAREN, 'plan.md'), { weergave: 'maanden', vandaag: BUITEN, periode: { van: 2026, tot: 2026 }, filter: { zoek: '2028', sorteer: 'begin' } });
+  assert.deepEqual([zoek.toon, zoek.samenvatting], [[4], '4 taken · 1 mijlpaal · 2026 · 1 te laat · 1 waarschuwing · 3 buiten de gekozen jaren · 1 van 5 getoond · gesorteerd op begin']);
+  // een fase die helemaal buiten de jaren valt heeft geen balk in haar kop; haar taken staan er nog
+  const fasen = K.maakModel(K.ontleed(FASEN, 'plan.md'), { weergave: 'kwartalen', vandaag: BUITEN, periode: { van: 2028, tot: 2028 } }), hf = K.tekenTijdlijn(fasen);
+  assert.deepEqual(fasen.fasen.map(function (f) { return [f.periode !== '', f.breedte]; }), [[true, 0], [true, 0], [true, 0]]);
+  assert.ok(hf.indexOf('tl-fasebalk') < 0 && (hf.match(/tl-buiten tl-eerder/g) || []).length === 4);
+  const half = K.maakModel(K.ontleed(FASEN.replace('| Bouwen | 2027-04 | 2027-09 |', '| Bouwen | 2027-04 | 2028-06 |'), 'plan.md'), { weergave: 'kwartalen', vandaag: BUITEN, periode: { van: 2028 } });
+  assert.deepEqual(half.fasen.map(function (f) { return [f.naam, f.links, f.breedte]; }), [['Voorbereiding', 0, 0], ['Uitvoering', 0, 50], ['', 0, 0]], 'de balk van een fase is afgeknipt op de jaren');
+});
+
+test('slepen met gekozen jaren: binnen de jaren die je ziet (ook voorbij de jaren van de taken); een afgeknipte kant sleep je niet', function () {
+  const p = K.ontleed(JAREN, 'plan.md'), sleepIn = function (periode, weergave, nr, soort, k) { return kort(K.versleep(p, K.maakModel(p, { weergave: weergave, vandaag: BUITEN, periode: periode }), nr, soort, k)); };
+  // ruimer: Laat (2028) kan naar 2029 en 2030, en niet verder
+  assert.equal(sleepIn(null, 'maanden', 4, 'schuif', 12), null, 'zonder keuze houdt de tijdlijn op bij 2028');
+  assert.equal(sleepIn({ tot: 2030 }, 'maanden', 4, 'schuif', 12), '2029-01 2029-12');
+  assert.equal(sleepIn({ tot: 2030 }, 'kwartalen', 4, 'schuif', 100), '2030-01 2030-12');
+  assert.equal(sleepIn({ van: 2023 }, 'maanden', 0, 'schuif', -100), '2023-01 2023-04');
+  assert.equal(sleepIn({ tot: 2030 }, 'maanden', 4, 'einde', 14), '2028-01 2030-02');
+  // Lang (nov 2025 – feb 2027) in 2026 en 2027: het begin is afgeknipt. Het einde kan, het begin en de hele balk niet
+  assert.equal(sleepIn({ van: 2026, tot: 2027 }, 'maanden', 1, 'schuif', 2), null);
+  assert.equal(sleepIn({ van: 2026, tot: 2027 }, 'maanden', 1, 'begin', 2), null);
+  assert.equal(sleepIn({ van: 2026, tot: 2027 }, 'maanden', 1, 'einde', 1), '2025-11 2027-03');
+  assert.equal(sleepIn({ van: 2026, tot: 2027 }, 'maanden', 1, 'einde', -100), '2025-11 2026-01', 'het einde gaat niet verder terug dan de eerste kolom die je ziet');
+  assert.equal(sleepIn({ van: 2026, tot: 2027 }, 'kwartalen', 1, 'einde', -100), '2025-11 2026-03');
+  const u = K.versleep(p, metJaren({ van: 2026, tot: 2027 }), 1, 'einde', 1);
+  assert.equal(u.stijl, 'left:calc(0% + 2px);width:calc(62.5% - 4px)', 'de balk blijft afgeknipt op het eerste jaar');
+  // alleen het einde afgeknipt: het begin kan, tot de laatste kolom die je ziet
+  assert.equal(sleepIn({ tot: 2026 }, 'maanden', 1, 'einde', -1), null);
+  assert.equal(sleepIn({ tot: 2026 }, 'maanden', 1, 'schuif', -1), null);
+  assert.equal(sleepIn({ tot: 2026 }, 'maanden', 1, 'begin', 3), '2026-02 2027-02');
+  assert.equal(sleepIn({ tot: 2026 }, 'maanden', 1, 'begin', 100), '2026-12 2027-02');
+  // aan beide kanten afgeknipt, of helemaal buiten de jaren: niets
+  ['schuif', 'begin', 'einde'].forEach(function (soort) {
+    assert.equal(sleepIn({ van: 2026, tot: 2026 }, 'maanden', 1, soort, 1), null, 'Lang ' + soort);
+    assert.equal(sleepIn({ van: 2026, tot: 2026 }, 'maanden', 0, soort, 1), null, 'Vroeg ' + soort);
+    assert.equal(sleepIn({ van: 2026, tot: 2026 }, 'maanden', 4, soort, -1), null, 'Laat ' + soort);
+  });
+});
+
 // Grote en rare invoer: een regel van 10.000 tekens en 10.000 regels mogen de ontleder niet laten vastlopen.
 function binnen(ms, naam, f) {
   const start = process.hrtime.bigint();
