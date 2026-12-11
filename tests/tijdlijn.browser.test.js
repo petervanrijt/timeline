@@ -748,3 +748,179 @@ test('een mijlpaal maken in het taakvenster, openen via de ruit, en er weer een 
     assert.equal(await tekst(p, '#taak-fout'), 'Vul bij het begin een jaar in tussen 1900 en 2200.');
   });
 });
+
+/* ---- fasen (v5) ---- */
+const KOP7 = '| Taak | Begin | Einde | Status | Eigenaar | Toelichting | Fase |\n| --- | --- | --- | --- | --- | --- | --- |\n';
+const FASEN = '# Verbouwing\n\n' + KOP7 + '| Zoeken | 2027-01 | 2027-02 | klaar | Anna | | Voorbereiding |\n| Bouwen | 2027-04 | 2027-09 | bezig | Bram | | Uitvoering |\n| Los | 2027-03 | 2027-03 | gepland | | | |\n| Contract | 2027-03 | | gepland | Anna | | Voorbereiding |\n';
+// de rijen van de tijdlijn in de volgorde van het scherm, met de koppen van de fasen
+const RIJEN = `(function () {
+  const r = function (e) { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; };
+  return {
+    rijen: Array.from(document.querySelectorAll('.tl-rij')).map(function (e) {
+      const fase = e.classList.contains('tl-fase'), knop = e.querySelector(fase ? '.tl-fasenaam' : '.tl-taak'), balk = e.querySelector('.tl-fasebalk'), tel = e.querySelector('.tl-fasetel'), pen = e.querySelector('.tl-fasepen');
+      return {
+        fase: fase, naam: knop.textContent, open: fase ? knop.getAttribute('aria-expanded') : null, hoog: e.getBoundingClientRect().height, vak: r(e),
+        naamVak: r(e.querySelector('.tl-naam')), knop: r(knop), tel: tel ? tel.textContent : null, telVak: tel ? r(tel) : null, pen: pen ? r(pen) : null, penZichtbaar: pen ? pen.getClientRects().length > 0 : null,
+        balk: balk ? r(balk) : null, grond: getComputedStyle(e.querySelector('.tl-naam')).backgroundColor, spoorGrond: getComputedStyle(e.querySelector('.tl-spoor')).backgroundColor,
+        druk: getComputedStyle(e.querySelector('.tl-naam')).printColorAdjust
+      };
+    }),
+    kolommen: Array.from(document.querySelectorAll('.tl-kolom')).map(r),
+    paginaBreder: document.documentElement.scrollWidth - window.innerWidth
+  };
+})()`;
+const rijNamen = function (m) { return m.rijen.map(function (x) { return (x.fase ? '[' + x.naam + (x.open === 'false' ? ' dicht' : '') + '] ' + x.tel : x.naam); }); };
+const kiesStijl = function (p, sleutel) { return p.evalJs('(function () { const s = document.getElementById("stijl"); s.value = ' + q(sleutel) + '; s.dispatchEvent(new Event("change", { bubbles: true })); return 0; })()'); };
+
+test('fasen: een kop per fase met haar taken eronder en een balk over de hele fase', { skip: overslaan }, async function () {
+  await metMap({ 'verbouwing.md': FASEN }, async function (p) {
+    let m = await p.evalJs(RIJEN);
+    assert.deepEqual(rijNamen(m), ['[Voorbereiding] 2 taken', 'Zoeken', 'Contract', '[Uitvoering] 1 taak', 'Bouwen', '[Zonder fase] 1 taak', 'Los']);
+    assert.equal(await tekst(p, '#project-info'), '3 taken · 1 mijlpaal · 2027');
+    const koppen = m.rijen.filter(function (x) { return x.fase; }), taken = m.rijen.filter(function (x) { return !x.fase; });
+    koppen.forEach(function (k) {
+      bijna(k.hoog, 37, 1, 'de kop van ' + k.naam + ' is lager dan een taak (55 px)');
+      assert.equal(k.grond, 'rgb(238, 242, 246)', 'de kop heeft een eigen achtergrond');
+      assert.equal(k.spoorGrond, 'rgb(238, 242, 246)');
+      assert.ok(k.knop[0] >= k.naamVak[0] && k.telVak[1] <= k.naamVak[1], 'naam en aantal passen in de kolom met namen');
+      assert.ok(k.balk[2] > k.vak[2] && k.balk[3] < k.vak[3], 'de balk ligt in de kop');
+      bijna(k.balk[3] - k.balk[2], 8, 0.5, 'de balk van een fase is dun');
+    });
+    taken.forEach(function (t) { assert.equal(t.grond, 'rgb(255, 255, 255)'); assert.ok(t.hoog >= 55, 'een taak is hoger dan de kop van een fase'); });
+    // Voorbereiding: januari t/m maart (de mijlpaal in maart telt mee); Uitvoering: april t/m september; Zonder fase: maart
+    [[0, 2], [3, 8], [2, 2]].forEach(function (span, i) {
+      bijna(koppen[i].balk[0], m.kolommen[span[0]][0] + 2, 1, 'fasebalk ' + i + ' links');
+      bijna(koppen[i].balk[1], m.kolommen[span[1]][1] - 2, 1, 'fasebalk ' + i + ' rechts');
+    });
+    assert.deepEqual(koppen.map(function (k) { return k.penZichtbaar; }), [true, true, null], 'Zonder fase is geen echte fase: geen potlood');
+    assert.equal(await p.evalJs("document.querySelector('.tl-fasebalk').title"), 'Voorbereiding\njan – mrt 2027\n2 taken');
+    assert.equal(m.paginaBreder <= 0, true);
+    // Compact: een lagere kop, alles op één regel
+    await kiesStijl(p, 'compact');
+    m = await p.evalJs(RIJEN);
+    m.rijen.filter(function (x) { return x.fase; }).forEach(function (k) { bijna(k.hoog, 27, 1, 'de kop van ' + k.naam + ' in Compact'); assert.ok(k.telVak[1] <= k.naamVak[1]); });
+    // op papier: de kop houdt zijn achtergrond, het potlood is weg
+    await p.cdp('Emulation.setEmulatedMedia', { media: 'print' });
+    m = await p.evalJs(RIJEN);
+    assert.deepEqual(m.rijen.filter(function (x) { return x.fase; }).map(function (k) { return [k.druk, k.penZichtbaar]; }), [['exact', false], ['exact', false], ['exact', null]]);
+    assert.equal(await p.evalJs("getComputedStyle(document.querySelector('.tl-fasebalk')).printColorAdjust"), 'exact');
+    await p.cdp('Emulation.setEmulatedMedia', { media: '' });
+  });
+});
+
+test('fasen: in- en uitklappen verandert alleen de pagina, per project, en blijft bij een wijziging', { skip: overslaan }, async function () {
+  await metMap({ 'verbouwing.md': FASEN, 'website.md': WEBSITE }, async function (p) {
+    await klik(p, '.tl-fasenaam[data-fase="Voorbereiding"]');
+    assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Voorbereiding dicht] 2 taken', '[Uitvoering] 1 taak', 'Bouwen', '[Zonder fase] 1 taak', 'Los']);
+    assert.equal(await p.evalJs("document.querySelector('.tl-fasenaam').title"), 'Fase uitklappen');
+    assert.equal(await p.evalJs("document.querySelectorAll('.tl-fasebalk').length"), 3, 'de balk van de ingeklapte fase blijft staan');
+    assert.equal(await p.evalJs("document.getElementById('knop-opslaan').disabled"), true, 'inklappen is geen wijziging');
+    assert.deepEqual(await p.evalJs('window.__geschreven'), []);
+    await klik(p, '.tl-fasenaam[data-fase=""]');
+    assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Voorbereiding dicht] 2 taken', '[Uitvoering] 1 taak', 'Bouwen', '[Zonder fase dicht] 1 taak']);
+    // een andere weergave, een wijziging en een ander project: de fasen blijven zoals ze stonden
+    await klik(p, '#weergave-kwartalen');
+    await klik(p, '.tl-taak[data-nr="1"]');
+    await vulTaak(p, { status: 'klaar' });
+    await p.wachtTot("!document.getElementById('knop-opslaan').disabled");
+    assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Voorbereiding dicht] 2 taken', '[Uitvoering] 1 taak', 'Bouwen', '[Zonder fase dicht] 1 taak']);
+    await klik(p, '#projecten [data-naam="website.md"]');
+    assert.equal(await p.evalJs("document.querySelectorAll('.tl-fase').length"), 0, 'een project zonder fasen heeft geen koppen');
+    assert.deepEqual(await namen(p), ['Ontwerp', 'Bouw', 'Livegang']);
+    await klik(p, '#projecten [data-naam="verbouwing.md"]');
+    assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Voorbereiding dicht] 2 taken', '[Uitvoering] 1 taak', 'Bouwen', '[Zonder fase dicht] 1 taak']);
+    await klik(p, '.tl-fasenaam[data-fase="Voorbereiding"]');
+    assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Voorbereiding] 2 taken', 'Zoeken', 'Contract', '[Uitvoering] 1 taak', 'Bouwen', '[Zonder fase dicht] 1 taak']);
+    // met het toetsenbord: de naam van een fase is een knop
+    await p.evalJs("document.querySelector('.tl-fasenaam[data-fase=\"Uitvoering\"]').focus(); 0");
+    await p.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+    await p.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await p.wachtTot("document.querySelector('.tl-fasenaam[data-fase=\"Uitvoering\"]').getAttribute('aria-expanded') === 'false'");
+  });
+});
+
+test('fasen: een taak in een fase zetten via het taakvenster; de kolom Fase komt er pas bij als ze nodig is', { skip: overslaan }, async function () {
+  await metMap({ 'verbouwing.md': FASEN, 'website.md': WEBSITE }, async function (p) {
+    await klik(p, '#knop-taak-nieuw');
+    assert.equal(await p.evalJs("document.getElementById('taak-fase').value + '|' + document.getElementById('taak-fase').getAttribute('list')"), '|fasen');
+    assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('#fasen option')).map(function (o) { return o.value; })"), ['Voorbereiding', 'Uitvoering'], 'de fasen die er al zijn, als voorstel');
+    await vulTaak(p, { naam: 'Schilderen', 'begin-deel': '10', 'begin-jaar': '2027', 'einde-deel': '11', 'einde-jaar': '2027', fase: '  Afwerking ' });
+    await p.wachtTot("document.querySelectorAll('.tl-fase').length === 4");
+    assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Voorbereiding] 2 taken', 'Zoeken', 'Contract', '[Uitvoering] 1 taak', 'Bouwen', '[Zonder fase] 1 taak', 'Los', '[Afwerking] 1 taak', 'Schilderen']);
+    // een bestaande taak naar een andere fase, en een taak uit haar fase
+    await klik(p, '.tl-taak[data-nr="2"]');
+    assert.equal(await p.evalJs("document.getElementById('taak-fase').value"), '');
+    await vulTaak(p, { fase: 'Uitvoering' });
+    await klik(p, '.tl-taak[data-nr="0"]');
+    assert.equal(await p.evalJs("document.getElementById('taak-fase').value"), 'Voorbereiding');
+    await vulTaak(p, { fase: '' });
+    await p.wachtTot("document.querySelector('.tl-rij').textContent.indexOf('Zonder fase') === 0");
+    assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Zonder fase] 1 taak', 'Zoeken', '[Uitvoering] 2 taken', 'Bouwen', 'Los', '[Voorbereiding] 1 taak', 'Contract', '[Afwerking] 1 taak', 'Schilderen']);
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('knop-opslaan').disabled");
+    assert.equal(await bestand(p, 'verbouwing.md'), '# Verbouwing\n\n' + KOP7 + '| Zoeken | 2027-01 | 2027-02 | klaar | Anna | | |\n| Bouwen | 2027-04 | 2027-09 | bezig | Bram | | Uitvoering |\n| Los | 2027-03 | 2027-03 | gepland | | | Uitvoering |\n| Contract | 2027-03 | | gepland | Anna | | Voorbereiding |\n| Schilderen | 2027-10 | 2027-11 | gepland | | | Afwerking |\n');
+    // een project zonder de kolom Fase: zonder fase blijft de tabel zoals ze was, met een fase komt de kolom erbij
+    await klik(p, '#projecten [data-naam="website.md"]');
+    await klik(p, '.tl-taak[data-nr="2"]');
+    assert.deepEqual(await p.evalJs("Array.from(document.querySelectorAll('#fasen option')).map(function (o) { return o.value; })"), []);
+    await vulTaak(p, { fase: 'Afronding' });
+    await p.wachtTot("document.querySelectorAll('.tl-fase').length === 2");
+    assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Zonder fase] 2 taken', 'Ontwerp', 'Bouw', '[Afronding] 1 taak', 'Livegang']);
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('knop-opslaan').disabled");
+    assert.equal(await bestand(p, 'website.md'), WEBSITE.replace(KOP, KOP7).replace('| Livegang | 2027-07 | 2027-07 | klaar | | |', '| Livegang | 2027-07 | 2027-07 | klaar | | | Afronding |'), 'alleen de kop, de scheidingsregel en de regel van de taak veranderen');
+  });
+});
+
+test('fasen: een fase hernoemen met het potlood, voor al haar taken tegelijk', { skip: overslaan }, async function () {
+  await metMap({ 'verbouwing.md': FASEN }, async function (p) {
+    await klik(p, '.tl-fasenaam[data-fase="Voorbereiding"]');
+    await klik(p, '.tl-fasepen[data-fase="Voorbereiding"]');
+    assert.equal(await open(p, 'fasevenster'), true);
+    assert.equal(await tekst(p, '#fasevenster-titel'), 'Fase hernoemen');
+    assert.equal(await p.evalJs("document.activeElement.id + '|' + document.getElementById('fase-naam').value"), 'fase-naam|Voorbereiding');
+    // een lege naam houdt het venster open
+    await p.evalJs("document.getElementById('fase-naam').value = '   '; document.querySelector('#fasevenster form').requestSubmit(); 0");
+    assert.equal(await tekst(p, '#fase-fout'), 'Geef de fase een naam.');
+    assert.equal(await open(p, 'fasevenster'), true);
+    // Escape sluit zonder iets te wijzigen
+    await escape(p);
+    await p.wachtTot("!document.getElementById('fasevenster').open");
+    assert.equal(await p.evalJs("document.getElementById('knop-opslaan').disabled"), true);
+    await klik(p, '.tl-fasepen[data-fase="Voorbereiding"]');
+    assert.equal(await tekst(p, '#fase-fout'), '', 'de melding van de vorige keer is weg');
+    await p.evalJs("document.getElementById('fase-naam').value = ' Fase 1: <b>start</b> '; document.querySelector('#fasevenster form').requestSubmit(); 0");
+    await p.wachtTot("!document.getElementById('fasevenster').open && !document.getElementById('knop-opslaan').disabled");
+    assert.equal(await melding(p), 'Fase hernoemd. Nog niet opgeslagen.');
+    assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Fase 1: <b>start</b> dicht] 2 taken', '[Uitvoering] 1 taak', 'Bouwen', '[Zonder fase] 1 taak', 'Los'], 'de ingeklapte fase blijft ingeklapt onder haar nieuwe naam, en de naam blijft tekst');
+    assert.equal(await p.evalJs("document.querySelectorAll('.tl b').length"), 0);
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('knop-opslaan').disabled");
+    assert.equal(await bestand(p, 'verbouwing.md'), FASEN.replace(/\| Voorbereiding \|/g, '| Fase 1: <b>start</b> |'));
+    // dezelfde naam opnieuw: er verandert niets
+    await klik(p, '.tl-fasepen[data-fase="Uitvoering"]');
+    await p.evalJs("document.querySelector('#fasevenster form').requestSubmit(); 0");
+    await p.wachtTot("!document.getElementById('fasevenster').open");
+    assert.equal(await p.evalJs("document.getElementById('knop-opslaan').disabled"), true);
+  });
+});
+
+test('fasen op telefoonbreedte: de kop past in de smalle kolom met namen', { skip: overslaan }, async function () {
+  await metMap({ 'verbouwing.md': FASEN.replace(/Voorbereiding/g, 'Voorbereiding en vergunningen aanvragen') }, async function (p) {
+    for (const stijl of ['standaard', 'compact']) {
+      await kiesStijl(p, stijl);
+      const m = await p.evalJs(RIJEN);
+      assert.equal(m.paginaBreder <= 0, true, stijl + ': de pagina schuift niet opzij');
+      m.rijen.filter(function (x) { return x.fase; }).forEach(function (k) {
+        bijna(k.naamVak[1] - k.naamVak[0], stijl === 'compact' ? 150 : 170, 1, stijl + ': de kolom met namen');
+        // op een smal scherm staat het aantal taken er niet bij: de ruimte is voor de naam
+        assert.deepEqual(k.telVak, [0, 0, 0, 0], stijl + ': het aantal taken is verborgen');
+        assert.ok(k.knop[0] >= k.naamVak[0] && k.knop[1] <= (k.pen || k.naamVak)[k.pen ? 0 : 1] + 0.5, stijl + ': de naam van ' + k.naam + ' loopt niet over het potlood');
+        if (k.pen) assert.ok(k.pen[1] <= k.naamVak[1], stijl + ': het potlood past in de kolom');
+        assert.ok(k.knop[1] - k.knop[0] >= 75, stijl + ': er blijft naam over om te lezen en op te klikken');
+      });
+    }
+    await klik(p, '.tl-fasepen');
+    assert.equal(await p.evalJs("(function () { const b = document.getElementById('fasevenster').getBoundingClientRect(); return b.left >= 0 && b.right <= window.innerWidth; })()"), true, 'het venster past op het scherm');
+  }, 400, 800);
+});

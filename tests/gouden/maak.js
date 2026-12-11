@@ -28,16 +28,19 @@ const PROJECT = [
 ].join('\n');
 const ANDERS = '﻿# Andere volgorde\r\n\r\n| Prio | Einde | Taak | Begin |\r\n|:--|--:|:-:|---|\r\n| 1 | 2027-06 | Een | 2027-04 | extra |\r\n| 2 | 2027-Q4 | Twee | 2027-Q3\r\n\r\nslot\r\n';
 const ZONDER = '# Zonder tabel\n\nAlleen tekst.';
-// alles wat er na v3 bij is gekomen: mijlpalen (v4: een begin en een leeg einde)
+// alles wat er na v3 bij is gekomen: mijlpalen (v4: een begin en een leeg einde) en fasen (v5: de kolom Fase; de taken van
+// een fase hoeven in het bestand niet bij elkaar te staan)
 const UITGEBREID = [
   '# Kantoor verhuizen', '',
-  '| Taak | Begin | Einde | Status | Eigenaar | Toelichting |',
-  '| --- | --- | --- | --- | --- | --- |',
-  '| Locatie kiezen | 2026-09 | 2026-11 | klaar | Anna | |',
-  '| Besluit directie | 2026-12 | | klaar | Anna | Een mijlpaal in een maand |',
-  '| Verbouwing | 2027-Q1 | 2027-Q2 | bezig | Dirk | |',
-  '| Oplevering | 2027-Q3 |  | gepland | | Een mijlpaal in een kwartaal |',
-  '| Zonder begin | | | gepland | | Geen begin en geen einde |',
+  '| Taak | Begin | Einde | Status | Eigenaar | Toelichting | Fase |',
+  '| --- | --- | --- | --- | --- | --- | --- |',
+  '| Locatie kiezen | 2026-09 | 2026-11 | klaar | Anna | | Voorbereiding |',
+  '| Besluit directie | 2026-12 | | klaar | Anna | Een mijlpaal in een maand | Voorbereiding |',
+  '| Verbouwing | 2027-Q1 | 2027-Q2 | bezig | Dirk | | Uitvoering <b> |',
+  '| Communicatie | 2026-10 | 2027-09 | bezig | Emre | Zonder fase | |',
+  '| Oplevering | 2027-Q3 |  | gepland | | Een mijlpaal in een kwartaal | Uitvoering <b> |',
+  '| Huurcontract | 2026-11 | 2027-01 | bezig | Bram | Staat los van de andere taken van haar fase | Voorbereiding |',
+  '| Zonder begin | | | gepland | | Geen begin en geen einde | Uitvoering <b> |',
   ''
 ].join('\n');
 const MIJLPAAL = { naam: 'Sleuteloverdracht', begin: '2027-10', einde: '', status: 'gepland', eigenaar: 'Anna', toelichting: '' };
@@ -60,7 +63,8 @@ async function bereken() {
     stijlen: { keuze: K.tekenStijlKeuze(), gekozen: ['standaard', 'compact', 'onbekend', null].map(function (s) { return K.kiesStijl(s); }) },
     uitgebreid: (function () {
       const u = K.ontleed(UITGEBREID, 'kantoor.md'), um = K.maakModel(u, { weergave: 'maanden', vandaag: VANDAAG }), uk = K.maakModel(u, { weergave: 'kwartalen', vandaag: VANDAAG });
-      return { ontleed: u, maanden: um, kwartalen: uk, htmlMaanden: K.tekenTijdlijn(um), htmlKwartalen: K.tekenTijdlijn(uk) };
+      const dicht = K.maakModel(u, { weergave: 'kwartalen', vandaag: VANDAAG, dicht: ['Voorbereiding', '', 'bestaat niet'] });
+      return { ontleed: u, maanden: um, kwartalen: uk, htmlMaanden: K.tekenTijdlijn(um), htmlKwartalen: K.tekenTijdlijn(uk), fasen: K.faseNamen(u), fasenDicht: dicht.fasen, htmlDicht: K.tekenTijdlijn(dicht), faseKeuze: K.tekenFaseKeuze(K.faseNamen(u)) };
     })(),
     projecten: K.tekenProjecten([{ naam: 'website.md', titel: 'Website vernieuwen', gewijzigd: true, leesfout: false }, { naam: 'stuk.md', titel: 'stuk.md', gewijzigd: false, leesfout: true }], 'website.md')
   };
@@ -84,6 +88,16 @@ async function bereken() {
   bewerkingen['uitgebreid: taak 0 wordt een mijlpaal'] = K.zetTaak(UITGEBREID, 0, MIJLPAAL);
   bewerkingen['uitgebreid: mijlpaal 1 wordt een taak'] = K.zetTaak(UITGEBREID, 1, TAAK);
   bewerkingen['anders: mijlpaal toevoegen'] = K.zetTaak(ANDERS, null, MIJLPAAL);
+  // fasen: een taak in een fase zetten (de kolom komt erbij als ze er niet is), eruit halen, en een fase hernoemen
+  const MET_FASE = Object.assign({}, TAAK, { fase: 'Nazorg' });
+  bewerkingen['project: toevoegen met een fase'] = K.zetTaak(PROJECT, null, MET_FASE);
+  bewerkingen['anders: wijzig 1 met een fase'] = K.zetTaak(ANDERS, 1, MET_FASE);
+  bewerkingen['zonder: toevoegen met een fase'] = K.zetTaak(ZONDER, null, MET_FASE);
+  bewerkingen['uitgebreid: toevoegen met een fase'] = K.zetTaak(UITGEBREID, null, MET_FASE);
+  bewerkingen['uitgebreid: taak 0 uit haar fase'] = K.zetTaak(UITGEBREID, 0, Object.assign({}, TAAK, { fase: '' }));
+  bewerkingen['uitgebreid: fase hernoemen'] = K.hernoemFase(UITGEBREID, 'Voorbereiding', 'Fase 1 | start');
+  bewerkingen['uitgebreid: fase samenvoegen'] = K.hernoemFase(UITGEBREID, 'Uitvoering <b>', 'Voorbereiding');
+  bewerkingen['project: fase hernoemen zonder kolom'] = K.hernoemFase(PROJECT, 'Voorbereiding', 'Anders');
 
   const k = kernMetMap({}, {});
   const reeks = k.gewoon(await nepReeks(k.ctx.__maakNepMap, k.TIMELINE, k.ctx));

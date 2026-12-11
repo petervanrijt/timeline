@@ -192,7 +192,9 @@ test('afdrukken: één plek die de browser om een afdruk vraagt; liggend, en don
   assert.deepEqual(alle(/@media ([^{]*prefers-color-scheme[^{]*)\{/g, CSS).map(function (x) { return x.trim(); }), ['screen and (prefers-color-scheme: dark)']);
   const papier = cssRegels().filter(function (r) { return r.omgeving === '@media print'; });
   assert.deepEqual(papier.filter(function (r) { return r.selector === ':root'; }).map(function (r) { return r.inhoud.trim(); }), ['color-scheme: light;']);
-  assert.ok(papier.some(function (r) { return /^\.balk, \.zijbalk, \.projectacties, dialog$/.test(r.selector) && /display: none !important/.test(r.inhoud); }), 'de balk met de stijlkeuze en de knoppen komt niet op papier');
+  const weg = papier.filter(function (r) { return /display: none !important/.test(r.inhoud); }).map(function (r) { return r.selector.split(', '); });
+  assert.equal(weg.length, 1, 'één regel die verbergt wat niet op papier komt');
+  ['.balk', '.zijbalk', '.projectacties', 'dialog'].forEach(function (sel) { assert.ok(weg[0].indexOf(sel) >= 0, sel + ' komt niet op papier'); });
 });
 
 /* ---- release notes en hulp ---- */
@@ -220,7 +222,7 @@ test('de hulp staat in de pagina, in de je-vorm, en noemt elke knop', function (
   const hulp = (/<dialog id="hulp"[\s\S]*?<\/dialog>/.exec(HTML) || [''])[0];
   assert.ok(hulp.length > 1000);
   assert.ok(!/\b(u|uw)\b/i.test(hulp.replace(/<[^>]+>/g, ' ')), 'de hulp spreekt je aan met je, niet met u');
-  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten'].forEach(function (woord) {
+  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>'].forEach(function (woord) {
     assert.ok(hulp.indexOf(woord) >= 0, 'de hulp noemt ' + woord);
   });
   // de knop om af te drukken, en elke stijl uit de keuzelijst
