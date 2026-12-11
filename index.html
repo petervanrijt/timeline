@@ -92,6 +92,8 @@ body[data-browser="bestanden"] .alleen-map { display: none; }
 .knop.stil:hover { background: var(--vlak-hover); color: var(--tekst); }
 .knop.links { margin-right: auto; }
 .knop svg { flex: none; width: 16px; height: 16px; }
+.knop.vierkant { width: var(--knop-hoogte); padding: 0; }
+.knoppaar { display: inline-flex; gap: var(--r1); }
 .alleen-aanraak { display: none; }
 .knop[aria-pressed="true"] { background: var(--accent-zacht); border-color: var(--accent); color: var(--accent-donker); }
 .stijlkeuze { display: inline-flex; align-items: center; gap: var(--r2); color: var(--zacht); font-size: var(--tekst-13); }
@@ -415,6 +417,10 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
             <button type="button" id="weergave-maanden" data-act="weergave" data-weergave="maanden" aria-pressed="false">Maanden</button>
             <button type="button" id="weergave-kwartalen" data-act="weergave" data-weergave="kwartalen" aria-pressed="false">Kwartalen</button>
           </div>
+          <div class="knoppaar">
+            <button type="button" class="knop vierkant" id="knop-ongedaan" data-act="ongedaan" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+            <button type="button" class="knop vierkant" id="knop-opnieuw" data-act="opnieuw" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+          </div>
           <button type="button" class="knop alleen-aanraak" id="knop-volgorde" data-act="volgorde" aria-pressed="false" title="De pijlen tonen waarmee je taken en fasen hoger of lager zet">Volgorde</button>
           <button type="button" class="knop" id="knop-taak-nieuw" data-act="taak-nieuw">Taak toevoegen</button>
           <button type="button" class="knop" id="knop-weggooien" data-act="weggooien" disabled>Wijzigingen weggooien</button>
@@ -585,6 +591,15 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
       <li>In je bestand wisselen de regels van plaats; aan de regels zelf verandert niets. Verplaats je een fase, dan komen de regels van de taken per fase bij elkaar te staan.</li>
     </ul>
 
+    <h3>Ongedaan maken</h3>
+    <ul>
+      <li>Met de twee pijlen naast Maanden en Kwartalen maak je de laatste wijziging ongedaan, of doe je haar opnieuw. Wijs een pijl aan om te lezen welke wijziging het is.</li>
+      <li>Met het toetsenbord: Ctrl+Z is Ongedaan maken, Ctrl+Y of Shift+Ctrl+Z is Opnieuw. Op een Mac gebruik je Cmd in plaats van Ctrl.</li>
+      <li>Het werkt voor alles wat het project verandert: een taak toevoegen, wijzigen of verwijderen, een fase hernoemen, de volgorde, en ook Wijzigingen weggooien. Je kunt tot honderd stappen terug.</li>
+      <li>Elk project heeft zijn eigen stappen. Ze blijven ook na Opslaan; ga je daarna een stap terug, dan is het project weer gewijzigd en sla je opnieuw op.</li>
+      <li>De stappen staan alleen in het geheugen. Sluit of herlaad je de pagina, dan zijn ze weg.</li>
+    </ul>
+
     <h3>De tijdlijn lezen</h3>
     <ul>
       <li>Elke taak is een balk van het begin tot en met het einde. De kleur laat de status zien; de legenda staat onder de tijdlijn.</li>
@@ -667,6 +682,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
 <dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
   <div class="venster tekstblok">
     <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v9</span> Ongedaan maken en opnieuw <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Twee pijlen naast Maanden en Kwartalen: Ongedaan maken en Opnieuw. Ook met Ctrl+Z en Ctrl+Y (op een Mac Cmd+Z en Shift+Cmd+Z). Je kunt tot honderd stappen terug, per project, zolang de pagina open is.</li><li><span class="soort nieuw">nieuw</span>Ook Wijzigingen weggooien, een teruggezette reservekopie en het laden van de versie uit het bestand zijn een stap die je ongedaan kunt maken. De vraag bij Wijzigingen weggooien zegt dat nu ook.</li><li>Tests: de volledige suite; nieuw zijn tests voor de geschiedenis in de kern (ook de grens van honderd stappen en van het geheugen) en in de browser (de knoppen, de toetsen, per project, na opslaan, en de reservekopie die elke stap volgt). De gouden uitkomsten zijn niet veranderd.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v8</span> Te laat, en de statussen Vertraagd en Vervallen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>De pagina laat zien welke taken te laat zijn: de maand van het einde is voorbij en de status is niet Klaar. Bij de naam staat een rood etiket Te laat en de balk heeft een rood einde; de regel onder de naam van het project telt ze.</li><li><span class="soort nieuw">nieuw</span>Twee nieuwe statussen: Vertraagd (oranje) en Vervallen (grijs, doorgestreept, met een gestreepte rand). Een vervallen taak is nooit te laat en krijgt geen waarschuwing over haar voorganger. In het bestand staan ze in de kolom Status als <code>vertraagd</code> en <code>vervallen</code>.</li><li>Tests: de volledige suite; nieuw zijn tests voor te laat en voor de twee statussen, in de kern en in de browser (kleuren in licht en donker, beide stijlen, op papier). De gouden uitkomsten zijn opnieuw vastgelegd: elke rij heeft het kenmerk voor te laat gekregen en er is een voorbeeld met alle statussen bij; geen bestaande uitkomst is veranderd.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v7</span> Taken die op elkaar volgen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Een taak kan na een andere taak komen. Kies in het taakvenster bij Komt na de taak die eerst klaar moet zijn; op de tijdlijn loopt er een lijn met een pijl van de voorganger naar de taak.</li><li><span class="soort nieuw">nieuw</span>Begint een taak voordat haar voorganger klaar is, dan is de lijn rood en staat er een rood uitroepteken bij de naam, met de uitleg als je het aanwijst. De pagina waarschuwt alleen en verschuift zelf niets. De regel onder de naam van het project telt de waarschuwingen.</li><li><span class="soort nieuw">nieuw</span>In het bestand staat de voorganger in een extra kolom Na, met de naam van die taak. Geef je een taak een andere naam, dan past de pagina de kolom Na aan bij de taken die erna komen.</li><li>Tests: de volledige suite; nieuw zijn tests voor voorgangers in de kern en in de browser (de lijn gemeten van balk tot balk, ook over fasen heen, in beide stijlen, op telefoonbreedte en op papier). De gouden uitkomsten zijn opnieuw vastgelegd: elke taak heeft de kenmerken voor haar voorganger gekregen, en het voorbeeld heeft nu ook taken die op elkaar volgen.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v6</span> De volgorde van taken en fasen wijzigen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Met de pijlen Omhoog en Omlaag naast de naam van een taak zet je haar een plaats hoger of lager, binnen haar fase. De pijlen verschijnen als je de taak aanwijst of er met het toetsenbord bent; op een telefoon of tablet zet je ze aan met de knop Volgorde.</li><li><span class="soort nieuw">nieuw</span>Met de pijlen in de kop van een fase zet je de hele fase hoger of lager.</li><li><span class="soort nieuw">nieuw</span>In het bestand wisselen de regels van plaats; aan de regels zelf verandert niets. Verplaats je een fase, dan komen de regels van de taken per fase bij elkaar te staan.</li><li>Tests: de volledige suite; nieuw zijn tests voor de volgorde in de kern en in de browser (met de muis, met het toetsenbord, op een scherm zonder aanwijzer en op papier). De gouden uitkomsten zijn opnieuw vastgelegd: de tijdlijn bevat nu de pijlen, en er zijn uitkomsten voor verplaatsen bijgekomen.</li><li>Handmatige actie: geen.</li></ul></div>
@@ -1278,6 +1294,45 @@ window.TIMELINE = { hulp: {}, kern: {} };
       : { knop: 'Opslaan', kan: gewijzigd, weg: gewijzigd, info: gewijzigd ? ' · niet opgeslagen' : '', nog: 'Nog niet opgeslagen.', pas: 'Het bestand verandert pas als je opslaat.' };
   }
 
+  /* ---- ongedaan maken: per project de vorige werkversies, alleen in het geheugen. Een geschiedenis is { terug, vooruit }:
+     twee rijen stappen { tekst, wat }; tekst is de werkversie waar de stap naar teruggaat, wat zegt in een paar woorden wat
+     er gebeurde ('Taak gewijzigd'). De functies wijzigen een geschiedenis niet, ze geven een nieuwe terug. ---- */
+  const STAPPEN_MAX = 100;            // zoveel stappen terug, hooguit
+  const STAPPEN_TEKENS = 5000000;     // en samen hooguit zoveel tekens, zodat een heel groot bestand het geheugen niet vult
+  function nieuweGeschiedenis() { return { terug: [], vooruit: [] }; }
+  function begrens(stappen) {
+    let van = Math.max(0, stappen.length - STAPPEN_MAX), tekens = 0;
+    for (let i = stappen.length - 1; i >= van; i--) {
+      tekens += stappen[i].tekst.length;
+      if (tekens > STAPPEN_TEKENS) { van = i + 1; break; }
+    }
+    return van ? stappen.slice(van) : stappen;
+  }
+  // de werkversie gaat veranderen: onthoud de tekst van nu. Wat opnieuw gedaan kon worden, vervalt.
+  function onthoud(g, tekst, wat) {
+    return { terug: begrens(g.terug.concat([{ tekst: String(tekst), wat: String(wat) }])), vooruit: [] };
+  }
+  function klein(x) { return x.charAt(0).toLowerCase() + x.slice(1); }
+  // een stap terug (richting -1) of weer vooruit (1) vanaf de werkversie van nu; null als er geen stap is
+  function stap(g, richting, tekst) {
+    const van = richting < 0 ? g.terug : g.vooruit, naar = richting < 0 ? g.vooruit : g.terug;
+    if (!van.length) return null;
+    const s = van[van.length - 1], rest = van.slice(0, -1), erbij = begrens(naar.concat([{ tekst: String(tekst), wat: s.wat }]));
+    return { geschiedenis: richting < 0 ? { terug: rest, vooruit: erbij } : { terug: erbij, vooruit: rest }, tekst: s.tekst, wat: s.wat, melding: (richting < 0 ? 'Ongedaan gemaakt: ' : 'Opnieuw gedaan: ') + klein(s.wat) + '.' };
+  }
+  // wat de twee knoppen zeggen en of ze iets kunnen
+  function stapStand(g) {
+    const t = g.terug.length ? g.terug[g.terug.length - 1].wat : '', v = g.vooruit.length ? g.vooruit[g.vooruit.length - 1].wat : '';
+    return { terug: g.terug.length > 0, vooruit: g.vooruit.length > 0, terugTitel: 'Ongedaan maken' + (t ? ': ' + klein(t) : '') + ' (Ctrl+Z)', vooruitTitel: 'Opnieuw' + (v ? ': ' + klein(v) : '') + ' (Ctrl+Y)' };
+  }
+  // de sneltoets: Ctrl of Cmd met Z is ongedaan maken (-1); Ctrl of Cmd met Y, of met Shift en Z, is opnieuw (1); anders 0
+  function stapToets(t) {
+    if (!t || t.alt || (!t.ctrl && !t.meta)) return 0;
+    const k = String(t.key || '').toLowerCase();
+    if (k === 'z') return t.shift ? 1 : -1;
+    return k === 'y' && !t.shift ? 1 : 0;
+  }
+
   /* ---- stijlen: hoe de pagina eruitziet, ook op papier. De eerste is de standaard; elke andere heeft haar regels in de
      opmaak onder body[data-stijl="<sleutel>"]. ---- */
   const STIJLEN = [{ sleutel: 'standaard', naam: 'Standaard' }, { sleutel: 'compact', naam: 'Compact' }];
@@ -1390,6 +1445,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     leesPeriode: leesPeriode, periodeTekst: periodeTekst, periodeLabel: periodeLabel, periodeBereik: periodeBereik, periodeDelen: periodeDelen,
     ontleed: ontleed, zetTaak: zetTaak, bewaarTaak: bewaarTaak, verwijderTaak: verwijderTaak, faseNaam: faseNaam, faseNamen: faseNamen, hernoemFase: hernoemFase, verplaatsTaak: verplaatsTaak, verplaatsFase: verplaatsFase, projectTitel: projectTitel, nieuwProject: nieuwProject, bestandsnaam: bestandsnaam,
     controleerTaak: controleerTaak, standaardWeergave: standaardWeergave, maakModel: maakModel, opslagStand: opslagStand, kiesStijl: kiesStijl,
+    nieuweGeschiedenis: nieuweGeschiedenis, onthoud: onthoud, stap: stap, stapStand: stapStand, stapToets: stapToets,
     tekenTijdlijn: tekenTijdlijn, tekenProjecten: tekenProjecten, tekenPeriodeKeuze: tekenPeriodeKeuze, tekenStatusKeuze: tekenStatusKeuze, tekenFaseKeuze: tekenFaseKeuze, tekenNaKeuze: tekenNaKeuze, tekenStijlKeuze: tekenStijlKeuze, tekenVraagKnoppen: tekenVraagKnoppen
   };
 })();
@@ -1399,13 +1455,14 @@ window.TIMELINE = { hulp: {}, kern: {} };
 'use strict';
 // Het schermdeel: tekent wat de kern opbouwt, en handelt klikken en vensters af. Bestanden gaan altijd via TIMELINE.gegevens.
 (function () {
-  const { CONCEPT, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, kiesStijl, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
+  const { CONCEPT, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, nieuweGeschiedenis, onthoud, stap, stapStand, stapToets, kiesStijl, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
   const gegevens = TIMELINE.gegevens;
   const el = function (id) { return document.getElementById(id); };
   const ANNULEER = { sleutel: 'annuleer', tekst: 'Annuleren', soort: '' };
 
-  // projecten: [{ naam, basis, tekst, leesfout, herstel }]; basis is de tekst in het bestand (null: het project staat nog in
-  // geen bestand), tekst de werkversie in de pagina, herstel een gevonden reservekopie waarover nog niet is beslist.
+  // projecten: [{ naam, basis, tekst, leesfout, herstel, geschiedenis }]; basis is de tekst in het bestand (null: het project
+  // staat nog in geen bestand), tekst de werkversie in de pagina, herstel een gevonden reservekopie waarover nog niet is
+  // beslist, geschiedenis de stappen voor Ongedaan maken en Opnieuw (alleen in het geheugen, tot de pagina sluit).
   // stijl geldt voor de hele pagina en alle projecten, tot de pagina sluit (er wordt niets in de browser bewaard).
   // dicht: per project (op bestandsnaam) de namen van de fasen die zijn ingeklapt. faseNaam: de fase in het fasevenster.
   // schuif: op een scherm zonder aanwijzer staan de pijlen voor de volgorde alleen aan als de gebruiker op Volgorde tikt.
@@ -1449,6 +1506,11 @@ window.TIMELINE = { hulp: {}, kern: {} };
     el('knop-weggooien').disabled = !p || !s.weg;
     if (!p) { document.title = 'Timeline'; return; }
     const project = ontleed(p.tekst, p.naam), m = maakModel(project, { weergave: staat.weergave, vandaag: vandaag(), dicht: staat.dicht[p.naam] });
+    const g = stapStand(p.geschiedenis);
+    el('knop-ongedaan').disabled = !g.terug;
+    el('knop-ongedaan').title = g.terugTitel;
+    el('knop-opnieuw').disabled = !g.vooruit;
+    el('knop-opnieuw').title = g.vooruitTitel;
     el('project-titel').textContent = project.titel;
     el('project-info').textContent = m.samenvatting + s.info;
     el('tijdlijn').innerHTML = tekenTijdlijn(m);
@@ -1483,7 +1545,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
       if (!/\.md$/i.test(naam)) continue;
       const r = await laag.lees(naam);
       if (r.uitkomst === 'bestaat-niet') continue;
-      const p = { naam: naam, basis: null, tekst: null, leesfout: r.uitkomst !== 'gelezen', herstel: null };
+      const p = { naam: naam, basis: null, tekst: null, leesfout: r.uitkomst !== 'gelezen', herstel: null, geschiedenis: nieuweGeschiedenis() };
       if (!p.leesfout) {
         p.basis = p.tekst = r.tekst;
         if (!laag.alleenLezen && l.namen.indexOf(naam + CONCEPT) >= 0) {
@@ -1517,7 +1579,10 @@ window.TIMELINE = { hulp: {}, kern: {} };
     const titel = ontleed(p.tekst, p.naam).titel;
     const a = await vraag('Niet-opgeslagen werk gevonden', 'Van ‘' + titel + '’ staat er werk klaar dat nog niet was opgeslagen. Zet het terug om verder te werken; het staat dan nog niet in het bestand. Weggooien kan niet ongedaan worden gemaakt.',
       [{ sleutel: 'terug', tekst: 'Terugzetten', soort: 'primair' }, { sleutel: 'weg', tekst: 'Weggooien', soort: 'gevaar' }], 'terug');
-    if (a === 'terug') { p.tekst = p.herstel; p.herstel = null; teken(); meld('Het niet-opgeslagen werk is teruggezet. Klik op Opslaan om het te bewaren.'); }
+    if (a === 'terug') {
+      p.geschiedenis = onthoud(p.geschiedenis, p.tekst, 'Niet-opgeslagen werk teruggezet');
+      p.tekst = p.herstel; p.herstel = null; teken(); meld('Het niet-opgeslagen werk is teruggezet. Klik op Opslaan om het te bewaren.');
+    }
     else { p.herstel = null; await bewaarConcept(p); meld('Het niet-opgeslagen werk is weggegooid.'); }
   }
   // zonder map: de bestanden als download aanbieden is het enige wat de pagina kan; dit is de enige plek die dat doet
@@ -1542,7 +1607,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     el('bestanden').click();
   }
   function voegProjectToe(naam, basis, tekst) {
-    staat.projecten.push({ naam: naam, basis: basis, tekst: tekst, leesfout: false, herstel: null });
+    staat.projecten.push({ naam: naam, basis: basis, tekst: tekst, leesfout: false, herstel: null, geschiedenis: nieuweGeschiedenis() });
     staat.projecten.sort(function (a, b) { return a.naam < b.naam ? -1 : a.naam > b.naam ? 1 : 0; });
   }
   async function projectNieuw() {
@@ -1583,11 +1648,25 @@ window.TIMELINE = { hulp: {}, kern: {} };
     const r = gewijzigd(p) ? await staat.laag.schrijf(p.naam + CONCEPT, p.tekst, { eigen: true }) : await staat.laag.verwijder(p.naam + CONCEPT, { eigen: true });
     if (r.uitkomst === 'schrijffout' || r.uitkomst === 'leesfout') meld('Let op: de reservekopie van je niet-opgeslagen werk is niet bijgewerkt.', 'fout');
   }
-  async function wijzig(p, tekst, melding) {
+  // wat: wat er gebeurt, in een paar woorden ('Taak gewijzigd'); zo heet de stap ook bij Ongedaan maken
+  async function wijzig(p, tekst, wat, melding) {
     if (tekst === p.tekst) return;
+    p.geschiedenis = onthoud(p.geschiedenis, p.tekst, wat);
     p.tekst = tekst;
     teken();
-    meld(melding);
+    meld(melding || wat + '. ' + stand(p).nog);
+    await bewaarConcept(p);
+  }
+  // Ongedaan maken (richting -1) en Opnieuw (1): een stap door de werkversies van dit project
+  async function stapDoen(richting) {
+    const p = huidig();
+    if (!p || p.leesfout || staat.bezig || document.querySelector('dialog[open]')) return;
+    const s = stap(p.geschiedenis, richting, p.tekst);
+    if (!s) return;
+    p.geschiedenis = s.geschiedenis;
+    p.tekst = s.tekst;
+    teken();
+    meld(s.melding + (gewijzigd(p) ? ' ' + stand(p).nog : ''));
     await bewaarConcept(p);
   }
   async function opslaan() {
@@ -1621,7 +1700,10 @@ window.TIMELINE = { hulp: {}, kern: {} };
             : await vraag('Het bestand is buiten de pagina gewijzigd', 'Kies welke versie van ' + p.naam + ' moet blijven; de andere gaat verloren. Annuleren laat het bestand en je wijzigingen zoals ze zijn.',
               [ANNULEER, { sleutel: 'hun', tekst: 'Versie uit het bestand laden', soort: 'gevaar' }, { sleutel: 'mijn', tekst: 'Mijn versie opslaan', soort: 'gevaar' }], 'annuleer');
           if (a === 'mijn') { opties = { basis: r.tekst, magLeeg: opties.magLeeg }; continue; }
-          if (a === 'hun') { p.basis = p.tekst = r.tekst; teken(); meld('De versie uit het bestand is geladen.'); await bewaarConcept(p); return; }
+          if (a === 'hun') {
+            p.geschiedenis = onthoud(p.geschiedenis, p.tekst, 'Versie uit het bestand geladen');
+            p.basis = p.tekst = r.tekst; teken(); meld('De versie uit het bestand is geladen.'); await bewaarConcept(p); return;
+          }
           meld('Niet opgeslagen. Je wijzigingen staan nog in de pagina.');
           return;
         }
@@ -1651,9 +1733,9 @@ window.TIMELINE = { hulp: {}, kern: {} };
       meld('Het nieuwe project is weggegooid.');
       return;
     }
-    const a = await vraag('Wijzigingen weggooien?', 'Je gaat terug naar de versie van ‘' + ontleed(p.tekst, p.naam).titel + '’ uit het bestand. Dit kan niet ongedaan worden gemaakt.',
+    const a = await vraag('Wijzigingen weggooien?', 'Je gaat terug naar de versie van ‘' + ontleed(p.tekst, p.naam).titel + '’ uit het bestand. Met Ongedaan maken haal je de wijzigingen terug, zolang de pagina open is.',
       [ANNULEER, { sleutel: 'weg', tekst: 'Weggooien', soort: 'gevaar' }], 'annuleer');
-    if (a === 'weg') await wijzig(p, p.basis, 'De wijzigingen zijn weggegooid.');
+    if (a === 'weg') await wijzig(p, p.basis, 'Wijzigingen weggegooid', 'De wijzigingen zijn weggegooid.');
   }
 
   /* ---- afdrukken en pdf ---- */
@@ -1721,7 +1803,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     toonTaakFouten(c.fouten);
     if (!c.ok) return;
     el('taakvenster').close();
-    await wijzig(p, bewaarTaak(p.tekst, nr, c.taak), (nr === null ? 'Taak toegevoegd. ' : 'Taak gewijzigd. ') + stand(p).nog);
+    await wijzig(p, bewaarTaak(p.tekst, nr, c.taak), nr === null ? 'Taak toegevoegd' : 'Taak gewijzigd');
   }
   async function taakVerwijder() {
     const p = huidig(), nr = staat.taakNr;
@@ -1731,7 +1813,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
       [ANNULEER, { sleutel: 'weg', tekst: 'Verwijderen', soort: 'gevaar' }], 'annuleer');
     if (a !== 'weg') return;
     el('taakvenster').close();
-    await wijzig(p, verwijderTaak(p.tekst, nr), 'Taak verwijderd. ' + stand(p).nog);
+    await wijzig(p, verwijderTaak(p.tekst, nr), 'Taak verwijderd');
   }
 
   /* ---- fasen: in- en uitklappen (alleen in de pagina) en hernoemen (in het bestand) ---- */
@@ -1758,7 +1840,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     // een ingeklapte fase blijft ingeklapt onder haar nieuwe naam
     const dicht = staat.dicht[p.naam] || [];
     if (dicht.indexOf(oud) >= 0) staat.dicht[p.naam] = dicht.filter(function (x) { return x !== oud && x !== nieuw; }).concat([nieuw]);
-    await wijzig(p, hernoemFase(p.tekst, oud, nieuw), 'Fase hernoemd. ' + stand(p).nog);
+    await wijzig(p, hernoemFase(p.tekst, oud, nieuw), 'Fase hernoemd');
   }
 
   /* ---- de volgorde: een taak of een fase een plaats omhoog of omlaag ---- */
@@ -1775,14 +1857,14 @@ window.TIMELINE = { hulp: {}, kern: {} };
   async function taakSchuif(nr, richting) {
     const p = huidig();
     if (!p) return;
-    const r = verplaatsTaak(p.tekst, nr, richting), klaar = wijzig(p, r.tekst, 'Volgorde gewijzigd. ' + stand(p).nog);
+    const r = verplaatsTaak(p.tekst, nr, richting), klaar = wijzig(p, r.tekst, 'Volgorde gewijzigd');
     focusPijl(['taak-omhoog', 'taak-omlaag'], 'nr', r.nr, richting);
     await klaar;
   }
   async function faseSchuif(naam, richting) {
     const p = huidig();
     if (!p) return;
-    const klaar = wijzig(p, verplaatsFase(p.tekst, naam, richting), 'Volgorde gewijzigd. ' + stand(p).nog);
+    const klaar = wijzig(p, verplaatsFase(p.tekst, naam, richting), 'Volgorde gewijzigd');
     focusPijl(['fase-omhoog', 'fase-omlaag'], 'fase', naam, richting);
     await klaar;
   }
@@ -1804,6 +1886,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
     'fase-omlaag': function (knop) { return faseSchuif(knop.dataset.fase, 1); },
     'volgorde': function () { staat.schuif = !staat.schuif; teken(); },
     'weergave': function (knop) { staat.weergave = knop.dataset.weergave; teken(); },
+    'ongedaan': function () { return stapDoen(-1); },
+    'opnieuw': function () { return stapDoen(1); },
     'opslaan': opslaan,
     'weggooien': weggooien,
     'afdrukken': afdrukken,
@@ -1834,6 +1918,14 @@ window.TIMELINE = { hulp: {}, kern: {} };
     if (bestanden.length) voerUit(function () { return openMap(gegevens.vanBestanden(bestanden), { alleenLezen: true }); }, e.target);
     // het veld weer leeg, zodat hetzelfde bestand opnieuw te kiezen is (de gekozen bestanden zijn dan al overgenomen)
     e.target.value = '';
+  });
+  // Ctrl+Z en Ctrl+Y (op een Mac ook Cmd+Z en Shift+Cmd+Z). In een tekstveld blijft de toets van het veld zelf, en met een
+  // venster open doet ze niets aan het project.
+  document.addEventListener('keydown', function (e) {
+    const richting = stapToets({ key: e.key, ctrl: e.ctrlKey, meta: e.metaKey, shift: e.shiftKey, alt: e.altKey });
+    if (!richting || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    voerUit(function () { return stapDoen(richting); });
   });
   el('taak-mijlpaal').addEventListener('change', toonMijlpaal);
   el('stijl').addEventListener('change', function (e) { staat.stijl = kiesStijl(e.target.value); teken(); });
