@@ -222,7 +222,7 @@ test('de hulp staat in de pagina, in de je-vorm, en noemt elke knop', function (
   const hulp = (/<dialog id="hulp"[\s\S]*?<\/dialog>/.exec(HTML) || [''])[0];
   assert.ok(hulp.length > 1000);
   assert.ok(!/\b(u|uw)\b/i.test(hulp.replace(/<[^>]+>/g, ' ')), 'de hulp spreekt je aan met je, niet met u');
-  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>', 'Omhoog en Omlaag', 'tik je eerst op Volgorde', 'Komt na', 'Te laat', 'Vertraagd', 'Vervallen', '<code>vertraagd</code>'].forEach(function (woord) {
+  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>', 'Omhoog en Omlaag', 'tik je eerst op Volgorde', 'Komt na', 'Te laat', 'Vertraagd', 'Vervallen', '<code>vertraagd</code>', 'Ctrl+Z', 'Ctrl+Y', 'Cmd'].forEach(function (woord) {
     assert.ok(hulp.indexOf(woord) >= 0, 'de hulp noemt ' + woord);
   });
   // de knop om af te drukken, en elke stijl uit de keuzelijst
@@ -231,6 +231,10 @@ test('de hulp staat in de pagina, in de je-vorm, en noemt elke knop', function (
   assert.match(afdruk[1], /pdf/, 'ook zonder tekst (op een smal scherm) zegt de knop wat hij doet');
   assert.ok(hulp.indexOf(afdruk[2]) >= 0, 'de hulp noemt de knop ' + afdruk[2]);
   stijlen().forEach(function (s) { assert.ok(hulp.indexOf('<li>' + s.naam + ': ') >= 0, 'de hulp legt de stijl ' + s.naam + ' uit'); });
+  // de knoppen met alleen een pictogram: hun naam (aria-label) staat in de hulp, en de titel noemt de sneltoets
+  const vierkant = alle(/<button type="button" class="knop vierkant"[^>]*title="[^"]*\(Ctrl\+[ZY]\)" aria-label="([^"]+)" disabled>/g, OPMAAK);
+  assert.deepEqual(vierkant, ['Ongedaan maken', 'Opnieuw']);
+  vierkant.forEach(function (naam) { assert.ok(hulp.indexOf(naam) >= 0, 'de hulp noemt de knop ' + naam); });
   // elke knop met een vaste tekst in de werkbalken komt in de hulp voor
   alle(/<button type="button" class="knop[^"]*"[^>]*data-act="(?:map-kies|bestanden-kies|project-nieuw|taak-nieuw|weggooien|opslaan)"[^>]*>([^<]+)<\/button>/g, OPMAAK).forEach(function (tekst) {
     assert.ok(hulp.indexOf(tekst) >= 0, 'de hulp noemt de knop ' + tekst);

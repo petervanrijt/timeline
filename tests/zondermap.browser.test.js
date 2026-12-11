@@ -236,3 +236,24 @@ test('zonder map op telefoonbreedte: het startscherm en het project passen, de k
     assert.ok(await p.evalJs('document.documentElement.scrollWidth <= window.innerWidth'));
   }, 400, 800);
 });
+
+test('zonder map: ongedaan maken en opnieuw werken hetzelfde, in het geheugen', { skip: overslaan }, async function () {
+  await zonderMap(async function (p) {
+    await kies(p, [['plan.md', PLAN]]);
+    assert.deepEqual(await p.evalJs("[document.getElementById('knop-ongedaan').disabled, document.getElementById('knop-opnieuw').disabled]"), [true, true]);
+    await p.klik('.tl-taak[data-nr="0"]');
+    await vulTaak(p, { naam: 'Schetsen' });
+    await p.wachtTot("document.querySelector('.tl-taak').textContent === 'Schetsen'");
+    assert.equal(await melding(p), 'Taak gewijzigd. Nog niet gedownload.');
+    assert.equal(await p.evalJs("document.getElementById('knop-ongedaan').title"), 'Ongedaan maken: taak gewijzigd (Ctrl+Z)');
+    // Ctrl+Z
+    await p.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'z', code: 'KeyZ', windowsVirtualKeyCode: 90, modifiers: 2 });
+    await p.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'z', code: 'KeyZ', windowsVirtualKeyCode: 90, modifiers: 2 });
+    await p.wachtTot("document.querySelector('.tl-taak').textContent === 'Ontwerp'");
+    assert.equal(await melding(p), 'Ongedaan gemaakt: taak gewijzigd.');
+    assert.equal(await uit(p, 'knop-weggooien'), true, 'het project is weer zoals het bestand');
+    await p.klik('#knop-opnieuw');
+    assert.equal(await melding(p), 'Opnieuw gedaan: taak gewijzigd. Nog niet gedownload.');
+    assert.deepEqual(await namen(p), ['Schetsen', 'Bouw']);
+  });
+});

@@ -1379,3 +1379,158 @@ test('de status kiezen in het taakvenster: vijf statussen; Klaar haalt te laat w
     assert.equal(await bestand(p, 'standen.md'), STANDEN.replace('| Te laat | 2026-08 | 2026-10 | bezig | Bram |', '| Te laat | 2026-08 | 2026-10 | klaar | Bram |').replace('| Vertraagd | 2026-Q3 | 2026-Q3 | Vertraagd | Carla |', '| Vertraagd | 2026-Q3 | 2026-12 | vertraagd | Carla |').replace('| Besluit | 2026-10 | | gepland | |', '| Besluit | 2026-10 | | vervallen | |'));
   });
 });
+
+/* ---- ongedaan maken en opnieuw (v9) ---- */
+const STAPPEN = "(function () { const a = document.getElementById('knop-ongedaan'), b = document.getElementById('knop-opnieuw'); return [a.disabled ? '-' : a.title, b.disabled ? '-' : b.title]; })()";
+// een toets met Ctrl (2), Cmd (4) of Shift (8) erbij
+async function toets(p, key, code, modifiers) {
+  const basis = { key: key, code: 'Key' + key.toUpperCase(), windowsVirtualKeyCode: code, modifiers: modifiers };
+  await p.cdp('Input.dispatchKeyEvent', Object.assign({ type: 'rawKeyDown' }, basis));
+  await p.cdp('Input.dispatchKeyEvent', Object.assign({ type: 'keyUp' }, basis));
+}
+const werk = function (p, naam) { return p.evalJs('(function () { const b = window.__map.bestanden; return ' + q(naam + '.concept') + ' in b ? b[' + q(naam + '.concept') + '] : null; })()'); };
+
+test('ongedaan maken: elke wijziging is een stap, met de knoppen en met Ctrl+Z en Ctrl+Y; de reservekopie volgt elke stap', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE }, async function (p) {
+    assert.deepEqual(await p.evalJs(STAPPEN), ['-', '-'], 'nog niets te doen');
+    assert.deepEqual(await p.evalJs("[document.getElementById('knop-ongedaan').getAttribute('aria-label'), document.getElementById('knop-opnieuw').getAttribute('aria-label'), document.getElementById('knop-ongedaan').getBoundingClientRect().width, document.getElementById('knop-ongedaan').getBoundingClientRect().height]"), ['Ongedaan maken', 'Opnieuw', 32, 32]);
+    // drie wijzigingen: een taak erbij, de volgorde, een taak weg
+    await klik(p, '#knop-taak-nieuw');
+    await vulTaak(p, { naam: 'Testen', 'begin-deel': '09', 'begin-jaar': '2027', 'einde-deel': '10', 'einde-jaar': '2027' });
+    await p.wachtTot("document.querySelectorAll('.tl-rij').length === 4");
+    const metTesten = await werk(p, 'website.md');
+    assert.deepEqual(await p.evalJs(STAPPEN), ['Ongedaan maken: taak toegevoegd (Ctrl+Z)', '-']);
+    await wijs(p, '.tl-rij[data-nr="3"] .tl-naam');
+    await klik(p, '.tl-pijl[data-act="taak-omhoog"][data-nr="3"]');
+    assert.deepEqual(await namen(p), ['Ontwerp', 'Bouw', 'Testen', 'Livegang']);
+    const verplaatst = await werk(p, 'website.md');
+    await klik(p, '.tl-taak[data-nr="0"]');
+    await klik(p, '#taak-verwijder');
+    await antwoord(p, 'weg');
+    await p.wachtTot("document.querySelectorAll('.tl-rij').length === 3");
+    assert.deepEqual(await p.evalJs(STAPPEN), ['Ongedaan maken: taak verwijderd (Ctrl+Z)', '-']);
+    // terug met de knop: de taak staat er weer, en de reservekopie is die van voor het verwijderen
+    await klik(p, '#knop-ongedaan');
+    assert.deepEqual(await namen(p), ['Ontwerp', 'Bouw', 'Testen', 'Livegang']);
+    assert.equal(await melding(p), 'Ongedaan gemaakt: taak verwijderd. Nog niet opgeslagen.');
+    assert.deepEqual(await p.evalJs(STAPPEN), ['Ongedaan maken: volgorde gewijzigd (Ctrl+Z)', 'Opnieuw: taak verwijderd (Ctrl+Y)']);
+    await p.wachtTot('window.__map.bestanden["website.md.concept"] === ' + q(verplaatst));
+    // terug met Ctrl+Z, en nog eens met Cmd+Z: het project is weer zoals in het bestand, en de reservekopie is weg
+    await toets(p, 'z', 90, 2);
+    await p.wachtTot('window.__map.bestanden["website.md.concept"] === ' + q(metTesten));
+    assert.deepEqual(await namen(p), ['Ontwerp', 'Bouw', 'Livegang', 'Testen']);
+    assert.equal(await melding(p), 'Ongedaan gemaakt: volgorde gewijzigd. Nog niet opgeslagen.');
+    await toets(p, 'z', 90, 4);
+    await p.wachtTot("!('website.md.concept' in window.__map.bestanden)");
+    assert.deepEqual(await namen(p), ['Ontwerp', 'Bouw', 'Livegang']);
+    assert.equal(await melding(p), 'Ongedaan gemaakt: taak toegevoegd.');
+    assert.deepEqual(await p.evalJs(STAPPEN), ['-', 'Opnieuw: taak toegevoegd (Ctrl+Y)']);
+    assert.equal(await p.evalJs("document.getElementById('knop-opslaan').disabled && document.getElementById('knop-weggooien').disabled && document.title"), 'Website vernieuwen – Timeline');
+    await toets(p, 'z', 90, 2);
+    assert.deepEqual(await namen(p), ['Ontwerp', 'Bouw', 'Livegang'], 'verder terug kan niet');
+    // opnieuw: Ctrl+Y, Shift+Cmd+Z en de knop
+    await toets(p, 'y', 89, 2);
+    await p.wachtTot('window.__map.bestanden["website.md.concept"] === ' + q(metTesten));
+    assert.equal(await melding(p), 'Opnieuw gedaan: taak toegevoegd. Nog niet opgeslagen.');
+    await toets(p, 'z', 90, 12);
+    await p.wachtTot('window.__map.bestanden["website.md.concept"] === ' + q(verplaatst));
+    await klik(p, '#knop-opnieuw');
+    assert.deepEqual(await namen(p), ['Bouw', 'Testen', 'Livegang']);
+    assert.deepEqual(await p.evalJs(STAPPEN), ['Ongedaan maken: taak verwijderd (Ctrl+Z)', '-']);
+    // een nieuwe wijziging na een stap terug: Opnieuw vervalt
+    await klik(p, '#knop-ongedaan');
+    await klik(p, '.tl-taak[data-nr="1"]');
+    await vulTaak(p, { eigenaar: 'Dana' });
+    await p.wachtTot("document.querySelector('.tl-rij[data-nr=\"1\"] .tl-eigenaar') && document.querySelector('.tl-rij[data-nr=\"1\"] .tl-eigenaar').textContent === 'Dana'");
+    assert.deepEqual(await p.evalJs(STAPPEN), ['Ongedaan maken: taak gewijzigd (Ctrl+Z)', '-']);
+    assert.deepEqual(await p.evalJs('window.__geschreven.filter(function (n) { return n !== "website.md.concept"; })'), [], 'het bestand zelf is nog niet aangeraakt');
+    assert.equal(await bestand(p, 'website.md'), WEBSITE);
+  });
+});
+
+test('ongedaan maken: niet met een venster open of in een tekstveld; wel na opslaan en na Wijzigingen weggooien', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE }, async function (p) {
+    await klik(p, '.tl-taak[data-nr="1"]');
+    await vulTaak(p, { eigenaar: 'Dana' });
+    await p.wachtTot("!document.getElementById('knop-ongedaan').disabled");
+    const gewijzigd = await werk(p, 'website.md');
+    // het taakvenster open, de cursor in het veld Naam: Ctrl+Z is daar van het veld, het project blijft zoals het is
+    await klik(p, '.tl-taak[data-nr="0"]');
+    await klik(p, '#taak-naam');
+    await toets(p, 'z', 90, 2);
+    await toets(p, 'y', 89, 2);
+    assert.equal(await open(p, 'taakvenster'), true);
+    assert.equal(await werk(p, 'website.md'), gewijzigd);
+    // ook met de focus op een knop van het venster doet de toets niets aan het project
+    await p.evalJs("document.getElementById('taak-bewaar').focus()");
+    await toets(p, 'z', 90, 2);
+    assert.equal(await werk(p, 'website.md'), gewijzigd);
+    assert.deepEqual(await p.evalJs(STAPPEN), ['Ongedaan maken: taak gewijzigd (Ctrl+Z)', '-']);
+    await klik(p, '#taakvenster [data-act="venster-sluit"]');
+    // opslaan: de stappen blijven; een stap terug maakt het project weer gewijzigd, en opslaan schrijft dan de oude tekst
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('knop-opslaan').disabled");
+    assert.equal(await bestand(p, 'website.md'), gewijzigd);
+    assert.deepEqual(await p.evalJs(STAPPEN), ['Ongedaan maken: taak gewijzigd (Ctrl+Z)', '-']);
+    await toets(p, 'z', 90, 2);
+    await p.wachtTot("!document.getElementById('knop-opslaan').disabled");
+    assert.equal(await melding(p), 'Ongedaan gemaakt: taak gewijzigd. Nog niet opgeslagen.');
+    assert.equal(await werk(p, 'website.md'), WEBSITE);
+    assert.equal(await tekst(p, '#project-info'), '3 taken · 2026 – 2027 · niet opgeslagen');
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('knop-opslaan').disabled");
+    assert.equal(await bestand(p, 'website.md'), WEBSITE);
+    // Wijzigingen weggooien is ook een stap: de vraag zegt dat, en Ongedaan maken haalt de wijzigingen terug
+    await klik(p, '#knop-opnieuw');
+    await p.wachtTot("!document.getElementById('knop-weggooien').disabled");
+    await klik(p, '#knop-weggooien');
+    await p.wachtTot("document.getElementById('vraag').open");
+    assert.match(await tekst(p, '#vraag-uitleg'), /Met Ongedaan maken haal je de wijzigingen terug, zolang de pagina open is\.$/);
+    await toets(p, 'z', 90, 2);
+    assert.equal(await open(p, 'vraag'), true, 'de toets doet niets terwijl de vraag open staat');
+    await antwoord(p, 'weg');
+    await p.wachtTot("document.getElementById('knop-weggooien').disabled");
+    assert.equal(await melding(p), 'De wijzigingen zijn weggegooid.');
+    assert.deepEqual(await p.evalJs(STAPPEN), ['Ongedaan maken: wijzigingen weggegooid (Ctrl+Z)', '-']);
+    await klik(p, '#knop-ongedaan');
+    assert.equal(await melding(p), 'Ongedaan gemaakt: wijzigingen weggegooid. Nog niet opgeslagen.');
+    await p.wachtTot('window.__map.bestanden["website.md.concept"] === ' + q(gewijzigd));
+    assert.equal(await p.evalJs("document.querySelector('.tl-rij[data-nr=\"1\"] .tl-eigenaar').textContent"), 'Dana');
+  });
+});
+
+test('ongedaan maken: elk project heeft zijn eigen stappen, en herladen begint opnieuw', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE, 'kantoor.md': KANTOOR }, async function (p) {
+    await klik(p, '#projecten [data-naam="website.md"]');
+    await klik(p, '.tl-taak[data-nr="0"]');
+    await klik(p, '#taak-verwijder');
+    await antwoord(p, 'weg');
+    await p.wachtTot("document.querySelectorAll('.tl-rij').length === 2");
+    await klik(p, '#projecten [data-naam="kantoor.md"]');
+    assert.deepEqual(await p.evalJs(STAPPEN), ['-', '-'], 'het andere project heeft nog geen stappen');
+    await toets(p, 'z', 90, 2);
+    assert.equal(await werk(p, 'website.md') !== null && await werk(p, 'kantoor.md') === null, true, 'Ctrl+Z in het ene project raakt het andere niet');
+    await klik(p, '.tl-taak[data-nr="0"]');
+    await vulTaak(p, { naam: 'Pand zoeken' });
+    await p.wachtTot("document.querySelector('.tl-taak').textContent === 'Pand zoeken'");
+    assert.deepEqual(await p.evalJs(STAPPEN), ['Ongedaan maken: taak gewijzigd (Ctrl+Z)', '-']);
+    await klik(p, '#projecten [data-naam="website.md"]');
+    assert.deepEqual(await p.evalJs(STAPPEN), ['Ongedaan maken: taak verwijderd (Ctrl+Z)', '-']);
+    await klik(p, '#knop-ongedaan');
+    assert.deepEqual(await namen(p), ['Ontwerp', 'Bouw', 'Livegang']);
+    await p.wachtTot("!('website.md.concept' in window.__map.bestanden)");
+    await klik(p, '#projecten [data-naam="kantoor.md"]');
+    assert.deepEqual(await namen(p), ['Pand zoeken'], 'het andere project houdt zijn wijziging');
+    assert.deepEqual(await p.evalJs(STAPPEN), ['Ongedaan maken: taak gewijzigd (Ctrl+Z)', '-']);
+  });
+  // de pagina opnieuw geopend: de reservekopie komt terug, de stappen niet (ze staan alleen in het geheugen)
+  await metMap({ 'website.md': WEBSITE, 'kantoor.md': KANTOOR, 'kantoor.md.concept': KANTOOR.replace('| Zoeken |', '| Pand zoeken |') }, async function (p) {
+    // kantoor.md is het eerste project: de vraag over de reservekopie staat meteen open
+    await antwoord(p, 'terug');
+    assert.deepEqual(await namen(p), ['Pand zoeken']);
+    assert.deepEqual(await p.evalJs(STAPPEN), ['Ongedaan maken: niet-opgeslagen werk teruggezet (Ctrl+Z)', '-'], 'alleen het terugzetten zelf is een stap');
+    await klik(p, '#knop-ongedaan');
+    assert.deepEqual(await namen(p), ['Zoeken']);
+    assert.equal(await melding(p), 'Ongedaan gemaakt: niet-opgeslagen werk teruggezet.');
+  });
+});

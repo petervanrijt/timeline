@@ -699,6 +699,78 @@ test('te laat en de statussen op de tijdlijn: een etiket bij de naam, een rood e
   assert.equal((h.match(/class="tl-rij"/g) || []).length, 9);
 });
 
+/* ---- ongedaan maken (v9): per project een geschiedenis van werkversies ---- */
+test('ongedaan maken: onthoud, een stap terug en weer vooruit; een nieuwe wijziging laat Opnieuw vervallen', function () {
+  const leeg = K.nieuweGeschiedenis();
+  assert.deepEqual(leeg, { terug: [], vooruit: [] });
+  assert.equal(K.stap(leeg, -1, 'a'), null);
+  assert.equal(K.stap(leeg, 1, 'a'), null);
+  // de werkversie ging van a naar b (taak toegevoegd) en van b naar c (taak gewijzigd)
+  const g1 = K.onthoud(leeg, 'a', 'Taak toegevoegd'), g2 = K.onthoud(g1, 'b', 'Taak gewijzigd');
+  assert.deepEqual(leeg, { terug: [], vooruit: [] }, 'onthoud wijzigt de geschiedenis niet, ze geeft een nieuwe');
+  assert.deepEqual(g2, { terug: [{ tekst: 'a', wat: 'Taak toegevoegd' }, { tekst: 'b', wat: 'Taak gewijzigd' }], vooruit: [] });
+  const t1 = K.stap(g2, -1, 'c');
+  assert.deepEqual(t1, { geschiedenis: { terug: [{ tekst: 'a', wat: 'Taak toegevoegd' }], vooruit: [{ tekst: 'c', wat: 'Taak gewijzigd' }] }, tekst: 'b', wat: 'Taak gewijzigd', melding: 'Ongedaan gemaakt: taak gewijzigd.' });
+  const t2 = K.stap(t1.geschiedenis, -1, 'b');
+  assert.deepEqual([t2.tekst, t2.melding, t2.geschiedenis.terug.length, t2.geschiedenis.vooruit.map(function (x) { return x.tekst; })], ['a', 'Ongedaan gemaakt: taak toegevoegd.', 0, ['c', 'b']]);
+  assert.equal(K.stap(t2.geschiedenis, -1, 'a'), null, 'verder terug kan niet');
+  // en weer vooruit: dezelfde werkversies in dezelfde volgorde
+  const v1 = K.stap(t2.geschiedenis, 1, 'a');
+  assert.deepEqual([v1.tekst, v1.wat, v1.melding], ['b', 'Taak toegevoegd', 'Opnieuw gedaan: taak toegevoegd.']);
+  const v2 = K.stap(v1.geschiedenis, 1, 'b');
+  assert.deepEqual([v2.tekst, v2.melding], ['c', 'Opnieuw gedaan: taak gewijzigd.']);
+  assert.deepEqual(v2.geschiedenis, g2, 'terug en weer vooruit geeft dezelfde geschiedenis');
+  assert.equal(K.stap(v2.geschiedenis, 1, 'c'), null);
+  // een nieuwe wijziging na een stap terug: wat opnieuw gedaan kon worden, vervalt
+  const nieuw = K.onthoud(t1.geschiedenis, 'b', 'Taak verwijderd');
+  assert.deepEqual(nieuw, { terug: [{ tekst: 'a', wat: 'Taak toegevoegd' }, { tekst: 'b', wat: 'Taak verwijderd' }], vooruit: [] });
+  // een echte reeks: elke bewerking terug geeft precies de tekst van daarvoor
+  const reeks = [PROJECT];
+  reeks.push(K.bewaarTaak(reeks[0], null, TAAK));
+  reeks.push(K.verplaatsTaak(reeks[1], 3, -1).tekst);
+  reeks.push(K.verwijderTaak(reeks[2], 0));
+  let g = leeg;
+  for (let i = 1; i < reeks.length; i++) g = K.onthoud(g, reeks[i - 1], 'Stap ' + i);
+  let nu = reeks[3];
+  for (let i = 2; i >= 0; i--) { const x = K.stap(g, -1, nu); g = x.geschiedenis; nu = x.tekst; assert.equal(nu, reeks[i], 'stap ' + i); }
+  assert.equal(nu, PROJECT);
+});
+
+test('ongedaan maken: hooguit honderd stappen en vijf miljoen tekens; de oudste stappen vervallen', function () {
+  let g = K.nieuweGeschiedenis();
+  for (let i = 0; i < 250; i++) g = K.onthoud(g, 'tekst ' + i, 'Stap ' + i);
+  assert.equal(g.terug.length, 100);
+  assert.deepEqual([g.terug[0].wat, g.terug[99].wat], ['Stap 150', 'Stap 249']);
+  // honderd keer terug, en dan is het op; onderweg blijft ook Opnieuw binnen de grens
+  let nu = 'tekst 250', stappen = 0;
+  for (let x = K.stap(g, -1, nu); x; x = K.stap(g, -1, nu)) { g = x.geschiedenis; nu = x.tekst; stappen++; }
+  assert.deepEqual([stappen, nu, g.vooruit.length], [100, 'tekst 150', 100]);
+  // een groot bestand: twee miljoen tekens per stap, dus alleen de laatste twee stappen passen
+  const groot = 'x'.repeat(2000000);
+  let h = K.nieuweGeschiedenis();
+  for (let i = 0; i < 5; i++) h = binnen(500, 'onthoud', function () { return K.onthoud(h, groot + i, 'Stap ' + i); });
+  assert.deepEqual(h.terug.map(function (x) { return x.wat; }), ['Stap 3', 'Stap 4']);
+  // één tekst boven de grens: er is niets te onthouden, en dat is geen fout
+  const reus = K.onthoud(K.nieuweGeschiedenis(), 'x'.repeat(5000001), 'Te groot');
+  assert.deepEqual(reus, { terug: [], vooruit: [] });
+  assert.deepEqual(K.stapStand(reus), { terug: false, vooruit: false, terugTitel: 'Ongedaan maken (Ctrl+Z)', vooruitTitel: 'Opnieuw (Ctrl+Y)' });
+});
+
+test('ongedaan maken: wat de knoppen zeggen (stapStand) en de sneltoetsen (stapToets)', function () {
+  const g = K.onthoud(K.onthoud(K.nieuweGeschiedenis(), 'a', 'Taak toegevoegd'), 'b', 'Fase hernoemd');
+  assert.deepEqual(K.stapStand(g), { terug: true, vooruit: false, terugTitel: 'Ongedaan maken: fase hernoemd (Ctrl+Z)', vooruitTitel: 'Opnieuw (Ctrl+Y)' });
+  assert.deepEqual(K.stapStand(K.stap(g, -1, 'c').geschiedenis), { terug: true, vooruit: true, terugTitel: 'Ongedaan maken: taak toegevoegd (Ctrl+Z)', vooruitTitel: 'Opnieuw: fase hernoemd (Ctrl+Y)' });
+  const toets = function (key, extra) { return K.stapToets(Object.assign({ key: key, ctrl: false, meta: false, shift: false, alt: false }, extra)); };
+  assert.equal(toets('z', { ctrl: true }), -1);
+  assert.equal(toets('Z', { ctrl: true }), -1, 'met Caps Lock');
+  assert.equal(toets('z', { meta: true }), -1, 'Cmd op een Mac');
+  assert.equal(toets('y', { ctrl: true }), 1);
+  assert.equal(toets('z', { ctrl: true, shift: true }), 1);
+  assert.equal(toets('Z', { meta: true, shift: true }), 1);
+  [toets('z', {}), toets('y', {}), toets('z', { shift: true }), toets('z', { ctrl: true, alt: true }), toets('y', { ctrl: true, shift: true }), toets('a', { ctrl: true }), toets('', { ctrl: true }), toets(undefined, { ctrl: true }), K.stapToets(null)]
+    .forEach(function (x, i) { assert.equal(x, 0, 'geen sneltoets: geval ' + i); });
+});
+
 test('opslagStand: in een map Opslaan als er iets is gewijzigd, zonder map altijd Downloaden', function () {
   assert.deepEqual(K.opslagStand(false, false), { knop: 'Opslaan', kan: false, weg: false, info: '', nog: 'Nog niet opgeslagen.', pas: 'Het bestand verandert pas als je opslaat.' });
   assert.deepEqual(K.opslagStand(false, true), { knop: 'Opslaan', kan: true, weg: true, info: ' · niet opgeslagen', nog: 'Nog niet opgeslagen.', pas: 'Het bestand verandert pas als je opslaat.' });
