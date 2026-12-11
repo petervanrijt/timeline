@@ -123,6 +123,10 @@ main { flex: 1; min-width: 0; padding: var(--r5); }
 .projectkop-tekst { flex: 1; min-width: 200px; }
 .projectkop h1 { font-size: var(--tekst-22); line-height: 1.2; }
 .projectacties { display: flex; flex-wrap: wrap; align-items: center; gap: var(--r2); }
+.filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--r2); margin-bottom: var(--r3); }
+.zoek { flex: 0 1 260px; min-width: 0; padding: 0 var(--r2); cursor: text; }
+.filter select { max-width: 100%; }
+.tl-leeg .knop { margin-left: var(--r2); }
 .schakel { display: inline-flex; border: 1px solid var(--lijn-sterk); border-radius: var(--rond); overflow: hidden; }
 .schakel button { min-height: calc(var(--knop-hoogte) - 2px); padding: 0 var(--r3); border: 0; background: var(--vlak); cursor: pointer; }
 .schakel button[aria-pressed="true"] { background: var(--accent); color: var(--accent-tekst); font-weight: 600; }
@@ -342,6 +346,8 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
   .start { margin-top: var(--r3); padding: var(--r4); }
   .venster { padding: var(--r4); }
   .veld-rij { flex-direction: column; }
+  .zoek { flex-basis: 100%; }
+  .filter select { flex: 1 1 0; min-width: 0; }
   .tl-meta { flex-wrap: wrap; row-gap: 0; }
   .tl-fasetel { display: none; }
   .tl-fasepen { margin-left: auto; }
@@ -351,7 +357,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
 @page { size: landscape; }
 @media print {
   :root { color-scheme: light; }
-  .balk, .zijbalk, .projectacties, .tl-fasepen, .tl-schuif, dialog { display: none !important; }
+  .balk, .zijbalk, .projectacties, .filter, .tl-leeg .knop, .tl-fasepen, .tl-schuif, dialog { display: none !important; }
   body { background: none; }
   main { padding: 0; }
   .kaart { box-shadow: none; }
@@ -432,6 +438,13 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
           <button type="button" class="knop" id="knop-weggooien" data-act="weggooien" disabled>Wijzigingen weggooien</button>
           <button type="button" class="knop primair" id="knop-opslaan" data-act="opslaan" disabled>Opslaan</button>
         </div>
+      </div>
+      <div class="filter" id="filter" role="search" aria-label="Taken zoeken, filteren en sorteren">
+        <input type="search" id="zoek" class="kies zoek" maxlength="100" placeholder="Zoek een taak" aria-label="Zoek een taak" autocomplete="off" spellcheck="false">
+        <select id="filter-status" class="kies" aria-label="Status" title="Alleen taken met deze status tonen"></select>
+        <select id="filter-eigenaar" class="kies" aria-label="Eigenaar" title="Alleen taken van deze eigenaar tonen"></select>
+        <select id="sorteer" class="kies" aria-label="Sorteren" title="De volgorde waarin je de taken ziet; het bestand verandert niet"></select>
+        <button type="button" class="knop stil" id="knop-filter-wis" data-act="filter-wis" hidden>Filter wissen</button>
       </div>
       <div class="kaart tl-rol" id="tijdlijn"></div>
       <div class="legenda">
@@ -607,6 +620,15 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
       <li>Een klik zonder slepen opent zoals altijd het taakvenster. Met Ongedaan maken zet je een versleepte taak terug.</li>
     </ul>
 
+    <h3>Zoeken, filteren en sorteren</h3>
+    <ul>
+      <li>Boven de tijdlijn typ je bij <strong>Zoek een taak</strong> een of meer woorden. Je ziet dan alleen de taken waarin elk woord voorkomt: in de naam, de eigenaar, de toelichting, de fase, de status of de periode (bijvoorbeeld <code>2027</code>).</li>
+      <li>Met de keuzelijsten ernaast toon je alleen de taken met één status, alleen wat nog niet af is (Nog niet af), alleen wat te laat is, of alleen de taken van één eigenaar.</li>
+      <li>Met de laatste keuzelijst sorteer je de taken op begin, einde, naam of status. Heeft het project fasen, dan blijven de fasen op hun plaats en sorteer je de taken binnen elke fase. Een fase zonder taken die passen, staat er even niet.</li>
+      <li>Dit verandert alleen wat je ziet, niet het bestand. Onder de naam van het project lees je hoeveel taken je ziet. Met Filter wissen zie je alles weer; de sortering zet je terug met Volgorde van het bestand.</li>
+      <li>Zolang je zoekt, filtert of sorteert, zijn de pijlen voor de volgorde er niet. Taken wijzigen, toevoegen en slepen kan wel. Een taak die niet bij het filter past, zie je pas weer als je het filter wist.</li>
+      <li>Afdrukken drukt af wat je ziet. Kies je een ander project, dan begint het filter leeg.</li>
+    </ul>
     <h3>Ongedaan maken</h3>
     <ul>
       <li>Met de twee pijlen naast Maanden en Kwartalen maak je de laatste wijziging ongedaan, of doe je haar opnieuw. Wijs een pijl aan om te lezen welke wijziging het is.</li>
@@ -698,6 +720,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
 <dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
   <div class="venster tekstblok">
     <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v11</span> Zoeken, filteren en sorteren <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Boven de tijdlijn zoek je taken op een of meer woorden, en toon je alleen de taken met één status, wat nog niet af is, wat te laat is, of de taken van één eigenaar.</li><li><span class="soort nieuw">nieuw</span>Sorteer de taken op begin, einde, naam of status; fasen blijven op hun plaats. Dit verandert alleen wat je ziet, niet het bestand. Onder de naam van het project lees je hoeveel taken je ziet; Filter wissen toont alles weer. Zolang je zoekt, filtert of sorteert, zijn de pijlen voor de volgorde er niet; wijzigen en slepen kan wel. Afdrukken drukt af wat je ziet.</li><li>Tests: de volledige suite; nieuw zijn tests voor het filter in de kern (ook met 10.000 taken) en in de browser. De gouden uitkomsten zijn uitgebreid met het filter; bij de bestaande uitkomsten is alleen de lijst van getoonde taken bijgekomen.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v10</span> Balken verslepen en verlengen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Sleep een balk om de taak te verschuiven, of pak haar begin of einde vast om de taak langer of korter te maken. Ook een mijlpaal is te verslepen. Slepen gaat per maand of per kwartaal, naar de weergave die je hebt gekozen, en binnen de jaren die de tijdlijn toont.</li><li><span class="soort nieuw">nieuw</span>Tijdens het slepen lees je de nieuwe periode; Escape annuleert. Op een telefoon of tablet houd je de balk eerst even ingedrukt. In het bestand veranderen alleen het begin en het einde van die taak; een kwartaal blijft een kwartaal als de taak weer op een kwartaal uitkomt.</li><li><span class="soort herstel">herstel</span>Een klik op een balk precies op de oranje lijn van vandaag deed niets: de lijn ving de klik op. Nu gaat de klik naar de balk.</li><li>Tests: de volledige suite; nieuw zijn tests voor het rekenwerk in de kern en voor het slepen in de browser (met een echte muis, de randen, Escape, een klik zonder slepen, ongedaan maken, en een nagebootste vinger). De gouden uitkomsten zijn uitgebreid met het verslepen; geen bestaande uitkomst is veranderd.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v9</span> Ongedaan maken en opnieuw <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Twee pijlen naast Maanden en Kwartalen: Ongedaan maken en Opnieuw. Ook met Ctrl+Z en Ctrl+Y (op een Mac Cmd+Z en Shift+Cmd+Z). Je kunt tot honderd stappen terug, per project, zolang de pagina open is.</li><li><span class="soort nieuw">nieuw</span>Ook Wijzigingen weggooien, een teruggezette reservekopie en het laden van de versie uit het bestand zijn een stap die je ongedaan kunt maken. De vraag bij Wijzigingen weggooien zegt dat nu ook.</li><li>Tests: de volledige suite; nieuw zijn tests voor de geschiedenis in de kern (ook de grens van honderd stappen en van het geheugen) en in de browser (de knoppen, de toetsen, per project, na opslaan, en de reservekopie die elke stap volgt). De gouden uitkomsten zijn niet veranderd.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v8</span> Te laat, en de statussen Vertraagd en Vervallen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>De pagina laat zien welke taken te laat zijn: de maand van het einde is voorbij en de status is niet Klaar. Bij de naam staat een rood etiket Te laat en de balk heeft een rood einde; de regel onder de naam van het project telt ze.</li><li><span class="soort nieuw">nieuw</span>Twee nieuwe statussen: Vertraagd (oranje) en Vervallen (grijs, doorgestreept, met een gestreepte rand). Een vervallen taak is nooit te laat en krijgt geen waarschuwing over haar voorganger. In het bestand staan ze in de kolom Status als <code>vertraagd</code> en <code>vervallen</code>.</li><li>Tests: de volledige suite; nieuw zijn tests voor te laat en voor de twee statussen, in de kern en in de browser (kleuren in licht en donker, beide stijlen, op papier). De gouden uitkomsten zijn opnieuw vastgelegd: elke rij heeft het kenmerk voor te laat gekregen en er is een voorbeeld met alle statussen bij; geen bestaande uitkomst is veranderd.</li><li>Handmatige actie: geen.</li></ul></div>
@@ -1188,9 +1211,42 @@ window.TIMELINE = { hulp: {}, kern: {} };
   function maandPeriode(m) { return { soort: 'maand', jaar: Math.floor(m / 12), nr: m % 12 + 1, van: m, tot: m }; }
   function aantalTaken(n) { return n + (n === 1 ? ' taak' : ' taken'); }
 
+  /* ---- zoeken, filteren en sorteren: alleen wat je ziet; het bestand verandert er niet door ---- */
+  const SORTEER = [{ sleutel: '', naam: 'Volgorde van het bestand' }, { sleutel: 'begin', naam: 'Op begin' }, { sleutel: 'einde', naam: 'Op einde' }, { sleutel: 'naam', naam: 'Op naam' }, { sleutel: 'status', naam: 'Op status' }];
+  // open: nog niet af (gepland, bezig of vertraagd); laat: te laat; anders een status
+  const FILTER_STATUS = [{ sleutel: '', naam: 'Alle statussen' }, { sleutel: 'open', naam: 'Nog niet af' }, { sleutel: 'laat', naam: 'Te laat' }].concat(STATUSSEN.map(function (x) { return { sleutel: x, naam: STATUS_LABEL[x] }; }));
+  const ZOEK_MAX = 100;
+  const OP_NAAM = typeof Intl === 'object' && Intl.Collator ? new Intl.Collator('nl', { sensitivity: 'base', numeric: true }) : null;
+  function vergelijkNaam(a, b) { return OP_NAAM ? OP_NAAM.compare(a, b) : a < b ? -1 : a > b ? 1 : 0; }
+  // de eigenaren die in het project voorkomen, op naam; zonder: is er ook een taak zonder eigenaar?
+  function eigenaren(project) {
+    const gezien = Object.create(null), namen = [];
+    let zonder = false;
+    project.taken.forEach(function (t) {
+      if (t.eigenaar === '') zonder = true;
+      else if (!gezien['e:' + t.eigenaar]) { gezien['e:' + t.eigenaar] = true; namen.push(t.eigenaar); }
+    });
+    return { namen: namen.sort(vergelijkNaam), zonder: zonder && namen.length > 0 };
+  }
+  // Het filter zoals het scherm het aanlevert, teruggebracht tot wat in dit project kan: { zoek, status, eigenaar, sorteer }.
+  // eigenaar: '' (iedereen), '-' (zonder eigenaar) of '=' met de naam. Een keuze die niet (meer) bestaat, vervalt.
+  function kiesFilter(project, f) {
+    f = f || {};
+    const e = eigenaren(project), eig = String(f.eigenaar === null || f.eigenaar === undefined ? '' : f.eigenaar);
+    return {
+      zoek: schoon(f.zoek).slice(0, ZOEK_MAX),
+      status: FILTER_STATUS.some(function (x) { return x.sleutel === f.status; }) ? f.status : '',
+      eigenaar: eig === '-' ? (e.zonder ? '-' : '') : eig.charAt(0) === '=' && e.namen.indexOf(eig.slice(1)) >= 0 ? eig : '',
+      sorteer: SORTEER.some(function (x) { return x.sleutel === f.sorteer; }) ? f.sorteer : ''
+    };
+  }
+
   // De tijdlijn loopt over hele jaren: van januari van het vroegste begin tot en met december van het laatste einde
   // (zonder taken: het jaar van vandaag). opties: { weergave: 'maanden' | 'kwartalen' | null, vandaag: { jaar, maand, dag, dagen },
-  // dicht: [namen van de fasen die zijn ingeklapt] }.
+  // dicht: [namen van de fasen die zijn ingeklapt], filter: { zoek, status, eigenaar, sorteer } (zie kiesFilter) }.
+  // toon: de nummers van de taken die in beeld horen, in de volgorde van het scherm (zonder filter en sortering: alle taken
+  // in de volgorde van het bestand, per fase). Zolang er gezocht, gefilterd of gesorteerd wordt (filter.vast), zijn er geen
+  // pijlen voor de volgorde: de plaats op het scherm is dan niet de plaats in het bestand.
   // Posities (links, breedte, vandaag) zijn percentages van de breedte van de tijdlijn.
   // fasen: is er minstens één taak met een fase, dan staan de taken per fase, in de volgorde waarin de fasen in het bestand
   // voor het eerst voorkomen; taken zonder fase staan dan samen onder 'Zonder fase' (naam ''). Zonder fasen: [].
@@ -1235,12 +1291,41 @@ window.TIMELINE = { hulp: {}, kern: {} };
       }
       return rij;
     });
+    // zoeken: elk woord moet voorkomen in de naam, de eigenaar, de toelichting, de fase, de status of de periode
+    const filter = kiesFilter(project, opties.filter), woorden = filter.zoek.toLowerCase().split(' ').filter(Boolean);
+    const actief = woorden.length > 0 || filter.status !== '' || filter.eigenaar !== '', vast = actief || filter.sorteer !== '';
+    const past = function (nr) {
+      const t = project.taken[nr], r = rijen[nr];
+      if (filter.status === 'open' ? STATUS_AF.indexOf(t.status) >= 0 : filter.status === 'laat' ? !r.laat : filter.status !== '' && t.status !== filter.status) return false;
+      if (filter.eigenaar === '-' ? t.eigenaar !== '' : filter.eigenaar !== '' && t.eigenaar !== filter.eigenaar.slice(1)) return false;
+      if (!woorden.length) return true;
+      const hooi = [t.naam, t.eigenaar, t.toelichting, t.fase, STATUS_LABEL[t.status], r.periode].join(' ').toLowerCase();
+      return woorden.every(function (w) { return hooi.indexOf(w) >= 0; });
+    };
+    // sorteren: een taak die niet te plaatsen is komt achteraan; bij gelijke stand telt de volgorde van het bestand
+    const volgorde = function (a, b) {
+      const x = project.taken[a], y = project.taken[b];
+      let d = 0;
+      if (filter.sorteer === 'naam') d = vergelijkNaam(x.naam, y.naam);
+      else if (filter.sorteer === 'status') d = STATUSSEN.indexOf(x.status) - STATUSSEN.indexOf(y.status);
+      else if (x.fout || y.fout) d = (x.fout ? 1 : 0) - (y.fout ? 1 : 0);
+      else d = filter.sorteer === 'begin' ? x.van - y.van || x.tot - y.tot : x.tot - y.tot || x.van - y.van;
+      return d || a - b;
+    };
+    const orden = function (nrs) {
+      const uit = actief ? nrs.filter(past) : nrs.slice();
+      return filter.sorteer === '' ? uit : uit.sort(volgorde);
+    };
     const fasen = [], dicht = opties.dicht || [], lijst = groepen(project);
+    let toon = [];
     // binnen haar groep kan een taak omhoog als ze niet de eerste is, en omlaag als ze niet de laatste is
-    lijst.forEach(function (g) { g.nrs.forEach(function (nr, i) { rijen[nr].op = i > 0; rijen[nr].neer = i < g.nrs.length - 1; }); });
+    if (!vast) lijst.forEach(function (g) { g.nrs.forEach(function (nr, i) { rijen[nr].op = i > 0; rijen[nr].neer = i < g.nrs.length - 1; }); });
     if (lijst.length > 1 || (lijst.length === 1 && lijst[0].naam !== '')) {
       lijst.forEach(function (g, i) {
-          const f = { naam: g.naam, label: g.naam || ZONDER_FASE, nrs: g.nrs, dicht: dicht.indexOf(g.naam) >= 0, op: i > 0, neer: i < lijst.length - 1, aantal: aantalTaken(g.nrs.length), periode: '', links: 0, breedte: 0, van: null, tot: null, plaats: -1, lijnen: [] };
+        // toon: de taken van de fase die in beeld horen; weg: de fase heeft er geen (door het filter) en staat er dan niet
+        const zien = orden(g.nrs);
+        const f = { naam: g.naam, label: g.naam || ZONDER_FASE, nrs: g.nrs, toon: zien, weg: actief && !zien.length, dicht: dicht.indexOf(g.naam) >= 0, op: !vast && i > 0, neer: !vast && i < lijst.length - 1, aantal: (actief ? zien.length + ' van ' : '') + aantalTaken(g.nrs.length), periode: '', links: 0, breedte: 0, van: null, tot: null, plaats: -1, lijnen: [] };
+        zien.forEach(function (nr) { toon.push(nr); });
         g.nrs.forEach(function (nr) {
           const t = project.taken[nr];
           if (!t.fout) { f.van = f.van === null ? t.van : Math.min(f.van, t.van); f.tot = f.tot === null ? t.tot : Math.max(f.tot, t.tot); }
@@ -1253,6 +1338,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
         fasen.push(f);
       });
     }
+    else toon = orden(rijen.map(function (r) { return r.nr; }));
     // voorgangers (de kolom Na): de eerste andere taak met die naam. De pagina waarschuwt als de volgorde in de tijd niet
     // klopt, en verschuift zelf niets.
     const opNaam = Object.create(null);
@@ -1274,8 +1360,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
     // lijnen van voorganger naar opvolger. Een lijn is per rij in stukken geknipt: zo klopt ze bij elke hoogte van een rij
     // en blijft ze heel op papier. x is het einde van de voorganger (in procenten), dx de afstand daarvan in px.
     const zicht = [];
-    if (fasen.length) fasen.forEach(function (f) { zicht.push(f); if (!f.dicht) f.nrs.forEach(function (nr) { zicht.push(rijen[nr]); }); });
-    else rijen.forEach(function (r) { zicht.push(r); });
+    if (fasen.length) fasen.forEach(function (f) { if (f.weg) return; zicht.push(f); if (!f.dicht) f.toon.forEach(function (nr) { zicht.push(rijen[nr]); }); });
+    else toon.forEach(function (nr) { zicht.push(rijen[nr]); });
     zicht.forEach(function (x, i) { x.plaats = i; });
     let over = LIJN_MAX;
     rijen.forEach(function (r) {
@@ -1297,9 +1383,11 @@ window.TIMELINE = { hulp: {}, kern: {} };
     const mijlpalen = project.taken.filter(function (t) { return t.mijlpaal; }).length, aantal = project.taken.length - mijlpalen, j1 = start / 12, j2 = (eind - 11) / 12;
     return {
       weergave: weergave, start: start, eind: eind, jaren: jaren, kolommen: kolommen, rijen: rijen, fasen: fasen, waarschuwingen: waarschuwingen, teLaat: teLaat,
+      toon: toon, filter: { zoek: filter.zoek, status: filter.status, eigenaar: filter.eigenaar, sorteer: filter.sorteer, actief: actief, vast: vast },
       vandaag: nu >= start && nu <= eind ? rond((nu - start + (v.dag - 0.5) / v.dagen) / n * 100) : null,
       samenvatting: aantalTaken(aantal) + (mijlpalen ? ' · ' + mijlpalen + (mijlpalen === 1 ? ' mijlpaal' : ' mijlpalen') : '') + ' · ' + (j1 === j2 ? j1 : j1 + ' – ' + j2) + (teLaat ? ' · ' + teLaat + ' te laat' : '') +
-        (waarschuwingen ? ' · ' + waarschuwingen + (waarschuwingen === 1 ? ' waarschuwing' : ' waarschuwingen') : '')
+        (waarschuwingen ? ' · ' + waarschuwingen + (waarschuwingen === 1 ? ' waarschuwing' : ' waarschuwingen') : '') +
+        (actief ? ' · ' + toon.length + ' van ' + project.taken.length + ' getoond' : '') + (filter.sorteer ? ' · gesorteerd op ' + filter.sorteer : '')
     };
   }
 
@@ -1468,9 +1556,10 @@ window.TIMELINE = { hulp: {}, kern: {} };
       if (f.periode) h.push('<div class="tl-fasebalk" style="left:calc(' + f.links + '% + 2px);width:calc(' + f.breedte + '% - 4px)" title="' + esc([f.label, f.periode, f.aantal].join('\n')) + '"></div>');
       h.push('</div></div>');
     };
-    if (m.fasen.length) m.fasen.forEach(function (f) { tekenFase(f); if (!f.dicht) f.nrs.forEach(function (nr) { tekenRij(m.rijen[nr]); }); });
-    else m.rijen.forEach(tekenRij);
+    if (m.fasen.length) m.fasen.forEach(function (f) { if (f.weg) return; tekenFase(f); if (!f.dicht) f.toon.forEach(function (nr) { tekenRij(m.rijen[nr]); }); });
+    else m.toon.forEach(function (nr) { tekenRij(m.rijen[nr]); });
     if (!m.rijen.length) h.push('<div class="tl-leeg">Nog geen taken. Klik op Taak toevoegen om de eerste taak op de tijdlijn te zetten.</div>');
+    else if (!m.toon.length) h.push('<div class="tl-leeg">Geen enkele taak past bij wat je zoekt. <button type="button" class="knop" data-act="filter-wis">Filter wissen</button></div>');
     h.push('</div>');
     return h.join('');
   }
@@ -1490,6 +1579,17 @@ window.TIMELINE = { hulp: {}, kern: {} };
   }
   function tekenStatusKeuze() {
     return STATUSSEN.map(function (s) { return '<option value="' + s + '">' + STATUS_LABEL[s] + '</option>'; }).join('');
+  }
+  // de keuzelijsten boven de tijdlijn: welke status, welke eigenaar, en in welke volgorde
+  function tekenFilterStatus() {
+    return FILTER_STATUS.map(function (x) { return '<option value="' + x.sleutel + '">' + x.naam + '</option>'; }).join('');
+  }
+  function tekenSorteerKeuze() {
+    return SORTEER.map(function (x) { return '<option value="' + x.sleutel + '">' + x.naam + '</option>'; }).join('');
+  }
+  function tekenEigenaarKeuze(project, huidig) {
+    const e = eigenaren(project), keuze = function (waarde, naam) { return '<option value="' + esc(waarde) + '"' + (waarde === huidig ? ' selected' : '') + '>' + esc(naam) + '</option>'; };
+    return keuze('', 'Iedereen') + e.namen.map(function (naam) { return keuze('=' + naam, naam); }).join('') + (e.zonder ? keuze('-', 'Zonder eigenaar') : '');
   }
   // de fasen die er al zijn, als voorstellen bij het veld Fase
   function tekenFaseKeuze(namen) {
@@ -1518,6 +1618,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     leesPeriode: leesPeriode, periodeTekst: periodeTekst, periodeLabel: periodeLabel, periodeBereik: periodeBereik, periodeDelen: periodeDelen,
     ontleed: ontleed, zetTaak: zetTaak, bewaarTaak: bewaarTaak, verwijderTaak: verwijderTaak, faseNaam: faseNaam, faseNamen: faseNamen, hernoemFase: hernoemFase, verplaatsTaak: verplaatsTaak, verplaatsFase: verplaatsFase, projectTitel: projectTitel, nieuwProject: nieuwProject, bestandsnaam: bestandsnaam,
     controleerTaak: controleerTaak, standaardWeergave: standaardWeergave, maakModel: maakModel, opslagStand: opslagStand, kiesStijl: kiesStijl,
+    kiesFilter: kiesFilter, tekenFilterStatus: tekenFilterStatus, tekenSorteerKeuze: tekenSorteerKeuze, tekenEigenaarKeuze: tekenEigenaarKeuze,
     versleep: versleep, zetPeriode: zetPeriode, sleepSoort: sleepSoort, sleepTekst: sleepTekst, SLEEP_WAT: SLEEP_WAT,
     nieuweGeschiedenis: nieuweGeschiedenis, onthoud: onthoud, stap: stap, stapStand: stapStand, stapToets: stapToets,
     tekenTijdlijn: tekenTijdlijn, tekenProjecten: tekenProjecten, tekenPeriodeKeuze: tekenPeriodeKeuze, tekenStatusKeuze: tekenStatusKeuze, tekenFaseKeuze: tekenFaseKeuze, tekenNaKeuze: tekenNaKeuze, tekenStijlKeuze: tekenStijlKeuze, tekenVraagKnoppen: tekenVraagKnoppen
@@ -1529,7 +1630,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
 'use strict';
 // Het schermdeel: tekent wat de kern opbouwt, en handelt klikken en vensters af. Bestanden gaan altijd via TIMELINE.gegevens.
 (function () {
-  const { CONCEPT, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, versleep, zetPeriode, sleepSoort, sleepTekst, SLEEP_WAT, nieuweGeschiedenis, onthoud, stap, stapStand, stapToets, kiesStijl, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
+  const { CONCEPT, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, tekenFilterStatus, tekenSorteerKeuze, tekenEigenaarKeuze, versleep, zetPeriode, sleepSoort, sleepTekst, SLEEP_WAT, nieuweGeschiedenis, onthoud, stap, stapStand, stapToets, kiesStijl, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
   const gegevens = TIMELINE.gegevens;
   const el = function (id) { return document.getElementById(id); };
   const ANNULEER = { sleutel: 'annuleer', tekst: 'Annuleren', soort: '' };
@@ -1540,7 +1641,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
   // stijl geldt voor de hele pagina en alle projecten, tot de pagina sluit (er wordt niets in de browser bewaard).
   // dicht: per project (op bestandsnaam) de namen van de fasen die zijn ingeklapt. faseNaam: de fase in het fasevenster.
   // schuif: op een scherm zonder aanwijzer staan de pijlen voor de volgorde alleen aan als de gebruiker op Volgorde tikt.
-  const staat = { laag: null, mapNaam: '', projecten: [], huidig: null, weergave: null, stijl: kiesStijl(null), dicht: Object.create(null), schuif: false, taakNr: null, faseNaam: null, bezig: false };
+  // filter: wat er boven de tijdlijn is ingevuld (zoeken, status, eigenaar, sorteren); de kern maakt er een geldige keuze van.
+  const staat = { laag: null, mapNaam: '', projecten: [], huidig: null, weergave: null, stijl: kiesStijl(null), dicht: Object.create(null), schuif: false, filter: { zoek: '', status: '', eigenaar: '', sorteer: '' }, taakNr: null, faseNaam: null, bezig: false };
   let vraagKlaar = null, vraagVeilig = '';
   // model: de tijdlijn zoals ze nu getekend is (voor het slepen). sleep: de balk die wordt vastgehouden of versleept.
   // slikKlik: de klik die de browser na het loslaten van een versleepte balk geeft, opent het taakvenster niet. De vlag
@@ -1587,7 +1689,15 @@ window.TIMELINE = { hulp: {}, kern: {} };
     el('knop-weggooien').disabled = !p || !s.weg;
     model = null;
     if (!p) { document.title = 'Timeline'; return; }
-    const project = ontleed(p.tekst, p.naam), m = model = maakModel(project, { weergave: staat.weergave, vandaag: vandaag(), dicht: staat.dicht[p.naam] });
+    const project = ontleed(p.tekst, p.naam), m = model = maakModel(project, { weergave: staat.weergave, vandaag: vandaag(), dicht: staat.dicht[p.naam], filter: staat.filter });
+    // het zoekveld houdt wat je typt (ook een spatie aan het eind); de keuzelijsten volgen wat in dit project kan
+    staat.filter = { zoek: staat.filter.zoek, status: m.filter.status, eigenaar: m.filter.eigenaar, sorteer: m.filter.sorteer };
+    if (el('zoek').value !== staat.filter.zoek) el('zoek').value = staat.filter.zoek;
+    el('filter-eigenaar').innerHTML = tekenEigenaarKeuze(project, m.filter.eigenaar);
+    el('filter-status').value = m.filter.status;
+    el('sorteer').value = m.filter.sorteer;
+    el('knop-filter-wis').hidden = !m.filter.actief;
+    el('knop-volgorde').disabled = m.filter.vast;
     const g = stapStand(p.geschiedenis);
     el('knop-ongedaan').disabled = !g.terug;
     el('knop-ongedaan').title = g.terugTitel;
@@ -1652,9 +1762,16 @@ window.TIMELINE = { hulp: {}, kern: {} };
     catch (e) { if (!e || e.name !== 'AbortError') meld('De map kon niet worden geopend.', 'fout'); return; }
     await openMap(map);
   }
+  // het filter leeg; de sortering blijft (die kies je zoals de weergave)
+  function filterWis() { staat.filter = { zoek: '', status: '', eigenaar: '', sorteer: staat.filter.sorteer }; }
+  function filterLees() {
+    staat.filter = { zoek: el('zoek').value, status: el('filter-status').value, eigenaar: el('filter-eigenaar').value, sorteer: el('sorteer').value };
+    teken();
+  }
   async function toonProject(naam) {
     staat.huidig = naam;
     staat.weergave = null;
+    filterWis();
     teken();
     const p = huidig();
     if (!p || p.herstel === null) return;
@@ -1885,7 +2002,10 @@ window.TIMELINE = { hulp: {}, kern: {} };
     toonTaakFouten(c.fouten);
     if (!c.ok) return;
     el('taakvenster').close();
-    await wijzig(p, bewaarTaak(p.tekst, nr, c.taak), nr === null ? 'Taak toegevoegd' : 'Taak gewijzigd');
+    const wat = nr === null ? 'Taak toegevoegd' : 'Taak gewijzigd', tekst = bewaarTaak(p.tekst, nr, c.taak), plek = nr === null ? ontleed(tekst, p.naam).taken.length - 1 : nr;
+    await wijzig(p, tekst, wat);
+    // past de taak niet (meer) bij het filter, dan is ze uit beeld: zeg dat, anders lijkt ze weg
+    if (model && model.filter.actief && model.toon.indexOf(plek) < 0 && huidig() === p) meld(wat + ', maar ze past niet bij je filter en staat daarom niet in beeld. ' + stand(p).nog);
   }
   async function taakVerwijder() {
     const p = huidig(), nr = staat.taakNr;
@@ -2045,6 +2165,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     'fase-omhoog': function (knop) { return faseSchuif(knop.dataset.fase, -1); },
     'fase-omlaag': function (knop) { return faseSchuif(knop.dataset.fase, 1); },
     'volgorde': function () { staat.schuif = !staat.schuif; teken(); },
+    'filter-wis': function () { filterWis(); teken(); el('zoek').focus(); },
     'weergave': function (knop) { staat.weergave = knop.dataset.weergave; teken(); },
     'ongedaan': function () { return stapDoen(-1); },
     'opnieuw': function () { return stapDoen(1); },
@@ -2097,6 +2218,9 @@ window.TIMELINE = { hulp: {}, kern: {} };
     e.preventDefault();
     voerUit(function () { return stapDoen(richting); });
   });
+  // alleen 'input' (ook een keuzelijst geeft dat), niet 'change': dat komt bij het zoekveld pas als je ergens anders klikt,
+  // en opnieuw tekenen op dat moment haalt de knop of de taak waarop je klikt onder de muis vandaan
+  el('filter').addEventListener('input', filterLees);
   el('taak-mijlpaal').addEventListener('change', toonMijlpaal);
   el('stijl').addEventListener('change', function (e) { staat.stijl = kiesStijl(e.target.value); teken(); });
   window.addEventListener('beforeprint', afdrukTitel);
@@ -2110,6 +2234,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
   el('taak-einde-deel').innerHTML = tekenPeriodeKeuze();
   el('taak-status').innerHTML = tekenStatusKeuze();
   el('stijl').innerHTML = tekenStijlKeuze();
+  el('filter-status').innerHTML = tekenFilterStatus();
+  el('sorteer').innerHTML = tekenSorteerKeuze();
   el('versie').textContent = document.querySelector('#releasenotes .versie').textContent;
   // in een map werken kan alleen met showDirectoryPicker (Edge, Chrome); anders: zonder map, met losse bestanden
   document.body.dataset.browser = typeof window.showDirectoryPicker === 'function' ? 'map' : 'bestanden';
