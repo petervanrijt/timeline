@@ -306,6 +306,15 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
 body[data-stijl="compact"] .lijst th, body[data-stijl="compact"] .lijst td { padding: 2px var(--r2); font-size: var(--tekst-12); }
 body[data-stijl="compact"] .lijst thead th { font-size: var(--tekst-11); }
 body[data-stijl="compact"] .lijst .tl-laat { display: inline; }
+/* de stijl Presentatie: groot en rustig, om te laten zien. Wat wijzigt staat er niet, en de taken reageren niet op de muis. */
+body[data-stijl="presentatie"] { --r4: 20px; --r5: 32px; --naam-breedte: 340px; --kolom-min: 36px; --rij-hoogte: 72px; --balk-hoogte: 32px; font-size: var(--tekst-16); }
+body[data-stijl="presentatie"] .zijbalk, body[data-stijl="presentatie"] .filter, body[data-stijl="presentatie"] .knoppaar, body[data-stijl="presentatie"] #knop-volgorde, body[data-stijl="presentatie"] #knop-taak-nieuw, body[data-stijl="presentatie"] #knop-weggooien, body[data-stijl="presentatie"] #knop-opslaan, body[data-stijl="presentatie"] .tl-schuif, body[data-stijl="presentatie"] .tl-fasepen { display: none; }
+body[data-stijl="presentatie"] .tl-balk, body[data-stijl="presentatie"] .tl-ruit, body[data-stijl="presentatie"] .tl-taak { pointer-events: none; }
+body[data-stijl="presentatie"] .tl[data-weergave="kwartalen"] { --kolom-min: 72px; }
+body[data-stijl="presentatie"] .tl-taak, body[data-stijl="presentatie"] .tl-fasenaam, body[data-stijl="presentatie"] .tl-jaar { font-size: var(--tekst-18); }
+body[data-stijl="presentatie"] .tl-meta, body[data-stijl="presentatie"] .tl-toelichting, body[data-stijl="presentatie"] .tl-kolom, body[data-stijl="presentatie"] .tl-balk, body[data-stijl="presentatie"] .tl-hoek, body[data-stijl="presentatie"] .tl-fasetel, body[data-stijl="presentatie"] .legenda, body[data-stijl="presentatie"] .lijst thead th, body[data-stijl="presentatie"] .lijst-faseperiode { font-size: var(--tekst-14); }
+body[data-stijl="presentatie"] .status, body[data-stijl="presentatie"] .tl-laat, body[data-stijl="presentatie"] .tl-buiten { font-size: var(--tekst-13); }
+body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst td { padding: var(--r3) var(--r4); }
 
 /* donker alleen op het scherm: op papier en in een pdf staan altijd de lichte kleuren */
 @media screen and (prefers-color-scheme: dark) {
@@ -357,6 +366,7 @@ body[data-stijl="compact"] .lijst .tl-laat { display: inline; }
 @media (max-width: 720px) {
   :root { --naam-breedte: 170px; }
   body[data-stijl="compact"] { --naam-breedte: 150px; }
+  body[data-stijl="presentatie"] { --naam-breedte: 190px; }
   .balk { flex-wrap: wrap; gap: var(--r2); padding: var(--r2) var(--r3); }
   .op-breed { display: none; }
   .merk { flex: 1; }
@@ -697,6 +707,7 @@ body[data-stijl="compact"] .lijst .tl-laat { display: inline; }
     <ul>
       <li>Standaard: ruim, met onder elke taak de status, de periode, de eigenaar en de toelichting.</li>
       <li>Compact: alles dichter op elkaar, met één regel per taak: een stip in de kleur van de status, de naam en de eigenaar. De periode en de toelichting zie je als je de balk aanwijst of de taak opent.</li>
+      <li>Presentatie: groot en rustig, om op een groot scherm te laten zien. De lijst met projecten, het zoekveld en de knoppen om te wijzigen en op te slaan staan er niet, en een klik op een taak of een balk doet niets: je verandert dus niets per ongeluk. Tijdlijn of Lijst en Maanden of Kwartalen kies je nog wel. Wat je vooraf hebt gezocht, gefilterd of gesorteerd, blijft zo staan. Voor een ander project of om te wijzigen kies je weer Standaard of Compact.</li>
       <li>De pagina bewaart niets in je browser en onthoudt de stijl dus niet: open je haar opnieuw, dan staat ze weer op Standaard.</li>
     </ul>
 
@@ -762,6 +773,7 @@ body[data-stijl="compact"] .lijst .tl-laat { display: inline; }
 <dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
   <div class="venster tekstblok">
     <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v14</span> Presentatiestand <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Bij Stijl kies je nu ook Presentatie: grote letters en hoge rijen, om een tijdlijn of lijst op een groot scherm te laten zien. De lijst met projecten, het zoekveld en de knoppen om te wijzigen en op te slaan staan er dan niet, en een klik op een taak of een balk doet niets. Je filter, de sortering en de gekozen jaren blijven staan.</li><li>Tests: de volledige suite; nieuw zijn browsertests voor Presentatie (gemeten tegen Standaard, licht en donker, de lijst, papier, telefoonbreedte), en de structuurtest kent de derde stijl. De gouden uitkomst van de keuzelijst met stijlen is opnieuw vastgelegd: er staat een derde stijl in (1 uitkomst veranderd, 1 nieuw).</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v13</span> Lijstweergave <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Met Tijdlijn en Lijst, boven de taken, kies je hoe je het project ziet. De lijst is een tabel met per taak de naam, het begin, het einde, de status, de eigenaar, de voorganger en de toelichting, met de fasen als tussenkoppen.</li><li><span class="soort nieuw">nieuw</span>In de lijst klik je op de naam van een taak om haar te wijzigen; zoeken, filteren en sorteren werken er net zo, en afdrukken drukt de lijst af. Slepen en de pijlen voor de volgorde horen bij de tijdlijn.</li><li>Tests: de volledige suite; nieuw zijn tests voor de lijst in de kern (ook met 10.000 taken) en in de browser (licht, donker, Compact, papier, telefoonbreedte). De gouden uitkomsten zijn uitgebreid met de lijst; bij de bestaande uitkomsten zijn alleen het begin en het einde per taak bijgekomen.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v12</span> De jaren van de tijdlijn kiezen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Bij Jaren, rechts boven de tijdlijn, kies je het eerste en het laatste jaar dat je ziet: korter om een deel van dichtbij te bekijken, ruimer om een taak naar een ander jaar te slepen. Automatisch toont weer de jaren van al je taken.</li><li><span class="soort nieuw">nieuw</span>Een balk die voor een deel buiten de gekozen jaren valt, is aan die kant afgesneden met een stippelrand; van een taak die er helemaal buiten valt zie je alleen de periode. Onder de naam van het project lees je hoeveel taken buiten de gekozen jaren vallen. De keuze geldt per project, tot je de pagina sluit; het bestand verandert er niet door.</li><li>Tests: de volledige suite; nieuw zijn tests voor de jaren in de kern en in de browser (kiezen, afgeknipte balken, slepen naar een later jaar, papier, telefoonbreedte). De gouden uitkomsten zijn uitgebreid met gekozen jaren; bij de bestaande uitkomsten zijn alleen de nieuwe gegevens over de jaren bijgekomen.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v11</span> Zoeken, filteren en sorteren <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Boven de tijdlijn zoek je taken op een of meer woorden, en toon je alleen de taken met één status, wat nog niet af is, wat te laat is, of de taken van één eigenaar.</li><li><span class="soort nieuw">nieuw</span>Sorteer de taken op begin, einde, naam of status; fasen blijven op hun plaats. Dit verandert alleen wat je ziet, niet het bestand. Onder de naam van het project lees je hoeveel taken je ziet; Filter wissen toont alles weer. Zolang je zoekt, filtert of sorteert, zijn de pijlen voor de volgorde er niet; wijzigen en slepen kan wel. Afdrukken drukt af wat je ziet.</li><li>Tests: de volledige suite; nieuw zijn tests voor het filter in de kern (ook met 10.000 taken) en in de browser. De gouden uitkomsten zijn uitgebreid met het filter; bij de bestaande uitkomsten is alleen de lijst van getoonde taken bijgekomen.</li><li>Handmatige actie: geen.</li></ul></div>
@@ -1574,7 +1586,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
 
   /* ---- stijlen: hoe de pagina eruitziet, ook op papier. De eerste is de standaard; elke andere heeft haar regels in de
      opmaak onder body[data-stijl="<sleutel>"]. ---- */
-  const STIJLEN = [{ sleutel: 'standaard', naam: 'Standaard' }, { sleutel: 'compact', naam: 'Compact' }];
+  const STIJLEN = [{ sleutel: 'standaard', naam: 'Standaard' }, { sleutel: 'compact', naam: 'Compact' }, { sleutel: 'presentatie', naam: 'Presentatie' }];
   // de stijl die geldt: een sleutel die niet bestaat, wordt de standaard
   function kiesStijl(sleutel) {
     return STIJLEN.some(function (s) { return s.sleutel === sleutel; }) ? sleutel : STIJLEN[0].sleutel;
