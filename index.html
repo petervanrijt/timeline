@@ -152,9 +152,12 @@ button.tl-taak:hover { color: var(--accent); text-decoration: underline; }
 .tl-balk::before { content: ""; width: 0; height: calc(var(--balk-hoogte) - 2px); }
 .tl-balk[data-act] { cursor: pointer; }
 .tl-balk span { flex: none; }
+/* een mijlpaal: een ruit op haar moment, zo hoog als een balk */
+.tl-ruit { --ruit: calc(var(--balk-hoogte) * .7); position: absolute; top: 50%; width: var(--ruit); height: var(--ruit); margin: calc(var(--ruit) / -2) 0 0 calc(var(--ruit) / -2); border: 1px solid var(--s-rand); border-radius: 2px; background: var(--s-vlak); transform: rotate(45deg); cursor: pointer; }
 .tl-fout { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; padding: 0 var(--r3); color: var(--gevaar); font-size: var(--tekst-12); }
 .tl-leeg { padding: var(--r5); text-align: center; color: var(--zacht); }
 .legenda { display: flex; flex-wrap: wrap; align-items: center; gap: var(--r2) var(--r4); margin-top: var(--r3); font-size: var(--tekst-12); color: var(--zacht); }
+.legenda-ruit::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: var(--r2); border: 1px solid var(--gepland-rand); border-radius: 2px; background: var(--gepland-vlak); transform: rotate(45deg); }
 .legenda-vandaag::before { content: ""; display: inline-block; width: 2px; height: 14px; margin-right: var(--r2); background: var(--vandaag); vertical-align: middle; }
 
 dialog { width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--lijn); border-radius: var(--rond-groot); background: var(--vlak); color: var(--tekst); box-shadow: var(--schaduw-groot); }
@@ -172,6 +175,7 @@ dialog::backdrop { background: var(--sluier); }
 .periode { display: flex; gap: var(--r2); }
 .periode select { flex: 1; min-width: 0; }
 .periode input { width: 84px; }
+.vink { display: flex; align-items: center; gap: var(--r2); font-size: var(--tekst-13); cursor: pointer; }
 .formfout { min-height: 1.45em; color: var(--gevaar); font-size: var(--tekst-13); }
 .tekstblok h3 { margin-top: var(--r2); font-size: var(--tekst-14); }
 .tekstblok ul { margin: 0; padding-left: var(--r5); }
@@ -266,7 +270,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
   .tl-rol { overflow: visible; }
   .tl { min-width: 0; }
   .tl-rij { break-inside: avoid; }
-  .tl-balk, .status, .tl-spoor, .tl-kolommen, .legenda-vandaag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tl-balk, .tl-ruit, .status, .tl-spoor, .tl-kolommen, .legenda-ruit, .legenda-vandaag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
 </head>
@@ -341,6 +345,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
         <span class="status status-gepland">Gepland</span>
         <span class="status status-bezig">Bezig</span>
         <span class="status status-klaar">Klaar</span>
+        <span class="legenda-ruit">Mijlpaal</span>
         <span class="legenda-vandaag">Vandaag</span>
       </div>
     </section>
@@ -370,6 +375,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
         </div>
       </div>
     </div>
+    <label for="taak-mijlpaal" class="vink"><input type="checkbox" id="taak-mijlpaal">Mijlpaal: één moment, zonder einde</label>
     <div class="veld-rij">
       <div class="veld">
         <label for="taak-status">Status</label>
@@ -438,12 +444,14 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
       <li>Klik op Taak toevoegen en vul een naam, het begin en het einde in. Bij begin en einde kies je een maand of een kwartaal, en een jaar.</li>
       <li>Het einde telt mee: een taak van januari tot en met maart loopt tot eind maart.</li>
       <li>Je kunt ook een status (gepland, bezig of klaar), een eigenaar en een korte toelichting opgeven.</li>
+      <li>Vink Mijlpaal aan voor één moment, zoals een oplevering of een besluit. Je kiest dan alleen wanneer; een einde is er niet.</li>
       <li>Klik op de naam of op de balk van een taak om haar te wijzigen of te verwijderen.</li>
     </ul>
 
     <h3>De tijdlijn lezen</h3>
     <ul>
       <li>Elke taak is een balk van het begin tot en met het einde. De kleur laat de status zien; de legenda staat onder de tijdlijn.</li>
+      <li>Een ruit is een mijlpaal. Ze staat midden in haar maand of kwartaal.</li>
       <li>De oranje lijn is vandaag.</li>
       <li>Met Maanden en Kwartalen kies je hoe fijn de tijdlijn is verdeeld. De tijdlijn toont altijd hele jaren.</li>
       <li>Onder de naam van een taak staan de status, de periode en de eigenaar. De periode staat ook in de balk als die breed genoeg is; wijs een balk aan om alles van de taak te zien.</li>
@@ -488,6 +496,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
 | Bouw | 2027-Q2 | 2027-Q3 | gepland | Bram | |</pre>
     <ul>
       <li>Begin en einde schrijf je als maand (<code>2027-03</code>) of als kwartaal (<code>2027-Q2</code>).</li>
+      <li>Laat je het einde leeg, dan is de regel een mijlpaal.</li>
       <li>De status is <code>gepland</code>, <code>bezig</code> of <code>klaar</code>.</li>
       <li>Een rechte streep in een tekst schrijf je als <code>\|</code>.</li>
       <li>Alles wat je verder in het bestand zet, laat de pagina staan. Een bestand dat niet te lezen is, opent ze niet en overschrijft ze dus ook niet.</li>
@@ -517,6 +526,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
 <dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
   <div class="venster tekstblok">
     <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v4</span> Mijlpalen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Een taak kan een mijlpaal zijn: één moment, zoals een oplevering of een besluit. Vink in het taakvenster Mijlpaal aan; op de tijdlijn staat dan een ruit in plaats van een balk, midden in de maand of het kwartaal.</li><li><span class="soort nieuw">nieuw</span>In het bestand is een mijlpaal een regel met een begin en een leeg einde. Zo'n regel gaf eerder de melding dat ze niet te plaatsen was.</li><li><span class="soort nieuw">nieuw</span>De regel onder de naam van het project telt de mijlpalen apart, en de legenda toont de ruit.</li><li>Tests: de volledige suite; nieuw zijn tests voor mijlpalen in de kern en in de browser (gemeten op de tijdlijn, in beide stijlen en op papier). De gouden uitkomsten zijn opnieuw vastgelegd: elke taak heeft het kenmerk mijlpaal gekregen, en er is een voorbeeld met mijlpalen bijgekomen.</li><li>Handmatige actie: geen. Had je in een bestand een regel met een leeg einde, dan is dat nu een mijlpaal.</li></ul></div>
     <div class="release"><h2><span class="versie">v3</span> Stijlen: Standaard en Compact, en afdrukken als pdf <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Rechtsboven kies je bij Stijl hoe de pagina eruitziet. Naast Standaard is er Compact: alles dichter op elkaar, met één regel per taak (een stip in de kleur van de status, de naam en de eigenaar).</li><li><span class="soort nieuw">nieuw</span>Met de knop Afdrukken / pdf rechtsboven druk je de tijdlijn af in de gekozen stijl, of bewaar je haar als pdf via het afdrukvenster van je browser. Het papier ligt vanzelf liggend, en een pdf krijgt de naam van het project.</li><li><span class="soort nieuw">nieuw</span>Op een smal scherm staan de knoppen in de bovenste balk dichter bij elkaar en toont Afdrukken alleen een printer.</li><li><span class="soort herstel">herstel</span>Op papier en in een pdf staan nu altijd de lichte kleuren, ook als je scherm donker is; eerder kon een afdruk vanaf een donker scherm lichte letters op wit papier geven. De lijn van vandaag staat nu ook op papier in de kop en in de legenda.</li><li>Tests: de volledige suite; nieuw zijn tests voor de stijlen (gemeten in de browser, ook donker en op telefoonbreedte) en voor afdrukken, met een echte pdf uit de browser. De gouden uitkomst model.json is opnieuw vastgelegd: de keuzelijst van de stijlen is erbij gekomen.</li><li>Handmatige actie: geen. De stijl wordt niet onthouden: na opnieuw openen staat de pagina weer op Standaard.</li></ul></div>
     <div class="release"><h2><span class="versie">v2</span> Werken zonder map, ook op je telefoon <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>In een browser die niet in een map kan werken (op een telefoon, en in Firefox, Safari en Brave) kun je nu ook taken en projecten toevoegen, wijzigen en verwijderen. Eerder kon je daar alleen bekijken.</li><li><span class="soort nieuw">nieuw</span>Zonder map heet Opslaan daar Downloaden: je krijgt het project als bestand en zet dat zelf op de plaats van het oude. Er is dan geen reservekopie en geen controle op wijzigingen van buitenaf; de pagina vraagt het eerst als je andere bestanden kiest terwijl er werk is dat nog niet is gedownload.</li><li><span class="soort nieuw">nieuw</span>Nieuw project staat zonder map ook op het startscherm. Een nieuw project dat nog niet is gedownload, kun je weggooien.</li><li><span class="soort nieuw">nieuw</span>Bij Bestanden kiezen zijn alle bestanden te kiezen; de pagina opent daarvan de <code>.md</code>-bestanden. Je kunt hetzelfde bestand opnieuw kiezen.</li><li>Tests: de volledige suite; nieuw zijn tests voor werken zonder map, met een echte download. De gouden uitkomst model.json is opnieuw vastgelegd: de tijdlijn zonder knoppen bestaat niet meer.</li><li>Handmatige actie: geen. Werk je zonder map, zet dan na Downloaden het bestand zelf op de plaats van het oude.</li></ul></div>
     <div class="release"><h2><span class="versie">v1</span> Eerste versie: projecten en taken op een tijdlijn <span class="datum">10 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Kies een map; elk project is daar één markdown-bestand met een tabel van taken.</li><li><span class="soort nieuw">nieuw</span>Tijdlijn over hele jaren, in maanden of kwartalen, met een balk per taak, de status in kleur en een lijn voor vandaag.</li><li><span class="soort nieuw">nieuw</span>Taken toevoegen, wijzigen en verwijderen; begin en einde per maand of per kwartaal; status, eigenaar en toelichting.</li><li><span class="soort nieuw">nieuw</span>Bewust opslaan, met een reservekopie van niet-opgeslagen werk en een vraag als het bestand buiten de pagina is gewijzigd.</li><li><span class="soort nieuw">nieuw</span>Alleen bekijken in browsers die niet in een map kunnen schrijven; licht en donker; een afdrukweergave; hulp.</li><li>Tests: rooktest, structuurtest, kern, gegevenslaag, gouden uitkomsten en browsertests.</li><li>Handmatige actie: geen.</li></ul></div>
@@ -765,7 +775,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
   }
   function maakTaak(c, index, nr, regel) {
     const cel = function (k) { return index[k] >= 0 && index[k] < c.length ? c[index[k]] : ''; };
-    const begin = leesPeriode(cel('begin')), einde = leesPeriode(cel('einde')), status = cel('status').toLowerCase();
+    // een regel met een begin en een leeg einde is een mijlpaal: één moment, zonder duur
+    const begin = leesPeriode(cel('begin')), mijlpaal = !!begin && cel('einde') === '', einde = mijlpaal ? begin : leesPeriode(cel('einde')), status = cel('status').toLowerCase();
     let fout = '';
     if (!begin) fout = 'Niet te plaatsen: het begin ‘' + kort(cel('begin')) + '’ is geen maand of kwartaal.';
     else if (!einde) fout = 'Niet te plaatsen: het einde ‘' + kort(cel('einde')) + '’ is geen maand of kwartaal.';
@@ -773,7 +784,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     return {
       nr: nr, regel: regel, naam: cel('taak'), begin: cel('begin'), einde: cel('einde'),
       status: STATUSSEN.indexOf(status) >= 0 ? status : 'gepland', eigenaar: cel('eigenaar'), toelichting: cel('toelichting'),
-      van: begin ? begin.van : null, tot: einde ? einde.tot : null, fout: fout
+      van: begin ? begin.van : null, tot: einde ? einde.tot : null, mijlpaal: mijlpaal, fout: fout
     };
   }
 
@@ -876,19 +887,21 @@ window.TIMELINE = { hulp: {}, kern: {} };
     return naam + '.md';
   }
 
-  // de invoer van het taakvenster controleren; geeft { ok, fouten: { naam, begin, einde }, taak }
+  // de invoer van het taakvenster controleren; geeft { ok, fouten: { naam, begin, einde }, taak }. Een mijlpaal
+  // (invoer.mijlpaal) heeft geen einde: in het bestand blijft die cel leeg.
   function controleerTaak(invoer) {
+    const mijlpaal = !!invoer.mijlpaal;
     const taak = {
-      naam: schoon(invoer.naam), begin: schoon(invoer.begin), einde: schoon(invoer.einde),
+      naam: schoon(invoer.naam), begin: schoon(invoer.begin), einde: mijlpaal ? '' : schoon(invoer.einde),
       status: STATUSSEN.indexOf(invoer.status) >= 0 ? invoer.status : 'gepland', eigenaar: schoon(invoer.eigenaar), toelichting: schoon(invoer.toelichting)
     };
-    const fouten = {}, b = leesPeriode(taak.begin), e = leesPeriode(taak.einde);
+    const fouten = {}, b = leesPeriode(taak.begin), e = mijlpaal ? b : leesPeriode(taak.einde);
     if (!taak.naam) fouten.naam = 'Geef de taak een naam.';
     if (!b) fouten.begin = 'Vul bij het begin een jaar in tussen ' + JAAR_MIN + ' en ' + JAAR_MAX + '.';
-    if (!e) fouten.einde = 'Vul bij het einde een jaar in tussen ' + JAAR_MIN + ' en ' + JAAR_MAX + '.';
+    if (!mijlpaal && !e) fouten.einde = 'Vul bij het einde een jaar in tussen ' + JAAR_MIN + ' en ' + JAAR_MAX + '.';
     if (b && e && e.tot < b.van) fouten.einde = 'Het einde ligt voor het begin.';
     if (b) taak.begin = periodeTekst(b);
-    if (e) taak.einde = periodeTekst(e);
+    if (e && !mijlpaal) taak.einde = periodeTekst(e);
     return { ok: Object.keys(fouten).length === 0, fouten: fouten, taak: taak };
   }
 
@@ -924,19 +937,21 @@ window.TIMELINE = { hulp: {}, kern: {} };
       });
     }
     const rijen = project.taken.map(function (t) {
-      const rij = { nr: t.nr, naam: t.naam, status: t.status, eigenaar: t.eigenaar, toelichting: t.toelichting, fout: t.fout, periode: '', links: 0, breedte: 0 };
+      const rij = { nr: t.nr, naam: t.naam, status: t.status, eigenaar: t.eigenaar, toelichting: t.toelichting, fout: t.fout, mijlpaal: t.mijlpaal, periode: '', links: 0, breedte: 0, midden: 0 };
       if (!t.fout) {
-        rij.periode = periodeBereik(leesPeriode(t.begin), leesPeriode(t.einde));
+        rij.periode = t.mijlpaal ? periodeLabel(leesPeriode(t.begin)) : periodeBereik(leesPeriode(t.begin), leesPeriode(t.einde));
         rij.links = rond((t.van - start) / n * 100);
         rij.breedte = rond((t.tot - t.van + 1) / n * 100);
+        // een mijlpaal staat midden in haar maand of kwartaal
+        rij.midden = rond(((t.van + t.tot + 1) / 2 - start) / n * 100);
       }
       return rij;
     });
-    const aantal = project.taken.length, j1 = start / 12, j2 = (eind - 11) / 12;
+    const mijlpalen = project.taken.filter(function (t) { return t.mijlpaal; }).length, aantal = project.taken.length - mijlpalen, j1 = start / 12, j2 = (eind - 11) / 12;
     return {
       weergave: weergave, start: start, eind: eind, jaren: jaren, kolommen: kolommen, rijen: rijen,
       vandaag: nu >= start && nu <= eind ? rond((nu - start + (v.dag - 0.5) / v.dagen) / n * 100) : null,
-      samenvatting: aantal + (aantal === 1 ? ' taak' : ' taken') + ' · ' + (j1 === j2 ? j1 : j1 + ' – ' + j2)
+      samenvatting: aantal + (aantal === 1 ? ' taak' : ' taken') + (mijlpalen ? ' · ' + mijlpalen + (mijlpalen === 1 ? ' mijlpaal' : ' mijlpalen') : '') + ' · ' + (j1 === j2 ? j1 : j1 + ' – ' + j2)
     };
   }
 
@@ -967,13 +982,14 @@ window.TIMELINE = { hulp: {}, kern: {} };
     h.push('</div></div></div>');
     m.rijen.forEach(function (r) {
       const naam = r.naam || '(zonder naam)';
-      const uitleg = esc([naam, r.periode, STATUS_LABEL[r.status] + (r.eigenaar ? ' · ' + r.eigenaar : ''), r.toelichting].filter(Boolean).join('\n'));
+      const uitleg = esc([naam, r.mijlpaal && r.periode ? 'Mijlpaal: ' + r.periode : r.periode, STATUS_LABEL[r.status] + (r.eigenaar ? ' · ' + r.eigenaar : ''), r.toelichting].filter(Boolean).join('\n'));
       h.push('<div class="tl-rij" data-nr="' + r.nr + '"><div class="tl-naam">');
       h.push('<button type="button" class="tl-taak" data-act="taak-bewerk" data-nr="' + r.nr + '" title="Taak wijzigen">' + esc(naam) + '</button>');
       h.push('<span class="tl-meta"><span class="status status-' + r.status + '">' + STATUS_LABEL[r.status] + '</span>' + (r.periode ? '<span class="tl-wanneer">' + esc(r.periode) + '</span>' : '') + (r.eigenaar ? '<span class="tl-eigenaar">' + esc(r.eigenaar) + '</span>' : '') + '</span>');
       if (r.toelichting) h.push('<span class="tl-toelichting" title="' + esc(r.toelichting) + '">' + esc(r.toelichting) + '</span>');
       h.push('</div><div class="tl-spoor">');
       if (r.fout) h.push('<span class="tl-fout">' + esc(r.fout) + '</span>');
+      else if (r.mijlpaal) h.push('<div class="tl-ruit status-' + r.status + '" data-act="taak-bewerk" data-nr="' + r.nr + '" style="left:' + r.midden + '%" title="' + uitleg + '"></div>');
       else h.push('<div class="tl-balk status-' + r.status + '" data-act="taak-bewerk" data-nr="' + r.nr + '" style="left:calc(' + r.links + '% + 2px);width:calc(' + r.breedte + '% - 4px)" title="' + uitleg + '"><span>' + esc(r.periode) + '</span></div>');
       h.push('</div></div>');
     });
@@ -1295,12 +1311,19 @@ window.TIMELINE = { hulp: {}, kern: {} };
     el('taak-begin-jaar').setAttribute('aria-invalid', String(!!fouten.begin));
     el('taak-einde-jaar').setAttribute('aria-invalid', String(!!fouten.einde));
   }
+  // een mijlpaal heeft geen einde: de velden van het einde doen dan niet mee
+  function toonMijlpaal() {
+    const uit = el('taak-mijlpaal').checked;
+    el('taak-einde-deel').disabled = uit;
+    el('taak-einde-jaar').disabled = uit;
+  }
   function taakOpen(nr) {
     const p = huidig();
     if (!p) return;
     const t = nr === null ? null : ontleed(p.tekst, p.naam).taken[nr], v = vandaag();
     if (nr !== null && !t) return;
-    const b = periodeDelen(t ? t.begin : '', v), e = periodeDelen(t ? t.einde : '', v);
+    // bij een mijlpaal staat het einde klaar op het begin, voor als de gebruiker er weer een taak van maakt
+    const b = periodeDelen(t ? t.begin : '', v), e = periodeDelen(t ? (t.mijlpaal ? t.begin : t.einde) : '', v);
     staat.taakNr = nr;
     el('taakvenster-titel').textContent = t ? 'Taak wijzigen' : 'Taak toevoegen';
     el('taak-naam').value = t ? t.naam : '';
@@ -1308,6 +1331,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
     el('taak-begin-jaar').value = b.jaar;
     el('taak-einde-deel').value = e.deel;
     el('taak-einde-jaar').value = e.jaar;
+    el('taak-mijlpaal').checked = !!t && t.mijlpaal;
+    toonMijlpaal();
     el('taak-status').value = t ? t.status : 'gepland';
     el('taak-eigenaar').value = t ? t.eigenaar : '';
     el('taak-toelichting').value = t ? t.toelichting : '';
@@ -1322,7 +1347,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     if (!p) return;
     const c = controleerTaak({
       naam: el('taak-naam').value, begin: el('taak-begin-jaar').value + '-' + el('taak-begin-deel').value, einde: el('taak-einde-jaar').value + '-' + el('taak-einde-deel').value,
-      status: el('taak-status').value, eigenaar: el('taak-eigenaar').value, toelichting: el('taak-toelichting').value
+      mijlpaal: el('taak-mijlpaal').checked, status: el('taak-status').value, eigenaar: el('taak-eigenaar').value, toelichting: el('taak-toelichting').value
     });
     toonTaakFouten(c.fouten);
     if (!c.ok) return;
@@ -1381,6 +1406,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     // het veld weer leeg, zodat hetzelfde bestand opnieuw te kiezen is (de gekozen bestanden zijn dan al overgenomen)
     e.target.value = '';
   });
+  el('taak-mijlpaal').addEventListener('change', toonMijlpaal);
   el('stijl').addEventListener('change', function (e) { staat.stijl = kiesStijl(e.target.value); teken(); });
   window.addEventListener('beforeprint', afdrukTitel);
   window.addEventListener('afterprint', teken);
