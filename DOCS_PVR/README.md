@@ -1,6 +1,6 @@
 # Timeline
 
-**Versie: v2 (11 december 2026)**
+**Versie: v3 (11 december 2026)**
 
 Timeline is één HTML-bestand (`index.html`) waarmee je per project een tijdlijn van taken bijhoudt en toont: een balk per taak, over hele jaren, in maanden of kwartalen. De pagina werkt volledig offline, zonder server, bouwstap of externe packages.
 
@@ -9,7 +9,9 @@ Timeline is één HTML-bestand (`index.html`) waarmee je per project een tijdlij
 1. Open `index.html` met een dubbelklik in Edge of Chrome.
 2. Klik op **Map kiezen** en kies de map waarin je projecten staan (of komen te staan). De browser vraagt toestemming om in die map te lezen en te schrijven; die toestemming geldt per sessie.
 3. Maak een project met **Nieuw project**, zet er taken in met **Taak toevoegen**, en klik op **Opslaan**.
-4. Wissel tussen **Maanden** en **Kwartalen**. Afdrukken (of bewaren als pdf) geeft alleen de naam van het project, de tijdlijn en de legenda.
+4. Wissel tussen **Maanden** en **Kwartalen**.
+5. Kies rechtsboven bij **Stijl** hoe de pagina eruitziet: **Standaard** (ruim, met onder elke taak de status, de periode, de eigenaar en de toelichting) of **Compact** (één regel per taak: een stip in de kleur van de status, de naam en de eigenaar). De stijl geldt voor alle projecten tot je de pagina sluit; ze wordt niet onthouden.
+6. Klik rechtsboven op **Afdrukken / pdf** (op een smal scherm: de knop met de printer). De browser opent zijn afdrukvenster; kies daar een printer of *Opslaan als pdf*. Op papier staan alleen de naam van het project, de tijdlijn en de legenda, liggend, in de gekozen stijl en altijd in lichte kleuren. Een pdf krijgt de naam van het project. Zet in het afdrukvenster *Kop- en voetteksten* uit als de datum en de plaats van het bestand niet op papier moeten.
 
 ### Werken zonder map (telefoon, Firefox, Safari, Brave)
 
@@ -63,6 +65,14 @@ Elk project is één markdown-bestand (`<naam>.md`) in de gekozen map. De titel 
 - **Klikacties** lopen via één tabel: `data-act` → `ACTIES`, formulieren via `data-indien` → `INDIENEN`.
 - **HTML uit gegevens** komt alleen uit de `teken…`-functies van de kern; elke tekst van de gebruiker gaat eerst door `esc`.
 
+### Stijlen en afdrukken (sinds v3)
+
+- **De stijlen** staan in de kern als `STIJLEN` (`[{ sleutel, naam }]`; de eerste is de standaard). `kiesStijl(sleutel)` geeft een bestaande sleutel terug, anders de standaard; `tekenStijlKeuze()` bouwt de keuzelijst. Het schermdeel houdt de keuze in `staat.stijl` en zet haar op één plek: `document.body.dataset.stijl`.
+- **Een stijl is alleen opmaak**: regels onder `body[data-stijl="<sleutel>"]` die variabelen (`--r1`…`--r5`, `--naam-breedte`, `--kolom-min`, `--rij-hoogte`, `--balk-hoogte`, `--knop-hoogte`) en een paar eigenschappen overschrijven. De HTML van de tijdlijn is in elke stijl dezelfde; Compact verbergt de periode en de toelichting onder de naam en maakt van de status een stip. Een stijl heeft geen eigen kleuren en gebruikt de vaste schaal van lettergroottes. **Een stijl toevoegen:** een regel in `STIJLEN`, de regels in de opmaak, een regel in de hulp (`<li>Naam: …`); de structuurtest eist alle drie.
+- **De stijl wordt niet bewaard**: er is geen browseropslag, en de stijl is geen eigenschap van een project. Na opnieuw openen staat de pagina op Standaard.
+- **Afdrukken** is `window.print()` op één plek (`afdrukken`), alleen met een project open. De pdf maakt de browser zelf, in zijn afdrukvenster; de pagina bouwt geen pdf (dat zou een bibliotheek vragen). Op `beforeprint` zet het schermdeel de titel van de pagina op de naam van het project (de browser gebruikt die als naam van de pdf), op `afterprint` tekent het opnieuw.
+- **Op papier:** `@page { size: landscape; }`; de regels onder `@media print` verbergen de balk, de zijbalk, de knoppen en de vensters. De donkere kleuren staan onder `@media screen and (prefers-color-scheme: dark)`, zodat papier altijd licht is; `print-color-adjust: exact` houdt de kleuren van balken, statussen, het raster en de lijn van vandaag ook als de browser achtergronden weglaat.
+
 ### De gegevenslaag (`TIMELINE.gegevens`)
 
 `open(map, { alleenLezen })` geeft `{ alleenLezen, lijst, lees, schrijf, verwijder }`; `vanBestanden(files)` maakt van losse, gekozen bestanden een map om alleen te lezen, voor browsers zonder map-kiezer.
@@ -101,6 +111,12 @@ Uitkomsten: lezen `gelezen` · `bestaat-niet` · `leesfout`; schrijven `geschrev
 | De weergave zonder knoppen ("alleen bekijken") is vervallen: er is geen stand meer waarin ze voorkomt | Claude |
 | Bij een wijziging van buitenaf: vragen (annuleren, de versie uit het bestand laden, mijn versie opslaan), niet samenvoegen | Claude |
 | Licht en donker volgen het systeem; een eigen afdrukweergave | Claude |
+| Rechtsboven een keuze van stijlen, met naast de bestaande de stijl Compact; en een knop om de gekozen stijl als pdf af te drukken (v3) | gebruiker |
+| De stijlkeuze is een keuzelijst (er kunnen stijlen bijkomen), met ernaast de knop Afdrukken / pdf; op een smal scherm alleen de keuzelijst en een printer | Claude |
+| Compact: één regel per taak (stip van de status, naam, eigenaar); periode en toelichting niet onder de naam maar in de balk, de tooltip en het taakvenster; ook de balk, de zijbalk, de knoppen en de vensters zijn dichter | Claude |
+| De stijl geldt voor de hele pagina en alle projecten, en wordt niet onthouden (geen browseropslag; niet in het projectbestand, want het is geen eigenschap van het project) | Claude |
+| Een pdf via het afdrukvenster van de browser, niet door de pagina zelf gebouwd (geen bibliotheek, werkt offline en in elke browser) | Claude |
+| Papier ligt liggend (`@page`), en is altijd licht, ook vanaf een donker scherm | Claude |
 
 ## Versies
 
@@ -109,6 +125,8 @@ Uitkomsten: lezen `gelezen` · `bestaat-niet` · `leesfout`; schrijven `geschrev
 | v1 | 10 dec 2026 | Eerste versie (stap 0 en de eerste iteratie): het HTML-bestand met de vier delen, de gegevenslaag, de tijdlijn in maanden en kwartalen, de vensters voor taak, project, vraag, hulp en versies, de reservekopie, de terugval "alleen bekijken", en de volledige testopzet. De drie testhulpen uit het vorige project zijn omgezet naar Timeline (namen, `KERN_DELEN`, geen dekkingsmeting, geen vaste wachttijden, een echte muisklik, een donkere modus, de vaste klok ook in Node). |
 | v1 (inhoud ongewijzigd) | 11 dec 2026 | Het bestand is hernoemd van `timeline.html` naar `index.html` (keuze van de gebruiker). De inhoud is byte voor byte gelijk, dus er is geen nieuwe versie en geen release note. De testhulp `laad.js` zoekt nu standaard `index.html`. |
 | v2 | 11 dec 2026 | Werken zonder map. Kern: `opslagStand` (nieuw); `tekenTijdlijn` heeft geen optie `bewerkbaar` meer (de tak zonder knoppen was na deze wijziging onbereikbaar en is in dezelfde versie opgeruimd). Schermdeel: `zonderMap()`, `leverDownload`, `kiesBestanden` (vraag bij niet-gedownload werk), `voegProjectToe`, een nieuw project met `basis: null`, weggooien van zo'n project, Nieuw project op het startscherm; `alleenLezen()` en het verbergen van de bewerkknoppen zijn weg. Het bestandsveld heeft geen `accept` meer en wordt na het kiezen leeggemaakt. `body[data-map]` is `geen`, `bestanden` of `schrijven` (was `lezen`). Gouden uitkomst `model.json` opnieuw vastgelegd, 3 verschillen, alle bedoeld: `htmlKwartalenBekijken` vervalt, `htmlKwartalen` en `opslag` zijn nieuw. Tests: nieuw bestand `zondermap.browser.test.js`; de herlaadhulp `herlaadMetKiezer` staat nu in `tests/hulp/nepmap.js`; onzichtbare tekens in drie oudere testbestanden zijn als `\uFEFF`-escapes geschreven. |
+
+| v3 | 11 dec 2026 | Stijlen en afdrukken. Kern: `STIJLEN`, `kiesStijl`, `tekenStijlKeuze` (nieuw). Schermdeel: `staat.stijl`, `body[data-stijl]`, de keuzelijst `#stijl` (een `change`-luisteraar), de actie `afdrukken` (`window.print()`), `afdrukTitel` op `beforeprint` en `teken` op `afterprint`; de knop is uit zonder project. Opmaak: nieuwe variabelen `--rij-hoogte`, `--balk-hoogte` en `--knop-hoogte` in plaats van vaste maten (de stijl Standaard is gemeten op 1280, 800 en 400 px en is gelijk gebleven, op de bovenste balk na); de regels van Compact onder `body[data-stijl="compact"]`; `.stijlkeuze`, `.kies`, `.op-breed`, `.knop svg`; op een smal scherm is de afstand in de bovenste balk 8 in plaats van 12 px (alles eronder staat daardoor 4 px hoger); `@page { size: landscape; }`. Herstel: de donkere kleuren staan nu onder `@media screen and (…)` en `@media print` zet `color-scheme: light` (een afdruk vanaf een donker scherm gaf in de testbrowser lichte letters op wit); de lijn van vandaag in de kop en in de legenda heeft `print-color-adjust: exact`. Gouden uitkomst `model.json` opnieuw vastgelegd, 1 verschil, bedoeld: `stijlen` is nieuw. Tests: nieuw bestand `stijl.browser.test.js`; `schermafbeelding.js` maakt ook de stijl Compact en pdf's. |
 
 ## Tests
 
@@ -121,29 +139,34 @@ node --test --test-name-pattern="rem op leegmaken" tests/gegevens.test.js
 TIMELINE_BESTAND="$PWD/.tmp/vorige.html" node --test "tests/**/*.test.js"   # een ander HTML-bestand
 node --test --test-concurrency=1 "tests/**/*.browser.test.js" # browsertests één bestand tegelijk
 node tests/gouden/maak.js            # de gouden uitkomsten vergelijken (--schrijf legt ze opnieuw vast)
-node tests/hulp/schermafbeelding.js  # schermafbeeldingen in .tmp/schermafbeeldingen/
+node tests/hulp/schermafbeelding.js  # schermafbeeldingen en pdf's in .tmp/schermafbeeldingen/
 ```
 
 Omgevingsvariabelen: `TIMELINE_BESTAND` (ander HTML-bestand), `TIMELINE_BROWSER` (pad van de browser; een pad dat niet bestaat slaat de browsertests over), `TIMELINE_ECHTE_KLOK=1` (de vaste klok uit). De klok van de tests staat op 29 november 2026, 12:00.
 
-**Stand bij v2: 111 tests, waarvan 111 geslaagd, 0 mislukt, 0 todo, 0 overgeslagen.** (v1: 106.)
+**Stand bij v3: 122 tests, waarvan 122 geslaagd, 0 mislukt, 0 todo, 0 overgeslagen.** (v2: 111; v1: 106.)
 
 | Testbestand | Tests | Wat het bewaakt |
 | --- | --- | --- |
 | `tests/laden.test.js` | 4 | Rooktest: de hele pagina in een nep-DOM, de volgorde van de delen, openen met de nagebootste map, een onleesbare map |
-| `tests/structuur.test.js` | 22 | De CSP, geen netwerk, geen browseropslag, geen `alert`/`confirm`, `innerHTML` alleen uit `teken…`, kernen DOM-vrij, bestanden alleen via de gegevenslaag, een download van één plek en een bestandsveld zonder filter, acties en id's, release notes, hulp, CSS (geen dubbele selectors, lettergroottes en kleuren via variabelen), geen onzichtbare tekens |
-| `tests/tijdlijn.test.js` | 34 | De kern: perioden, ontleden, taken zetten en verwijderen, het model, de HTML, `opslagStand`, ontsnappen, grote invoer (10.000 taken, regels van 10.000 tekens) |
+| `tests/structuur.test.js` | 24 | De CSP, geen netwerk, geen browseropslag, geen `alert`/`confirm`, `innerHTML` alleen uit `teken…`, kernen DOM-vrij, bestanden alleen via de gegevenslaag, een download van één plek en een bestandsveld zonder filter, de stijlen (elke stijl heeft regels in de opmaak en een regel in de hulp, geen eigen kleuren), afdrukken van één plek met liggend papier en donker alleen op het scherm, acties en id's, release notes, hulp, CSS (geen dubbele selectors, lettergroottes en kleuren via variabelen), geen onzichtbare tekens |
+| `tests/tijdlijn.test.js` | 35 | De kern: perioden, ontleden, taken zetten en verwijderen, het model, de HTML, `opslagStand`, de stijlen (`kiesStijl`, `tekenStijlKeuze`), ontsnappen, grote invoer (10.000 taken, regels van 10.000 tekens) |
 | `tests/gegevens.test.js` | 18 | Alle garanties van de gegevenslaag, met de nagebootste map |
 | `tests/gouden.test.js` | 4 | De gouden uitkomsten in `tests/gouden/*.json` (model, bewerkingen, de reeks op de gegevenslaag) |
 | `tests/pagina.browser.test.js` | 5 | Openen en meten op 1280 en 400 px, licht en donker, het startscherm met en zonder map-kiezer, de vensters Hulp en Versies |
 | `tests/zondermap.browser.test.js` | 4 | Zonder map-kiezer: bestanden kiezen via het bestandsveld, bewerken, een echte download (in `.tmp/downloads/`, byte voor byte vergeleken, met BOM en CRLF), opnieuw downloaden, een nieuw project vanaf het startscherm, weggooien, de vraag bij andere bestanden kiezen, en telefoonbreedte |
+| `tests/stijl.browser.test.js` | 8 | De stijlkeuze rechtsboven; Compact gemeten (één regel per taak, stip, naam en eigenaar, balken nog op hun kolommen, terug naar Standaard precies gelijk); de stijl blijft bij een ander project, een andere weergave en een wijziging; donker; telefoonbreedte (de bovenste balk op één rij); de knop Afdrukken / pdf (alleen met een project, de titel tijdens het afdrukken); op papier de gekozen stijl en altijd licht; een echte pdf uit de browser (liggend, de naam van het project, Compact op hooguit de helft van de bladzijden) |
 | `tests/tijdlijn.browser.test.js` | 20 | Met de nagebootste map: de tijdlijn meten, taken toevoegen, wijzigen en verwijderen, opslaan, de reservekopie, een wijziging van buitenaf, de rem op leegmaken, een schrijffout, een nieuw project, onleesbare bestanden, tekst blijft tekst, telefoon, donker, afdrukken, de waarschuwing bij sluiten, en de gegevenslaag in de browser gelijk aan Node |
 
-Hulpen in `tests/hulp/`: `laad.js` (de scripts uit het HTML-bestand, de kernen in Node, de nep-DOM, `pagina()` met de vaste klok), `browser.js` (de browser starten en aansturen: `evalJs`, `wachtTot`, `klik`, `cdp`), `nepmap.js` (de nagebootste map, `openMetNepMap`, `herlaadMetKiezer`, `nepReeks`), `schermafbeelding.js`.
+Hulpen in `tests/hulp/`: `laad.js` (de scripts uit het HTML-bestand, de kernen in Node, de nep-DOM, `pagina()` met de vaste klok), `browser.js` (de browser starten en aansturen: `evalJs`, `wachtTot`, `klik`, `cdp`), `nepmap.js` (de nagebootste map, `openMetNepMap`, `herlaadMetKiezer`, `nepReeks`), `schermafbeelding.js` (schermafbeeldingen in licht, donker en telefoonbreedte, in beide stijlen, en pdf's zoals de browser ze maakt).
 
 **Bewijs dat de tests iets vangen (v1).** Er is geen vorige versie. In plaats daarvan is de volledige suite gedraaid op 14 kopieën van het HTML-bestand met elk één opzettelijke fout (stil overschrijven, een leesfout als leeg, niet teruglezen, geen rem op leegmaken, een naam zonder `esc`, een kwartaal een maand te kort, CRLF kwijt, geen reservekopie, een onveilige standaardkeuze, opslaan zonder basis, namen die meeschuiven, een losse lettergrootte, een netwerkverzoek, een release note zonder handmatige actie). Alle 14 werden gevangen, door 1 tot 7 tests per fout.
 
 **Bewijs op de vorige versie (v2).** De nieuwe en gewijzigde tests (`zondermap.browser`, `tijdlijn`, `structuur`, `pagina.browser`) zijn gedraaid op een kopie van v1: 10 mislukt van 65, waaronder alle vier de tests voor werken zonder map, `opslagStand`, de structuurtest voor de download en de hulp.
+
+**Bewijs op de vorige versie (v3).** De nieuwe en gewijzigde tests (`stijl.browser`, `structuur`, `tijdlijn`, `gouden`) zijn gedraaid op een kopie van v2: 17 mislukt van 71, waaronder alle acht de tests voor stijlen en afdrukken (ook die voor de lichte kleuren op papier vanaf een donker scherm), de twee nieuwe structuurtests, de hulp en `kiesStijl`. De vier gouden tests mislukken daar samen, omdat het script dat de uitkomsten berekent de nieuwe functie niet vindt.
+
+**Niet getest (v3):** het afdrukvenster van de browser zelf (de tests vangen de aanroep op, en maken de pdf met `Page.printToPDF`, dezelfde weg als Opslaan als pdf); een echte printer; afdrukken op een telefoon; andere browsers dan Brave. Of een gewone Chrome vanaf een donker scherm zonder het herstel al licht afdrukte, is niet vastgesteld: de fout is gezien met een nagebootst donker scherm in de testbrowser.
 
 **Niet getest (v2):** een echte telefoon. De browsertests draaien in Brave op de Mac, zonder map-kiezer en op 400 px breed; of het kiezen van bestanden en het downloaden op Android of iOS precies zo werken (ook als de pagina vanaf een `content://`-adres is geopend), is niet vastgesteld.
 
@@ -154,6 +177,7 @@ Hulpen in `tests/hulp/`: `laad.js` (de scripts uit het HTML-bestand, de kernen i
 
 ## Handmatige acties
 
+- **v3:** geen. De stijl wordt niet onthouden: na opnieuw openen staat de pagina weer op Standaard.
 - **v2:** geen eenmalige actie. Werk je zonder map, zet dan na elke keer Downloaden het bestand zelf op de plaats van het oude. Probeer het één keer op je telefoon: bestand kiezen, taak toevoegen, Downloaden.
 - **11 dec 2026 (hernoemen):** open voortaan `index.html`; een snelkoppeling of bladwijzer naar `timeline.html` werkt niet meer.
 - **v1:** bewerken werkt alleen in een browser met de File System Access API. Op deze computer is Brave de enige Chromium-browser; zet daar op `brave://flags` de instelling *File System Access API* aan en start Brave opnieuw, of gebruik Edge of Chrome.
@@ -170,6 +194,10 @@ Open punten (nog niet gebouwd):
 - Zonder map: merken dat het gekozen bestand intussen is gewijzigd.
 - Een stand "alleen bekijken" (zonder knoppen) voor wie een tijdlijn alleen toont; vervallen in v2.
 - De laatst gekozen map onthouden kan niet zonder browseropslag; je kiest de map bij elk bezoek opnieuw.
+- De gekozen stijl onthouden. Kan niet in browseropslag; mogelijk wel in het adres van de pagina (`index.html#compact`, voor een bladwijzer) of als regel in het projectbestand.
+- Op papier de kop met jaren en maanden herhalen op elke bladzijde (nu staat hij alleen op de eerste).
+- Meer stijlen (bijvoorbeeld een presentatiestijl met grote letters); de opzet is erop voorbereid.
+- Na te kijken: in de voorvertoning van een pdf in de stijl Standaard ontbreekt soms één scheidingslijn tussen twee rijen in de kolom met namen. Op het scherm staat ze er; het kan aan de voorvertoning liggen. Bestond ook al in v2.
 
 Bekende fouten: geen.
 

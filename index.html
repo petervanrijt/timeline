@@ -25,6 +25,9 @@
   --rond-groot: 10px;
   --naam-breedte: 260px;
   --kolom-min: 30px;
+  --rij-hoogte: 54px;
+  --balk-hoogte: 24px;
+  --knop-hoogte: 32px;
   --bg: #f3f5f8;
   --vlak: #ffffff;
   --vlak-hover: #eef2f6;
@@ -72,7 +75,7 @@ body[data-browser="bestanden"] .alleen-map { display: none; }
 .melding { flex: 1; min-width: 0; text-align: right; color: var(--zacht); font-size: var(--tekst-13); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .melding.fout { color: var(--gevaar); font-weight: 600; }
 
-.knop { display: inline-flex; align-items: center; justify-content: center; gap: var(--r1); min-height: 32px; padding: 0 var(--r3); border: 1px solid var(--lijn-sterk); border-radius: var(--rond); background: var(--vlak); cursor: pointer; white-space: nowrap; }
+.knop { display: inline-flex; align-items: center; justify-content: center; gap: var(--r1); min-height: var(--knop-hoogte); padding: 0 var(--r3); border: 1px solid var(--lijn-sterk); border-radius: var(--rond); background: var(--vlak); cursor: pointer; white-space: nowrap; }
 .knop:hover { background: var(--vlak-hover); }
 .knop:disabled { opacity: .45; cursor: default; }
 .knop.primair { background: var(--accent); border-color: var(--accent); color: var(--accent-tekst); font-weight: 600; }
@@ -82,6 +85,9 @@ body[data-browser="bestanden"] .alleen-map { display: none; }
 .knop.stil { border-color: transparent; background: transparent; color: var(--zacht); }
 .knop.stil:hover { background: var(--vlak-hover); color: var(--tekst); }
 .knop.links { margin-right: auto; }
+.knop svg { flex: none; width: 16px; height: 16px; }
+.stijlkeuze { display: inline-flex; align-items: center; gap: var(--r2); color: var(--zacht); font-size: var(--tekst-13); }
+.kies { min-height: var(--knop-hoogte); padding: 0 var(--r1); border: 1px solid var(--lijn-sterk); border-radius: var(--rond); background: var(--vlak); color: var(--tekst); cursor: pointer; }
 
 .indeling { flex: 1; display: flex; min-height: 0; }
 .zijbalk { flex: 0 0 240px; display: flex; flex-direction: column; gap: var(--r3); padding: var(--r4); background: var(--vlak); border-right: 1px solid var(--lijn); }
@@ -108,7 +114,7 @@ main { flex: 1; min-width: 0; padding: var(--r5); }
 .projectkop h1 { font-size: var(--tekst-22); line-height: 1.2; }
 .projectacties { display: flex; flex-wrap: wrap; align-items: center; gap: var(--r2); }
 .schakel { display: inline-flex; border: 1px solid var(--lijn-sterk); border-radius: var(--rond); overflow: hidden; }
-.schakel button { min-height: 30px; padding: 0 var(--r3); border: 0; background: var(--vlak); cursor: pointer; }
+.schakel button { min-height: calc(var(--knop-hoogte) - 2px); padding: 0 var(--r3); border: 0; background: var(--vlak); cursor: pointer; }
 .schakel button[aria-pressed="true"] { background: var(--accent); color: var(--accent-tekst); font-weight: 600; }
 
 .tl-rol { overflow-x: auto; }
@@ -123,7 +129,7 @@ main { flex: 1; min-width: 0; padding: var(--r5); }
 .tl-jaar:first-child, .tl-kolom:first-child { border-left-color: transparent; }
 .tl-kolom { flex: 1 0 0; min-width: 0; padding: 2px 0 var(--r1); border-left: 1px solid var(--lijn); text-align: center; font-size: var(--tekst-12); color: var(--zacht); overflow: hidden; }
 .tl-kolom.nu { color: var(--vandaag); font-weight: 700; }
-.tl-rij { min-height: 54px; border-bottom: 1px solid var(--lijn); }
+.tl-rij { min-height: var(--rij-hoogte); border-bottom: 1px solid var(--lijn); }
 .tl-rij:last-child { border-bottom: 0; }
 .tl-rij:last-child .tl-naam { border-bottom-left-radius: var(--rond-groot); }
 .tl-naam { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; }
@@ -142,8 +148,8 @@ button.tl-taak:hover { color: var(--accent); text-decoration: underline; }
 .tl.met-vandaag .tl-spoor::before, .tl.met-vandaag .tl-kolommen::before { content: ""; position: absolute; top: 0; bottom: -1px; left: var(--tl-vandaag); width: 2px; margin-left: -1px; background: var(--vandaag); z-index: 1; }
 /* De periode staat alleen in de balk als ze past: past ze niet naast het onzichtbare blokje van ::before, dan valt ze naar een
    tweede regel, en die valt buiten de balk. */
-.tl-balk { position: absolute; top: 50%; height: 24px; margin-top: -12px; min-width: 6px; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; padding: 0 var(--r2); border: 1px solid var(--s-rand); border-radius: 5px; background: var(--s-vlak); color: var(--s-tekst); font-size: var(--tekst-12); font-weight: 600; white-space: nowrap; overflow: hidden; }
-.tl-balk::before { content: ""; width: 0; height: 22px; }
+.tl-balk { position: absolute; top: 50%; height: var(--balk-hoogte); margin-top: calc(var(--balk-hoogte) / -2); min-width: 6px; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; padding: 0 var(--r2); border: 1px solid var(--s-rand); border-radius: 5px; background: var(--s-vlak); color: var(--s-tekst); font-size: var(--tekst-12); font-weight: 600; white-space: nowrap; overflow: hidden; }
+.tl-balk::before { content: ""; width: 0; height: calc(var(--balk-hoogte) - 2px); }
 .tl-balk[data-act] { cursor: pointer; }
 .tl-balk span { flex: none; }
 .tl-fout { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; padding: 0 var(--r3); color: var(--gevaar); font-size: var(--tekst-12); }
@@ -177,7 +183,29 @@ dialog::backdrop { background: var(--sluier); }
 .release .datum { margin-left: auto; color: var(--zacht); font-size: var(--tekst-12); font-weight: 400; }
 .soort { margin-right: var(--r1); padding: 0 var(--r2); border: 1px solid var(--lijn-sterk); border-radius: 999px; font-size: var(--tekst-11); font-weight: 600; }
 
-@media (prefers-color-scheme: dark) {
+/* De stijl Compact: dezelfde pagina, dichter op elkaar. Per taak één regel: een stip in de kleur van de status, de naam en
+   de eigenaar. Elke stijl uit STIJLEN (behalve de eerste, de standaard) heeft hier zijn regels onder body[data-stijl]. */
+body[data-stijl="compact"] { --r1: 3px; --r2: 5px; --r3: 8px; --r4: 10px; --r5: 14px; --naam-breedte: 210px; --kolom-min: 24px; --rij-hoogte: 24px; --balk-hoogte: 16px; --knop-hoogte: 26px; font-size: var(--tekst-13); line-height: 1.3; }
+body[data-stijl="compact"] .merk { font-size: var(--tekst-14); }
+body[data-stijl="compact"] .zijbalk { flex-basis: 190px; }
+body[data-stijl="compact"] .projectkop h1 { font-size: var(--tekst-16); }
+body[data-stijl="compact"] .tl[data-weergave="kwartalen"] { --kolom-min: 40px; }
+body[data-stijl="compact"] .tl-hoek, body[data-stijl="compact"] .tl-naam { padding: 2px var(--r2); }
+body[data-stijl="compact"] .tl-hoek { font-size: var(--tekst-11); }
+body[data-stijl="compact"] .tl-naam { flex-direction: row; justify-content: flex-start; align-items: center; gap: var(--r2); }
+body[data-stijl="compact"] .tl-jaar { padding: 2px var(--r2) 0; font-size: var(--tekst-12); }
+body[data-stijl="compact"] .tl-kolom { padding: 0; font-size: var(--tekst-11); }
+body[data-stijl="compact"] .tl-taak { flex: 0 1 auto; font-size: var(--tekst-12); }
+body[data-stijl="compact"] .tl-meta { display: contents; }
+body[data-stijl="compact"] .tl-meta .status { order: -1; width: 9px; height: 9px; padding: 0; overflow: hidden; color: transparent; }
+body[data-stijl="compact"] .tl-wanneer, body[data-stijl="compact"] .tl-toelichting { display: none; }
+body[data-stijl="compact"] .tl-eigenaar { flex: none; max-width: 40%; margin-left: auto; font-size: var(--tekst-11); color: var(--zacht); }
+body[data-stijl="compact"] .tl-wanneer + .tl-eigenaar::before { content: none; }
+body[data-stijl="compact"] .tl-balk { padding: 0 var(--r1); border-radius: 3px; font-size: var(--tekst-11); }
+body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
+
+/* donker alleen op het scherm: op papier en in een pdf staan altijd de lichte kleuren */
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --bg: #0f151c;
     --vlak: #18212b;
@@ -212,7 +240,9 @@ dialog::backdrop { background: var(--sluier); }
 }
 @media (max-width: 720px) {
   :root { --naam-breedte: 170px; }
-  .balk { flex-wrap: wrap; padding: var(--r2) var(--r3); }
+  body[data-stijl="compact"] { --naam-breedte: 150px; }
+  .balk { flex-wrap: wrap; gap: var(--r2); padding: var(--r2) var(--r3); }
+  .op-breed { display: none; }
   .merk { flex: 1; }
   .melding { order: 3; flex-basis: 100%; text-align: left; }
   .indeling { flex-direction: column; }
@@ -225,7 +255,10 @@ dialog::backdrop { background: var(--sluier); }
   .tl-meta { flex-wrap: wrap; row-gap: 0; }
   .tl-wanneer + .tl-eigenaar::before { content: none; }
 }
+/* afdrukken en pdf: liggend, want een tijdlijn is breed */
+@page { size: landscape; }
 @media print {
+  :root { color-scheme: light; }
   .balk, .zijbalk, .projectacties, dialog { display: none !important; }
   body { background: none; }
   main { padding: 0; }
@@ -233,11 +266,11 @@ dialog::backdrop { background: var(--sluier); }
   .tl-rol { overflow: visible; }
   .tl { min-width: 0; }
   .tl-rij { break-inside: avoid; }
-  .tl-balk, .status, .tl-spoor { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tl-balk, .status, .tl-spoor, .tl-kolommen, .legenda-vandaag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
 </head>
-<body data-map="geen" data-browser="map">
+<body data-map="geen" data-browser="map" data-stijl="standaard">
 
 <header class="balk">
   <div class="merk">
@@ -245,6 +278,8 @@ dialog::backdrop { background: var(--sluier); }
     <span>Timeline</span>
   </div>
   <span id="melding" class="melding" role="status" aria-live="polite"></span>
+  <label class="stijlkeuze" for="stijl"><span class="op-breed">Stijl</span><select id="stijl" class="kies" aria-label="Stijl" title="De stijl van de pagina, ook op papier"></select></label>
+  <button type="button" class="knop" id="knop-afdrukken" data-act="afdrukken" title="Afdrukken of bewaren als pdf, in de gekozen stijl" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg><span class="op-breed">Afdrukken / pdf</span></button>
   <button type="button" class="knop stil" data-act="hulp-open">Hulp</button>
   <button type="button" class="knop stil" id="versie" data-act="versies-open" title="Wat is er nieuw?">v2</button>
 </header>
@@ -415,6 +450,14 @@ dialog::backdrop { background: var(--sluier); }
       <li>De taken staan in de volgorde van het bestand.</li>
     </ul>
 
+    <h3>Stijl</h3>
+    <p>Rechtsboven kies je bij Stijl hoe de pagina eruitziet. Je keuze geldt voor alle projecten, ook op papier.</p>
+    <ul>
+      <li>Standaard: ruim, met onder elke taak de status, de periode, de eigenaar en de toelichting.</li>
+      <li>Compact: alles dichter op elkaar, met één regel per taak: een stip in de kleur van de status, de naam en de eigenaar. De periode en de toelichting zie je als je de balk aanwijst of de taak opent.</li>
+      <li>De pagina bewaart niets in je browser en onthoudt de stijl dus niet: open je haar opnieuw, dan staat ze weer op Standaard.</li>
+    </ul>
+
     <h3>Opslaan</h3>
     <ul>
       <li>Wat je wijzigt, staat eerst alleen in de pagina. Klik op Opslaan om het in het bestand te zetten.</li>
@@ -453,8 +496,14 @@ dialog::backdrop { background: var(--sluier); }
     <h3>Browsers</h3>
     <p>In Edge en Chrome op een computer werkt de pagina rechtstreeks in een map, met Opslaan en een reservekopie. In andere browsers en op een telefoon werk je zonder map, met Downloaden. In Brave op een computer kun je de map aanzetten: zet op de pagina brave://flags de instelling File System Access API aan en start Brave opnieuw.</p>
 
-    <h3>Afdrukken en delen</h3>
-    <p>Druk de pagina af (of bewaar haar als pdf) om een tijdlijn te delen: alleen de naam van het project, de tijdlijn en de legenda komen op papier. Liggend past het best.</p>
+    <h3>Afdrukken en pdf</h3>
+    <p>Klik rechtsboven op Afdrukken / pdf (op een smal scherm: de knop met de printer) om de tijdlijn van het geopende project af te drukken, in de stijl die je hebt gekozen. Je browser opent zijn afdrukvenster: kies daar een printer, of Opslaan als pdf om een pdf te maken.</p>
+    <ul>
+      <li>Alleen de naam van het project, de tijdlijn en de legenda komen op papier, liggend en in lichte kleuren.</li>
+      <li>Met de stijl Compact passen er veel meer taken op een bladzijde.</li>
+      <li>Een pdf krijgt de naam van het project.</li>
+      <li>Zet in het afdrukvenster Kop- en voetteksten uit als je de datum en de plaats van het bestand niet op papier wilt.</li>
+    </ul>
 
     <h3>Je gegevens</h3>
     <p>De pagina werkt zonder internet en verstuurt niets. Je gegevens staan alleen in je eigen bestanden.</p>
@@ -468,6 +517,7 @@ dialog::backdrop { background: var(--sluier); }
 <dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
   <div class="venster tekstblok">
     <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v3</span> Stijlen: Standaard en Compact, en afdrukken als pdf <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Rechtsboven kies je bij Stijl hoe de pagina eruitziet. Naast Standaard is er Compact: alles dichter op elkaar, met één regel per taak (een stip in de kleur van de status, de naam en de eigenaar).</li><li><span class="soort nieuw">nieuw</span>Met de knop Afdrukken / pdf rechtsboven druk je de tijdlijn af in de gekozen stijl, of bewaar je haar als pdf via het afdrukvenster van je browser. Het papier ligt vanzelf liggend, en een pdf krijgt de naam van het project.</li><li><span class="soort nieuw">nieuw</span>Op een smal scherm staan de knoppen in de bovenste balk dichter bij elkaar en toont Afdrukken alleen een printer.</li><li><span class="soort herstel">herstel</span>Op papier en in een pdf staan nu altijd de lichte kleuren, ook als je scherm donker is; eerder kon een afdruk vanaf een donker scherm lichte letters op wit papier geven. De lijn van vandaag staat nu ook op papier in de kop en in de legenda.</li><li>Tests: de volledige suite; nieuw zijn tests voor de stijlen (gemeten in de browser, ook donker en op telefoonbreedte) en voor afdrukken, met een echte pdf uit de browser. De gouden uitkomst model.json is opnieuw vastgelegd: de keuzelijst van de stijlen is erbij gekomen.</li><li>Handmatige actie: geen. De stijl wordt niet onthouden: na opnieuw openen staat de pagina weer op Standaard.</li></ul></div>
     <div class="release"><h2><span class="versie">v2</span> Werken zonder map, ook op je telefoon <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>In een browser die niet in een map kan werken (op een telefoon, en in Firefox, Safari en Brave) kun je nu ook taken en projecten toevoegen, wijzigen en verwijderen. Eerder kon je daar alleen bekijken.</li><li><span class="soort nieuw">nieuw</span>Zonder map heet Opslaan daar Downloaden: je krijgt het project als bestand en zet dat zelf op de plaats van het oude. Er is dan geen reservekopie en geen controle op wijzigingen van buitenaf; de pagina vraagt het eerst als je andere bestanden kiest terwijl er werk is dat nog niet is gedownload.</li><li><span class="soort nieuw">nieuw</span>Nieuw project staat zonder map ook op het startscherm. Een nieuw project dat nog niet is gedownload, kun je weggooien.</li><li><span class="soort nieuw">nieuw</span>Bij Bestanden kiezen zijn alle bestanden te kiezen; de pagina opent daarvan de <code>.md</code>-bestanden. Je kunt hetzelfde bestand opnieuw kiezen.</li><li>Tests: de volledige suite; nieuw zijn tests voor werken zonder map, met een echte download. De gouden uitkomst model.json is opnieuw vastgelegd: de tijdlijn zonder knoppen bestaat niet meer.</li><li>Handmatige actie: geen. Werk je zonder map, zet dan na Downloaden het bestand zelf op de plaats van het oude.</li></ul></div>
     <div class="release"><h2><span class="versie">v1</span> Eerste versie: projecten en taken op een tijdlijn <span class="datum">10 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Kies een map; elk project is daar één markdown-bestand met een tabel van taken.</li><li><span class="soort nieuw">nieuw</span>Tijdlijn over hele jaren, in maanden of kwartalen, met een balk per taak, de status in kleur en een lijn voor vandaag.</li><li><span class="soort nieuw">nieuw</span>Taken toevoegen, wijzigen en verwijderen; begin en einde per maand of per kwartaal; status, eigenaar en toelichting.</li><li><span class="soort nieuw">nieuw</span>Bewust opslaan, met een reservekopie van niet-opgeslagen werk en een vraag als het bestand buiten de pagina is gewijzigd.</li><li><span class="soort nieuw">nieuw</span>Alleen bekijken in browsers die niet in een map kunnen schrijven; licht en donker; een afdrukweergave; hulp.</li><li>Tests: rooktest, structuurtest, kern, gegevenslaag, gouden uitkomsten en browsertests.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="venster-knoppen">
@@ -898,6 +948,14 @@ window.TIMELINE = { hulp: {}, kern: {} };
       : { knop: 'Opslaan', kan: gewijzigd, weg: gewijzigd, info: gewijzigd ? ' · niet opgeslagen' : '', nog: 'Nog niet opgeslagen.', pas: 'Het bestand verandert pas als je opslaat.' };
   }
 
+  /* ---- stijlen: hoe de pagina eruitziet, ook op papier. De eerste is de standaard; elke andere heeft haar regels in de
+     opmaak onder body[data-stijl="<sleutel>"]. ---- */
+  const STIJLEN = [{ sleutel: 'standaard', naam: 'Standaard' }, { sleutel: 'compact', naam: 'Compact' }];
+  // de stijl die geldt: een sleutel die niet bestaat, wordt de standaard
+  function kiesStijl(sleutel) {
+    return STIJLEN.some(function (s) { return s.sleutel === sleutel; }) ? sleutel : STIJLEN[0].sleutel;
+  }
+
   /* ---- HTML: alle tekst van de gebruiker gaat eerst door esc ---- */
   function tekenTijdlijn(m) {
     const h = [];
@@ -940,6 +998,9 @@ window.TIMELINE = { hulp: {}, kern: {} };
   function tekenStatusKeuze() {
     return STATUSSEN.map(function (s) { return '<option value="' + s + '">' + STATUS_LABEL[s] + '</option>'; }).join('');
   }
+  function tekenStijlKeuze() {
+    return STIJLEN.map(function (s) { return '<option value="' + esc(s.sleutel) + '">' + esc(s.naam) + '</option>'; }).join('');
+  }
   // knoppen: [{ sleutel, tekst, soort: '' | 'primair' | 'gevaar' }]
   function tekenVraagKnoppen(knoppen) {
     return knoppen.map(function (k) {
@@ -951,8 +1012,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
     CONCEPT: CONCEPT, STATUSSEN: STATUSSEN,
     leesPeriode: leesPeriode, periodeTekst: periodeTekst, periodeLabel: periodeLabel, periodeBereik: periodeBereik, periodeDelen: periodeDelen,
     ontleed: ontleed, zetTaak: zetTaak, verwijderTaak: verwijderTaak, projectTitel: projectTitel, nieuwProject: nieuwProject, bestandsnaam: bestandsnaam,
-    controleerTaak: controleerTaak, standaardWeergave: standaardWeergave, maakModel: maakModel, opslagStand: opslagStand,
-    tekenTijdlijn: tekenTijdlijn, tekenProjecten: tekenProjecten, tekenPeriodeKeuze: tekenPeriodeKeuze, tekenStatusKeuze: tekenStatusKeuze, tekenVraagKnoppen: tekenVraagKnoppen
+    controleerTaak: controleerTaak, standaardWeergave: standaardWeergave, maakModel: maakModel, opslagStand: opslagStand, kiesStijl: kiesStijl,
+    tekenTijdlijn: tekenTijdlijn, tekenProjecten: tekenProjecten, tekenPeriodeKeuze: tekenPeriodeKeuze, tekenStatusKeuze: tekenStatusKeuze, tekenStijlKeuze: tekenStijlKeuze, tekenVraagKnoppen: tekenVraagKnoppen
   };
 })();
 </script>
@@ -961,14 +1022,15 @@ window.TIMELINE = { hulp: {}, kern: {} };
 'use strict';
 // Het schermdeel: tekent wat de kern opbouwt, en handelt klikken en vensters af. Bestanden gaan altijd via TIMELINE.gegevens.
 (function () {
-  const { CONCEPT, ontleed, zetTaak, verwijderTaak, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
+  const { CONCEPT, ontleed, zetTaak, verwijderTaak, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, kiesStijl, tekenTijdlijn, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
   const gegevens = TIMELINE.gegevens;
   const el = function (id) { return document.getElementById(id); };
   const ANNULEER = { sleutel: 'annuleer', tekst: 'Annuleren', soort: '' };
 
   // projecten: [{ naam, basis, tekst, leesfout, herstel }]; basis is de tekst in het bestand (null: het project staat nog in
-  // geen bestand), tekst de werkversie in de pagina, herstel een gevonden reservekopie waarover nog niet is beslist
-  const staat = { laag: null, mapNaam: '', projecten: [], huidig: null, weergave: null, taakNr: null, bezig: false };
+  // geen bestand), tekst de werkversie in de pagina, herstel een gevonden reservekopie waarover nog niet is beslist.
+  // stijl geldt voor de hele pagina en alle projecten, tot de pagina sluit (er wordt niets in de browser bewaard).
+  const staat = { laag: null, mapNaam: '', projecten: [], huidig: null, weergave: null, stijl: kiesStijl(null), taakNr: null, bezig: false };
   let vraagKlaar = null, vraagVeilig = '';
 
   function huidig() { return staat.projecten.find(function (p) { return p.naam === staat.huidig; }) || null; }
@@ -990,6 +1052,9 @@ window.TIMELINE = { hulp: {}, kern: {} };
   function teken() {
     const p = huidig(), open = !!staat.laag, s = stand(p);
     document.body.dataset.map = !open ? 'geen' : zonderMap() ? 'bestanden' : 'schrijven';
+    document.body.dataset.stijl = staat.stijl;
+    el('stijl').value = staat.stijl;
+    el('knop-afdrukken').disabled = !p;
     el('start').hidden = open;
     el('zijbalk').hidden = !open;
     el('geen-project').hidden = !open || !!p;
@@ -1210,6 +1275,19 @@ window.TIMELINE = { hulp: {}, kern: {} };
     if (a === 'weg') await wijzig(p, p.basis, 'De wijzigingen zijn weggegooid.');
   }
 
+  /* ---- afdrukken en pdf ---- */
+  // De browser drukt de pagina af zoals ze er nu uitziet, dus in de gekozen stijl; een pdf maakt de gebruiker in het
+  // afdrukvenster van de browser. Dit is de enige plek die om een afdruk vraagt.
+  function afdrukken() {
+    if (huidig()) window.print();
+  }
+  // een pdf krijgt de titel van de pagina als naam: tijdens het afdrukken (ook via het menu van de browser) is dat alleen
+  // de naam van het project
+  function afdrukTitel() {
+    const p = huidig();
+    if (p) document.title = ontleed(p.tekst, p.naam).titel;
+  }
+
   /* ---- het taakvenster ---- */
   function toonTaakFouten(fouten) {
     el('taak-fout').textContent = [fouten.naam, fouten.begin, fouten.einde].filter(Boolean).join(' ');
@@ -1274,6 +1352,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     'weergave': function (knop) { staat.weergave = knop.dataset.weergave; teken(); },
     'opslaan': opslaan,
     'weggooien': weggooien,
+    'afdrukken': afdrukken,
     'vraag-antwoord': function (knop) { vraagAntwoord(knop.dataset.antwoord); },
     'hulp-open': function () { el('hulp').showModal(); },
     'versies-open': function () { el('releasenotes').showModal(); },
@@ -1302,6 +1381,9 @@ window.TIMELINE = { hulp: {}, kern: {} };
     // het veld weer leeg, zodat hetzelfde bestand opnieuw te kiezen is (de gekozen bestanden zijn dan al overgenomen)
     e.target.value = '';
   });
+  el('stijl').addEventListener('change', function (e) { staat.stijl = kiesStijl(e.target.value); teken(); });
+  window.addEventListener('beforeprint', afdrukTitel);
+  window.addEventListener('afterprint', teken);
   el('vraag').addEventListener('cancel', function (e) { e.preventDefault(); vraagAntwoord(vraagVeilig); });
   window.addEventListener('beforeunload', function (e) {
     if (staat.projecten.some(gewijzigd)) { e.preventDefault(); e.returnValue = ''; }
@@ -1310,6 +1392,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
   el('taak-begin-deel').innerHTML = tekenPeriodeKeuze();
   el('taak-einde-deel').innerHTML = tekenPeriodeKeuze();
   el('taak-status').innerHTML = tekenStatusKeuze();
+  el('stijl').innerHTML = tekenStijlKeuze();
   el('versie').textContent = document.querySelector('#releasenotes .versie').textContent;
   // in een map werken kan alleen met showDirectoryPicker (Edge, Chrome); anders: zonder map, met losse bestanden
   document.body.dataset.browser = typeof window.showDirectoryPicker === 'function' ? 'map' : 'bestanden';
