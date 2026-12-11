@@ -4,8 +4,9 @@
 //   node tests/hulp/schermafbeelding.js [map]     standaard .tmp/schermafbeeldingen
 //
 // Maakt per stand een PNG: het startscherm, de tijdlijn in maanden en kwartalen (licht en donker), de telefoonbreedte
-// (400 px), het taakvenster en een vraag, en werken zonder map (losse bestanden, met Downloaden). Gebruikt dezelfde browser
-// en dezelfde vaste klok als de browsertests.
+// (400 px), het taakvenster en een vraag, werken zonder map (losse bestanden, met Downloaden), en de stijl Compact. Van elke
+// stijl komt er ook een pdf bij, zoals de browser die maakt bij Opslaan als pdf (ook vanuit een donker scherm, en van een
+// project met veel taken). Gebruikt dezelfde browser en dezelfde vaste klok als de browsertests.
 const fs = require('node:fs');
 const path = require('node:path');
 const { openPagina, browserPad } = require('./browser');
@@ -16,6 +17,13 @@ const VOORBEELD = {
   'website-vernieuwen.md': '# Website vernieuwen\n\n| Taak | Begin | Einde | Status | Eigenaar | Toelichting |\n| --- | --- | --- | --- | --- | --- |\n| Onderzoek | 2026-10 | 2026-12 | klaar | Fenna | Interviews met klanten |\n| Ontwerp | 2026-12 | 2027-03 | bezig | Fenna | |\n| Bouw | 2027-Q2 | 2027-Q3 | gepland | Gijs | |\n| Livegang | 2027-10 | 2027-10 | gepland | Gijs | |\n',
   'stuk.md': { bytes: [0x43, 0x61, 0x66, 0xE9] }
 };
+
+// een project met veel taken, om te zien hoe een afdruk over bladzijden loopt
+const VEEL = '# Programma 2027\n\n| Taak | Begin | Einde | Status | Eigenaar | Toelichting |\n| --- | --- | --- | --- | --- | --- |\n' + Array.from({ length: 45 }, function (_, i) {
+  const van = i % 18, duur = 1 + i % 5;
+  return '| Werkpakket ' + (i + 1) + ' | ' + (2027 + Math.floor(van / 12)) + '-' + String(van % 12 + 1).padStart(2, '0') + ' | ' + (2027 + Math.floor((van + duur) / 12)) + '-' + String((van + duur) % 12 + 1).padStart(2, '0') +
+    ' | ' + ['gepland', 'bezig', 'klaar'][i % 3] + ' | ' + ['Anna', 'Bram', '', 'Carla'][i % 4] + ' | ' + (i % 6 ? '' : 'Afstemmen met de stuurgroep') + ' |';
+}).join('\n') + '\n';
 
 async function foto(p, map, naam) {
   // twee beeldjes wachten, zodat de browser de pagina in deze stand heeft getekend
@@ -68,6 +76,44 @@ async function zonderMap(map, naam, breedte, hoogte, donker) {
   } finally { await p.sluit(); }
 }
 
+const kiesStijl = function (p, stijl) {
+  return p.evalJs('(function () { const s = document.getElementById("stijl"); s.value = ' + JSON.stringify(stijl) + '; s.dispatchEvent(new Event("change", { bubbles: true })); return 0; })()');
+};
+// de pdf die de browser maakt bij afdrukken naar pdf, met de instellingen van het afdrukvenster zoals ze standaard staan
+async function pdf(p, map, naam, achtergrond) {
+  const r = await p.cdp('Page.printToPDF', { preferCSSPageSize: true, printBackground: !!achtergrond });
+  fs.writeFileSync(path.join(map, naam + '.pdf'), Buffer.from(r.result.data, 'base64'));
+  console.log(path.join(map, naam + '.pdf'));
+}
+
+async function stijlen(map, naam, breedte, hoogte, donker) {
+  const p = await openPagina(breedte, hoogte, { donker: donker });
+  try {
+    await openMetNepMap(p, Object.assign({ 'programma.md': VEEL }, VOORBEELD));
+    await p.klik('#projecten [data-naam="kantoor-verhuizen.md"]');
+    await pdf(p, map, naam + '-standaard');
+    await kiesStijl(p, 'compact');
+    await p.evalJs("document.getElementById('weergave-maanden').click(); 0");
+    await foto(p, map, naam + '-compact-maanden');
+    await p.evalJs("document.getElementById('weergave-kwartalen').click(); 0");
+    await foto(p, map, naam + '-compact-kwartalen');
+    await pdf(p, map, naam + '-compact');
+    // met de instelling Achtergrondafbeeldingen aan
+    await pdf(p, map, naam + '-compact-achtergrond', true);
+    await p.klik('.tl-taak[data-nr="1"]');
+    await p.wachtTot("document.getElementById('taakvenster').open");
+    await foto(p, map, naam + '-compact-taakvenster');
+    await p.evalJs("document.getElementById('taakvenster').close(); 0");
+    await p.klik('#projecten [data-naam="programma.md"]');
+    await foto(p, map, naam + '-compact-veel');
+    await pdf(p, map, naam + '-compact-veel');
+    await kiesStijl(p, 'standaard');
+    await foto(p, map, naam + '-standaard-veel');
+    await pdf(p, map, naam + '-standaard-veel');
+    if (p.fouten.length) throw new Error('fouten in de pagina: ' + p.fouten.join(' | '));
+  } finally { await p.sluit(); }
+}
+
 (async function () {
   if (!browserPad()) { console.log('geen Chromium-browser gevonden: geen schermafbeeldingen'); return; }
   const map = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', '.tmp', 'schermafbeeldingen'));
@@ -78,4 +124,7 @@ async function zonderMap(map, naam, breedte, hoogte, donker) {
   await zonderMap(map, 'telefoon', 400, 800, false);
   await zonderMap(map, 'licht', 1280, 800, false);
   await zonderMap(map, 'donker', 400, 800, true);
+  await stijlen(map, 'licht', 1280, 800, false);
+  await stijlen(map, 'donker', 1280, 800, true);
+  await stijlen(map, 'telefoon', 400, 800, false);
 })().catch(function (e) { console.error(e); process.exit(1); });

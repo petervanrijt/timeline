@@ -152,6 +152,49 @@ test('knoppen hebben een type, en elk invoerveld heeft een label', function () {
   });
 });
 
+/* ---- stijlen en afdrukken ---- */
+// de stijlen uit de kern: [{ sleutel, naam }]
+function stijlen() {
+  const m = /const STIJLEN = \[([^\n]+)\];/.exec(deel('tijdlijn-kern'));
+  assert.ok(m, 'de kern heeft de lijst STIJLEN');
+  const uit = [], re = /\{ sleutel: '([a-z]+)', naam: '([^']+)' \}/g;
+  let s;
+  while ((s = re.exec(m[1]))) uit.push({ sleutel: s[1], naam: s[2] });
+  return uit;
+}
+
+test('stijlen: de eerste is de standaard zonder eigen regels; elke andere heeft regels in de opmaak, en geen andere stijl heeft die', function () {
+  const lijst = stijlen();
+  assert.deepEqual(lijst.map(function (s) { return s.sleutel; }), ['standaard', 'compact']);
+  assert.match(OPMAAK, /<body data-map="geen" data-browser="map" data-stijl="standaard">/, 'de pagina begint in de eerste stijl');
+  const inOpmaak = uniek(alle(/body\[data-stijl="([a-z]+)"\]/g, CSS));
+  assert.deepEqual(inOpmaak, uniek(lijst.slice(1).map(function (s) { return s.sleutel; })));
+  // de stijl staat op één plek: op body. Het schermdeel zet haar daar en nergens anders, en bewaart haar nergens
+  const scherm = deel('tijdlijn');
+  assert.equal(alle(/dataset\.stijl\s*=/g, scherm, 0).length, 1);
+  assert.match(scherm, /document\.body\.dataset\.stijl = staat\.stijl;/);
+  assert.match(scherm, /staat\.stijl = kiesStijl\(e\.target\.value\)/, 'een keuze gaat eerst door kiesStijl');
+  // een stijl verandert alleen maten en plaatsing: geen eigen kleuren, en lettergroottes uit de vaste schaal
+  cssRegels().filter(function (r) { return /data-stijl/.test(r.selector); }).forEach(function (r) {
+    assert.ok(!/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(r.inhoud), 'een kleur in ' + r.selector);
+    assert.ok(/^(body\[data-stijl="[a-z]+"\]( [^,]+)?)(, body\[data-stijl="[a-z]+"\] [^,]+)*$/.test(r.selector), 'elke selector van een stijl begint bij body: ' + r.selector);
+  });
+});
+
+test('afdrukken: één plek die de browser om een afdruk vraagt; liggend, en donker alleen op het scherm', function () {
+  const scherm = deel('tijdlijn');
+  assert.equal(alle(/\bprint\s*\(/g, CODE, 0).length, 1, 'één aanroep van print');
+  assert.match(scherm, /function afdrukken\(\) \{\s*if \(huidig\(\)\) window\.print\(\);\s*\}/);
+  assert.ok(!/\bprint\b/.test(deel('gegevens-kern') + deel('tijdlijn-kern').replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '')), 'de kernen drukken niet af');
+  assert.match(scherm, /window\.addEventListener\('beforeprint', afdrukTitel\);\s*window\.addEventListener\('afterprint', teken\);/);
+  assert.deepEqual(alle(/@page \{([^}]*)\}/g, CSS).map(function (x) { return x.trim(); }), ['size: landscape;']);
+  // de donkere kleuren gelden alleen op het scherm: op papier staan altijd de lichte
+  assert.deepEqual(alle(/@media ([^{]*prefers-color-scheme[^{]*)\{/g, CSS).map(function (x) { return x.trim(); }), ['screen and (prefers-color-scheme: dark)']);
+  const papier = cssRegels().filter(function (r) { return r.omgeving === '@media print'; });
+  assert.deepEqual(papier.filter(function (r) { return r.selector === ':root'; }).map(function (r) { return r.inhoud.trim(); }), ['color-scheme: light;']);
+  assert.ok(papier.some(function (r) { return /^\.balk, \.zijbalk, \.projectacties, dialog$/.test(r.selector) && /display: none !important/.test(r.inhoud); }), 'de balk met de stijlkeuze en de knoppen komt niet op papier');
+});
+
 /* ---- release notes en hulp ---- */
 test('de release notes: vaste vorm, nieuwste bovenaan, elke versie precies 1 hoger', function () {
   const sectie = /<dialog id="releasenotes"[\s\S]*?<\/dialog>/.exec(HTML);
@@ -177,9 +220,15 @@ test('de hulp staat in de pagina, in de je-vorm, en noemt elke knop', function (
   const hulp = (/<dialog id="hulp"[\s\S]*?<\/dialog>/.exec(HTML) || [''])[0];
   assert.ok(hulp.length > 1000);
   assert.ok(!/\b(u|uw)\b/i.test(hulp.replace(/<[^>]+>/g, ' ')), 'de hulp spreekt je aan met je, niet met u');
-  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome'].forEach(function (woord) {
+  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten'].forEach(function (woord) {
     assert.ok(hulp.indexOf(woord) >= 0, 'de hulp noemt ' + woord);
   });
+  // de knop om af te drukken, en elke stijl uit de keuzelijst
+  const afdruk = /<button type="button" class="knop" id="knop-afdrukken" data-act="afdrukken" title="([^"]+)" disabled><svg [^>]*aria-hidden="true">.*?<\/svg><span class="op-breed">([^<]+)<\/span><\/button>/.exec(OPMAAK);
+  assert.ok(afdruk, 'de knop om af te drukken staat in de balk, met een pictogram en een tekst');
+  assert.match(afdruk[1], /pdf/, 'ook zonder tekst (op een smal scherm) zegt de knop wat hij doet');
+  assert.ok(hulp.indexOf(afdruk[2]) >= 0, 'de hulp noemt de knop ' + afdruk[2]);
+  stijlen().forEach(function (s) { assert.ok(hulp.indexOf('<li>' + s.naam + ': ') >= 0, 'de hulp legt de stijl ' + s.naam + ' uit'); });
   // elke knop met een vaste tekst in de werkbalken komt in de hulp voor
   alle(/<button type="button" class="knop[^"]*"[^>]*data-act="(?:map-kies|bestanden-kies|project-nieuw|taak-nieuw|weggooien|opslaan)"[^>]*>([^<]+)<\/button>/g, OPMAAK).forEach(function (tekst) {
     assert.ok(hulp.indexOf(tekst) >= 0, 'de hulp noemt de knop ' + tekst);
@@ -211,7 +260,7 @@ test('CSS: geen dubbele selectors', function () {
     assert.ok(!gezien[sleutel], 'dubbele selector: ' + sleutel);
     gezien[sleutel] = true;
   });
-  assert.deepEqual(uniek(regels.map(function (r) { return r.omgeving; })), ['', '@media (max-width: 720px)', '@media (prefers-color-scheme: dark)', '@media print']);
+  assert.deepEqual(uniek(regels.map(function (r) { return r.omgeving; })), ['', '@media (max-width: 720px)', '@media print', '@media screen and (prefers-color-scheme: dark)']);
 });
 
 test('CSS: lettergroottes alleen via de vaste schaal', function () {

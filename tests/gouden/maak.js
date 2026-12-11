@@ -44,6 +44,7 @@ async function bereken() {
     htmlMaanden: K.tekenTijdlijn(maanden),
     htmlKwartalen: K.tekenTijdlijn(kwartalen),
     opslag: [K.opslagStand(false, false), K.opslagStand(false, true), K.opslagStand(true, false), K.opslagStand(true, true)],
+    stijlen: { keuze: K.tekenStijlKeuze(), gekozen: ['standaard', 'compact', 'onbekend', null].map(function (s) { return K.kiesStijl(s); }) },
     projecten: K.tekenProjecten([{ naam: 'website.md', titel: 'Website vernieuwen', gewijzigd: true, leesfout: false }, { naam: 'stuk.md', titel: 'stuk.md', gewijzigd: false, leesfout: true }], 'website.md')
   };
 

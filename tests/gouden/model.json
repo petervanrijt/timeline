@@ -570,5 +570,14 @@
       "pas": "Je bestand verandert niet; download daarna de nieuwe versie."
     }
   ],
+  "stijlen": {
+    "keuze": "<option value=\"standaard\">Standaard</option><option value=\"compact\">Compact</option>",
+    "gekozen": [
+      "standaard",
+      "compact",
+      "standaard",
+      "standaard"
+    ]
+  },
   "projecten": "<ul class=\"projectlijst\"><li><button type=\"button\" class=\"projectknop actief\" data-act=\"project-open\" data-naam=\"website.md\" aria-current=\"true\"><span class=\"projectnaam\">Website vernieuwen</span><span class=\"stip\" title=\"Niet opgeslagen\">●</span></button></li><li><span class=\"projectknop onleesbaar\" title=\"Dit bestand is niet te lezen of niet als UTF-8 opgeslagen. De pagina laat het ongemoeid.\">stuk.md (niet te lezen)</span></li></ul>"
 }
