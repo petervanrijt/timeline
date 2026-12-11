@@ -54,6 +54,12 @@
   --klaar-vlak: #2b7a57;
   --klaar-rand: #2b7a57;
   --klaar-tekst: #ffffff;
+  --vertraagd-vlak: #b45309;
+  --vertraagd-rand: #b45309;
+  --vertraagd-tekst: #ffffff;
+  --vervallen-vlak: #efedeb;
+  --vervallen-rand: #9a9087;
+  --vervallen-tekst: #6a6058;
   --schaduw: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 16px rgba(16, 24, 40, .06);
   --schaduw-groot: 0 12px 40px rgba(16, 24, 40, .28);
   --sluier: rgba(16, 24, 40, .45);
@@ -145,6 +151,8 @@ button.tl-taak:hover { color: var(--accent); text-decoration: underline; }
 .status-gepland { --s-vlak: var(--gepland-vlak); --s-rand: var(--gepland-rand); --s-tekst: var(--gepland-tekst); }
 .status-bezig { --s-vlak: var(--bezig-vlak); --s-rand: var(--bezig-rand); --s-tekst: var(--bezig-tekst); }
 .status-klaar { --s-vlak: var(--klaar-vlak); --s-rand: var(--klaar-rand); --s-tekst: var(--klaar-tekst); }
+.status-vertraagd { --s-vlak: var(--vertraagd-vlak); --s-rand: var(--vertraagd-rand); --s-tekst: var(--vertraagd-tekst); }
+.status-vervallen { --s-vlak: var(--vervallen-vlak); --s-rand: var(--vervallen-rand); --s-tekst: var(--vervallen-tekst); }
 .status { flex: none; padding: 0 var(--r2); border: 1px solid var(--s-rand); border-radius: 999px; background: var(--s-vlak); color: var(--s-tekst); font-size: var(--tekst-11); font-weight: 600; line-height: 1.6; }
 .tl-spoor { flex: 1; min-width: 0; position: relative; background-image: linear-gradient(to right, var(--lijn-sterk) 1px, transparent 1px), linear-gradient(to right, var(--lijn) 1px, transparent 1px); background-size: calc(100% / var(--tl-jaren)) 100%, calc(100% / var(--tl-kolommen)) 100%; }
 .tl.met-vandaag .tl-spoor::before, .tl.met-vandaag .tl-kolommen::before { content: ""; position: absolute; top: 0; bottom: -1px; left: var(--tl-vandaag); width: 2px; margin-left: -1px; background: var(--vandaag); z-index: 1; }
@@ -154,6 +162,15 @@ button.tl-taak:hover { color: var(--accent); text-decoration: underline; }
 .tl-balk::before { content: ""; width: 0; height: calc(var(--balk-hoogte) - 2px); }
 .tl-balk[data-act] { cursor: pointer; }
 .tl-balk span { flex: none; }
+/* vervallen: de taak gaat niet door. Een gestreepte rand, en de naam en de periode doorgestreept */
+.status.status-vervallen, .tl-balk.status-vervallen, .tl-ruit.status-vervallen { border-style: dashed; }
+.tl-vervallen .tl-taak, .tl-vervallen .tl-balk span, .legenda .status-vervallen { text-decoration: line-through; }
+.tl-vervallen .tl-taak { color: var(--zacht); }
+/* te laat: het einde is voorbij en de taak is niet klaar. Een rood etiket bij de naam en een rood einde aan de balk */
+.tl-laat { flex: none; padding: 0 var(--r2); border: 1px solid var(--gevaar); border-radius: 999px; color: var(--gevaar); font-size: var(--tekst-11); font-weight: 600; line-height: 1.6; white-space: nowrap; }
+.tl-balk.laat { border-right: 4px solid var(--gevaar); }
+.tl-ruit.laat { border: 2px solid var(--gevaar); }
+.legenda-laat::before { content: ""; display: inline-block; width: 16px; height: 10px; margin-right: var(--r2); border: 1px solid var(--gepland-rand); border-right: 4px solid var(--gevaar); border-radius: 3px; background: var(--gepland-vlak); vertical-align: middle; }
 /* een waarschuwing bij een taak, in het vak met de naam */
 .tl-let { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; background: var(--gevaar); color: var(--gevaar-tekst); font-size: var(--tekst-11); font-weight: 700; line-height: 1; cursor: default; }
 /* de lijn van een voorganger naar de taak die erna komt, per rij in stukken: rechtop (door de hele rij, of de bovenste of
@@ -249,7 +266,8 @@ body[data-stijl="compact"] .tl-kolom { padding: 0; font-size: var(--tekst-11); }
 body[data-stijl="compact"] .tl-taak { flex: 0 1 auto; font-size: var(--tekst-12); }
 body[data-stijl="compact"] .tl-meta { display: contents; }
 body[data-stijl="compact"] .tl-meta .status { order: -1; width: 9px; height: 9px; padding: 0; overflow: hidden; color: transparent; }
-body[data-stijl="compact"] .tl-wanneer, body[data-stijl="compact"] .tl-toelichting { display: none; }
+body[data-stijl="compact"] .tl-wanneer, body[data-stijl="compact"] .tl-toelichting, body[data-stijl="compact"] .tl-laat { display: none; }
+body[data-stijl="compact"] .tl-meta .status.laat { outline: 2px solid var(--gevaar); outline-offset: 1px; }
 body[data-stijl="compact"] .tl-eigenaar { flex: none; max-width: 40%; margin-left: auto; font-size: var(--tekst-11); color: var(--zacht); }
 body[data-stijl="compact"] .tl-wanneer + .tl-eigenaar::before { content: none; }
 body[data-stijl="compact"] .tl-balk { padding: 0 var(--r1); border-radius: 3px; font-size: var(--tekst-11); }
@@ -284,6 +302,12 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
     --klaar-vlak: #23704f;
     --klaar-rand: #3f9a74;
     --klaar-tekst: #ffffff;
+    --vertraagd-vlak: #a85408;
+    --vertraagd-rand: #e39440;
+    --vertraagd-tekst: #ffffff;
+    --vervallen-vlak: #2a2826;
+    --vervallen-rand: #857b71;
+    --vervallen-tekst: #b9b0a7;
     --schaduw: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
     --schaduw-groot: 0 12px 40px rgba(0, 0, 0, .6);
     --sluier: rgba(0, 0, 0, .6);
@@ -326,7 +350,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
   .tl-rol { overflow: visible; }
   .tl { min-width: 0; }
   .tl-rij { break-inside: avoid; }
-  .tl-balk, .tl-ruit, .tl-fasebalk, .tl-fase .tl-naam, .tl-let, .status, .tl-spoor, .tl-kolommen, .legenda-ruit, .legenda-vandaag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tl-balk, .tl-ruit, .tl-fasebalk, .tl-fase .tl-naam, .tl-let, .status, .tl-spoor, .tl-kolommen, .legenda-ruit, .legenda-vandaag, .legenda-laat { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
 </head>
@@ -401,8 +425,11 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
       <div class="legenda">
         <span class="status status-gepland">Gepland</span>
         <span class="status status-bezig">Bezig</span>
+        <span class="status status-vertraagd">Vertraagd</span>
         <span class="status status-klaar">Klaar</span>
+        <span class="status status-vervallen">Vervallen</span>
         <span class="legenda-ruit">Mijlpaal</span>
+        <span class="legenda-laat">Te laat</span>
         <span class="legenda-vandaag">Vandaag</span>
       </div>
     </section>
@@ -527,7 +554,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
     <ul>
       <li>Klik op Taak toevoegen en vul een naam, het begin en het einde in. Bij begin en einde kies je een maand of een kwartaal, en een jaar.</li>
       <li>Het einde telt mee: een taak van januari tot en met maart loopt tot eind maart.</li>
-      <li>Je kunt ook een status (gepland, bezig of klaar), een eigenaar en een korte toelichting opgeven.</li>
+      <li>Je kunt ook een status (gepland, bezig, vertraagd, klaar of vervallen), een eigenaar en een korte toelichting opgeven.</li>
       <li>Vink Mijlpaal aan voor één moment, zoals een oplevering of een besluit. Je kiest dan alleen wanneer; een einde is er niet.</li>
       <li>Klik op de naam of op de balk van een taak om haar te wijzigen of te verwijderen.</li>
     </ul>
@@ -561,6 +588,8 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
     <h3>De tijdlijn lezen</h3>
     <ul>
       <li>Elke taak is een balk van het begin tot en met het einde. De kleur laat de status zien; de legenda staat onder de tijdlijn.</li>
+      <li>Er zijn vijf statussen: Gepland, Bezig, Vertraagd, Klaar en Vervallen. Je kiest de status in het taakvenster. Een vervallen taak gaat niet door: ze blijft op de tijdlijn staan, doorgestreept en met een gestreepte rand.</li>
+      <li>Te laat: is de maand van het einde voorbij en is de status niet Klaar of Vervallen, dan staat er een rood etiket Te laat bij de naam en heeft de balk een rood einde (een mijlpaal een rode rand). In de stijl Compact is het etiket een rode ring om de stip van de status. De regel onder de naam van het project telt hoeveel taken te laat zijn. Zet de status op Klaar, of kies een later einde.</li>
       <li>Een ruit is een mijlpaal. Ze staat midden in haar maand of kwartaal.</li>
       <li>De oranje lijn is vandaag.</li>
       <li>Met Maanden en Kwartalen kies je hoe fijn de tijdlijn is verdeeld. De tijdlijn toont altijd hele jaren.</li>
@@ -607,7 +636,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
     <ul>
       <li>Begin en einde schrijf je als maand (<code>2027-03</code>) of als kwartaal (<code>2027-Q2</code>).</li>
       <li>Laat je het einde leeg, dan is de regel een mijlpaal.</li>
-      <li>De status is <code>gepland</code>, <code>bezig</code> of <code>klaar</code>.</li>
+      <li>De status is <code>gepland</code>, <code>bezig</code>, <code>vertraagd</code>, <code>klaar</code> of <code>vervallen</code>.</li>
       <li>Een extra kolom <code>Fase</code> zegt bij welke fase een taak hoort. De pagina zet die kolom er zelf bij als je voor het eerst een fase invult.</li>
       <li>Een extra kolom <code>Na</code> noemt de taak die eerst klaar moet zijn, met haar naam zoals die in de kolom Taak staat.</li>
       <li>Een rechte streep in een tekst schrijf je als <code>\|</code>.</li>
@@ -638,6 +667,7 @@ body[data-stijl="compact"] .legenda { font-size: var(--tekst-11); }
 <dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
   <div class="venster tekstblok">
     <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v8</span> Te laat, en de statussen Vertraagd en Vervallen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>De pagina laat zien welke taken te laat zijn: de maand van het einde is voorbij en de status is niet Klaar. Bij de naam staat een rood etiket Te laat en de balk heeft een rood einde; de regel onder de naam van het project telt ze.</li><li><span class="soort nieuw">nieuw</span>Twee nieuwe statussen: Vertraagd (oranje) en Vervallen (grijs, doorgestreept, met een gestreepte rand). Een vervallen taak is nooit te laat en krijgt geen waarschuwing over haar voorganger. In het bestand staan ze in de kolom Status als <code>vertraagd</code> en <code>vervallen</code>.</li><li>Tests: de volledige suite; nieuw zijn tests voor te laat en voor de twee statussen, in de kern en in de browser (kleuren in licht en donker, beide stijlen, op papier). De gouden uitkomsten zijn opnieuw vastgelegd: elke rij heeft het kenmerk voor te laat gekregen en er is een voorbeeld met alle statussen bij; geen bestaande uitkomst is veranderd.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v7</span> Taken die op elkaar volgen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Een taak kan na een andere taak komen. Kies in het taakvenster bij Komt na de taak die eerst klaar moet zijn; op de tijdlijn loopt er een lijn met een pijl van de voorganger naar de taak.</li><li><span class="soort nieuw">nieuw</span>Begint een taak voordat haar voorganger klaar is, dan is de lijn rood en staat er een rood uitroepteken bij de naam, met de uitleg als je het aanwijst. De pagina waarschuwt alleen en verschuift zelf niets. De regel onder de naam van het project telt de waarschuwingen.</li><li><span class="soort nieuw">nieuw</span>In het bestand staat de voorganger in een extra kolom Na, met de naam van die taak. Geef je een taak een andere naam, dan past de pagina de kolom Na aan bij de taken die erna komen.</li><li>Tests: de volledige suite; nieuw zijn tests voor voorgangers in de kern en in de browser (de lijn gemeten van balk tot balk, ook over fasen heen, in beide stijlen, op telefoonbreedte en op papier). De gouden uitkomsten zijn opnieuw vastgelegd: elke taak heeft de kenmerken voor haar voorganger gekregen, en het voorbeeld heeft nu ook taken die op elkaar volgen.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v6</span> De volgorde van taken en fasen wijzigen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Met de pijlen Omhoog en Omlaag naast de naam van een taak zet je haar een plaats hoger of lager, binnen haar fase. De pijlen verschijnen als je de taak aanwijst of er met het toetsenbord bent; op een telefoon of tablet zet je ze aan met de knop Volgorde.</li><li><span class="soort nieuw">nieuw</span>Met de pijlen in de kop van een fase zet je de hele fase hoger of lager.</li><li><span class="soort nieuw">nieuw</span>In het bestand wisselen de regels van plaats; aan de regels zelf verandert niets. Verplaats je een fase, dan komen de regels van de taken per fase bij elkaar te staan.</li><li>Tests: de volledige suite; nieuw zijn tests voor de volgorde in de kern en in de browser (met de muis, met het toetsenbord, op een scherm zonder aanwijzer en op papier). De gouden uitkomsten zijn opnieuw vastgelegd: de tijdlijn bevat nu de pijlen, en er zijn uitkomsten voor verplaatsen bijgekomen.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v5</span> Fasen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Taken kunnen bij een fase horen. Vul in het taakvenster bij Fase een naam in; taken met dezelfde fase staan samen onder een kop, met een dunne balk over de hele fase.</li><li><span class="soort nieuw">nieuw</span>Klik op de naam van een fase om haar in of uit te klappen. Met het potlood ernaast hernoem je de fase voor al haar taken tegelijk.</li><li><span class="soort nieuw">nieuw</span>In het bestand staat de fase in een extra kolom Fase. De pagina zet die kolom er pas bij als je een fase invult; een nieuw project heeft haar nog niet.</li><li>Tests: de volledige suite; nieuw zijn tests voor fasen in de kern en in de browser (de koppen gemeten, in- en uitklappen, hernoemen, in beide stijlen, op telefoonbreedte en op papier). De gouden uitkomsten zijn opnieuw vastgelegd: elke taak heeft het kenmerk fase gekregen, en het voorbeeld met mijlpalen heeft nu ook fasen.</li><li>Handmatige actie: geen.</li></ul></div>
@@ -820,8 +850,10 @@ window.TIMELINE = { hulp: {}, kern: {} };
 // DOM-vrij: alles hier is in Node te testen.
 (function () {
   const esc = TIMELINE.hulp.esc;
-  const STATUSSEN = ['gepland', 'bezig', 'klaar'];
-  const STATUS_LABEL = { gepland: 'Gepland', bezig: 'Bezig', klaar: 'Klaar' };
+  const STATUSSEN = ['gepland', 'bezig', 'vertraagd', 'klaar', 'vervallen'];
+  const STATUS_LABEL = { gepland: 'Gepland', bezig: 'Bezig', vertraagd: 'Vertraagd', klaar: 'Klaar', vervallen: 'Vervallen' };
+  // een taak met een van deze statussen is af of gaat niet door: ze kan niet te laat zijn
+  const STATUS_AF = ['klaar', 'vervallen'];
   const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
   const MAAND_KORT = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
   // de kolommen die de pagina kent; die uit KEUZE_KOLOMMEN staan alleen in een tabel als ze worden gebruikt
@@ -1153,9 +1185,15 @@ window.TIMELINE = { hulp: {}, kern: {} };
         nu: nu >= m && nu < m + stap
       });
     }
+    let teLaat = 0;
     const rijen = project.taken.map(function (t) {
-      const rij = { nr: t.nr, naam: t.naam, status: t.status, eigenaar: t.eigenaar, toelichting: t.toelichting, fase: t.fase, na: t.na, voor: null, waarschuwing: '', fout: t.fout, mijlpaal: t.mijlpaal, periode: '', links: 0, breedte: 0, midden: 0, op: false, neer: false, plaats: -1, lijnen: [] };
+      const rij = { nr: t.nr, naam: t.naam, status: t.status, eigenaar: t.eigenaar, toelichting: t.toelichting, fase: t.fase, na: t.na, voor: null, waarschuwing: '', fout: t.fout, mijlpaal: t.mijlpaal, laat: '', periode: '', links: 0, breedte: 0, midden: 0, op: false, neer: false, plaats: -1, lijnen: [] };
       if (!t.fout) {
+        // te laat: de maand van het einde is voorbij en de taak is niet klaar (en niet vervallen)
+        if (t.tot < nu && STATUS_AF.indexOf(t.status) < 0) {
+          rij.laat = (t.mijlpaal ? 'De mijlpaal (' : 'Het einde (') + periodeLabel(leesPeriode(t.mijlpaal ? t.begin : t.einde)) + ') is voorbij en de status is niet Klaar.';
+          teLaat++;
+        }
         rij.periode = t.mijlpaal ? periodeLabel(leesPeriode(t.begin)) : periodeBereik(leesPeriode(t.begin), leesPeriode(t.einde));
         rij.links = rond((t.van - start) / n * 100);
         rij.breedte = rond((t.tot - t.van + 1) / n * 100);
@@ -1188,7 +1226,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
     project.taken.forEach(function (t) { if (t.naam !== '') (opNaam['n:' + t.naam] = opNaam['n:' + t.naam] || []).push(t.nr); });
     let waarschuwingen = 0;
     project.taken.forEach(function (t) {
-      if (t.na === '') return;
+      // een vervallen taak gaat niet door: over haar volgorde valt niets te waarschuwen
+      if (t.na === '' || t.status === 'vervallen') return;
       const rij = rijen[t.nr], nrs = (opNaam['n:' + t.na] || []).filter(function (nr) { return nr !== t.nr; }), v = nrs.length ? project.taken[nrs[0]] : null;
       if (!v) rij.waarschuwing = 'De voorganger ‘' + kort(t.na) + '’ is niet gevonden.';
       else {
@@ -1224,9 +1263,9 @@ window.TIMELINE = { hulp: {}, kern: {} };
     });
     const mijlpalen = project.taken.filter(function (t) { return t.mijlpaal; }).length, aantal = project.taken.length - mijlpalen, j1 = start / 12, j2 = (eind - 11) / 12;
     return {
-      weergave: weergave, start: start, eind: eind, jaren: jaren, kolommen: kolommen, rijen: rijen, fasen: fasen, waarschuwingen: waarschuwingen,
+      weergave: weergave, start: start, eind: eind, jaren: jaren, kolommen: kolommen, rijen: rijen, fasen: fasen, waarschuwingen: waarschuwingen, teLaat: teLaat,
       vandaag: nu >= start && nu <= eind ? rond((nu - start + (v.dag - 0.5) / v.dagen) / n * 100) : null,
-      samenvatting: aantalTaken(aantal) + (mijlpalen ? ' · ' + mijlpalen + (mijlpalen === 1 ? ' mijlpaal' : ' mijlpalen') : '') + ' · ' + (j1 === j2 ? j1 : j1 + ' – ' + j2) +
+      samenvatting: aantalTaken(aantal) + (mijlpalen ? ' · ' + mijlpalen + (mijlpalen === 1 ? ' mijlpaal' : ' mijlpalen') : '') + ' · ' + (j1 === j2 ? j1 : j1 + ' – ' + j2) + (teLaat ? ' · ' + teLaat + ' te laat' : '') +
         (waarschuwingen ? ' · ' + waarschuwingen + (waarschuwingen === 1 ? ' waarschuwing' : ' waarschuwingen') : '')
     };
   }
@@ -1278,16 +1317,16 @@ window.TIMELINE = { hulp: {}, kern: {} };
     h.push('</div></div></div>');
     const tekenRij = function (r) {
       const naam = r.naam || '(zonder naam)';
-      const uitleg = esc([naam, r.mijlpaal && r.periode ? 'Mijlpaal: ' + r.periode : r.periode, STATUS_LABEL[r.status] + (r.eigenaar ? ' · ' + r.eigenaar : ''), r.na ? 'Na: ' + r.na : '', r.toelichting, r.waarschuwing ? 'Let op: ' + r.waarschuwing : ''].filter(Boolean).join('\n'));
-      h.push('<div class="tl-rij" data-nr="' + r.nr + '"><div class="tl-naam">');
+      const uitleg = esc([naam, r.mijlpaal && r.periode ? 'Mijlpaal: ' + r.periode : r.periode, STATUS_LABEL[r.status] + (r.eigenaar ? ' · ' + r.eigenaar : ''), r.na ? 'Na: ' + r.na : '', r.toelichting, r.laat ? 'Te laat: ' + r.laat : '', r.waarschuwing ? 'Let op: ' + r.waarschuwing : ''].filter(Boolean).join('\n'));
+      h.push('<div class="tl-rij' + (r.status === 'vervallen' ? ' tl-vervallen' : '') + '" data-nr="' + r.nr + '"><div class="tl-naam">');
       h.push('<button type="button" class="tl-taak" data-act="taak-bewerk" data-nr="' + r.nr + '" title="Taak wijzigen">' + esc(naam) + '</button>');
-      h.push('<span class="tl-meta"><span class="status status-' + r.status + '">' + STATUS_LABEL[r.status] + '</span>' + (r.waarschuwing ? '<span class="tl-let" role="img" aria-label="Let op: ' + esc(r.waarschuwing) + '" title="' + esc(r.waarschuwing) + '">!</span>' : '') + (r.periode ? '<span class="tl-wanneer">' + esc(r.periode) + '</span>' : '') + (r.eigenaar ? '<span class="tl-eigenaar">' + esc(r.eigenaar) + '</span>' : '') + '</span>');
+      h.push('<span class="tl-meta"><span class="status status-' + r.status + (r.laat ? ' laat' : '') + '">' + STATUS_LABEL[r.status] + '</span>' + (r.laat ? '<span class="tl-laat" title="' + esc(r.laat) + '">Te laat</span>' : '') + (r.waarschuwing ? '<span class="tl-let" role="img" aria-label="Let op: ' + esc(r.waarschuwing) + '" title="' + esc(r.waarschuwing) + '">!</span>' : '') + (r.periode ? '<span class="tl-wanneer">' + esc(r.periode) + '</span>' : '') + (r.eigenaar ? '<span class="tl-eigenaar">' + esc(r.eigenaar) + '</span>' : '') + '</span>');
       if (r.toelichting) h.push('<span class="tl-toelichting" title="' + esc(r.toelichting) + '">' + esc(r.toelichting) + '</span>');
       h.push(tekenSchuif('data-act="taak-omhoog" data-nr="' + r.nr + '"', 'data-act="taak-omlaag" data-nr="' + r.nr + '"', r.op, r.neer));
       h.push('</div><div class="tl-spoor">' + tekenLijnen(r.lijnen));
       if (r.fout) h.push('<span class="tl-fout">' + esc(r.fout) + '</span>');
-      else if (r.mijlpaal) h.push('<div class="tl-ruit status-' + r.status + '" data-act="taak-bewerk" data-nr="' + r.nr + '" style="left:' + r.midden + '%" title="' + uitleg + '"></div>');
-      else h.push('<div class="tl-balk status-' + r.status + '" data-act="taak-bewerk" data-nr="' + r.nr + '" style="left:calc(' + r.links + '% + 2px);width:calc(' + r.breedte + '% - 4px)" title="' + uitleg + '"><span>' + esc(r.periode) + '</span></div>');
+      else if (r.mijlpaal) h.push('<div class="tl-ruit status-' + r.status + (r.laat ? ' laat' : '') + '" data-act="taak-bewerk" data-nr="' + r.nr + '" style="left:' + r.midden + '%" title="' + uitleg + '"></div>');
+      else h.push('<div class="tl-balk status-' + r.status + (r.laat ? ' laat' : '') + '" data-act="taak-bewerk" data-nr="' + r.nr + '" style="left:calc(' + r.links + '% + 2px);width:calc(' + r.breedte + '% - 4px)" title="' + uitleg + '"><span>' + esc(r.periode) + '</span></div>');
       h.push('</div></div>');
     };
     // de kop van een fase: de naam klapt de fase in of uit; de dunne balk loopt van het eerste begin tot het laatste einde
