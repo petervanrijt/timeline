@@ -1,6 +1,6 @@
 # Timeline
 
-**Versie: v4 (11 december 2026)**
+**Versie: v5 (11 december 2026)**
 
 Timeline is één HTML-bestand (`index.html`) waarmee je per project een tijdlijn van taken bijhoudt en toont: een balk per taak, over hele jaren, in maanden of kwartalen. De pagina werkt volledig offline, zonder server, bouwstap of externe packages.
 
@@ -46,6 +46,7 @@ Elk project is één markdown-bestand (`<naam>.md`) in de gekozen map. De titel 
 
 - Begin en einde: een maand (`2027-03`) of een kwartaal (`2027-Q2`; ook `K2`, kleine letters en `2027-3` worden gelezen). Per taak mag je mengen.
 - Een **mijlpaal** (sinds v4) is een regel met een begin en een leeg einde: één moment, op de tijdlijn een ruit midden in die maand of dat kwartaal. In het taakvenster: het vinkje *Mijlpaal*.
+- Een extra kolom **`Fase`** (sinds v5) zegt bij welke fase een taak hoort. Taken met dezelfde fase staan samen onder een kop, in de volgorde waarin de fasen in het bestand voor het eerst voorkomen; ze hoeven in het bestand niet bij elkaar te staan. Heeft een project fasen, dan staan de taken zonder fase onder *Zonder fase*. De pagina zet de kolom er pas bij als je een fase invult.
 - Status: `gepland`, `bezig` of `klaar`. Eigenaar en toelichting zijn vrije tekst.
 - Een rechte streep in een tekst schrijf je als `\|`.
 - Alles wat verder in het bestand staat (eigen tekst, extra kolommen, de volgorde van de kolommen, CRLF, een BOM) blijft staan. De pagina wijzigt alleen de regel van de taak die je wijzigt.
@@ -120,6 +121,8 @@ Uitkomsten: lezen `gelezen` · `bestaat-niet` · `leesfout`; schrijven `geschrev
 | Papier ligt liggend (`@page`), en is altijd licht, ook vanaf een donker scherm | Claude |
 | De 14 functies van v4 tot en met v17 (zie het plan), elk als eigen versie, alles achter elkaar | gebruiker |
 | Een mijlpaal is een regel met een begin en een leeg einde (geen nieuwe kolom) (v4) | gebruiker |
+| Fasen staan in een kolom `Fase` (één tabel, geen tabel per fase) (v5) | gebruiker |
+| Fasen in de volgorde waarin ze in het bestand voor het eerst voorkomen; taken zonder fase onder "Zonder fase" zodra er fasen zijn; inklappen staat alleen in het geheugen, per project; hernoemen met een potlood, voor alle taken van de fase; de kolom komt er pas bij als ze nodig is; op een smal scherm geen aantal taken in de kop | Claude |
 | Een mijlpaal staat midden in haar maand of kwartaal, als ruit in de kleur van de status; ze wordt apart geteld ("7 taken · 2 mijlpalen"); in het taakvenster een vinkje dat de velden van het einde uitzet | Claude |
 
 ## Versies
@@ -133,6 +136,7 @@ Uitkomsten: lezen `gelezen` · `bestaat-niet` · `leesfout`; schrijven `geschrev
 | v3 | 11 dec 2026 | Stijlen en afdrukken. Kern: `STIJLEN`, `kiesStijl`, `tekenStijlKeuze` (nieuw). Schermdeel: `staat.stijl`, `body[data-stijl]`, de keuzelijst `#stijl` (een `change`-luisteraar), de actie `afdrukken` (`window.print()`), `afdrukTitel` op `beforeprint` en `teken` op `afterprint`; de knop is uit zonder project. Opmaak: nieuwe variabelen `--rij-hoogte`, `--balk-hoogte` en `--knop-hoogte` in plaats van vaste maten (de stijl Standaard is gemeten op 1280, 800 en 400 px en is gelijk gebleven, op de bovenste balk na); de regels van Compact onder `body[data-stijl="compact"]`; `.stijlkeuze`, `.kies`, `.op-breed`, `.knop svg`; op een smal scherm is de afstand in de bovenste balk 8 in plaats van 12 px (alles eronder staat daardoor 4 px hoger); `@page { size: landscape; }`. Herstel: de donkere kleuren staan nu onder `@media screen and (…)` en `@media print` zet `color-scheme: light` (een afdruk vanaf een donker scherm gaf in de testbrowser lichte letters op wit); de lijn van vandaag in de kop en in de legenda heeft `print-color-adjust: exact`. Gouden uitkomst `model.json` opnieuw vastgelegd, 1 verschil, bedoeld: `stijlen` is nieuw. Tests: nieuw bestand `stijl.browser.test.js`; `schermafbeelding.js` maakt ook de stijl Compact en pdf's. |
 
 | v4 | 11 dec 2026 | Mijlpalen. Kern: `maakTaak` geeft elke taak `mijlpaal` (een geldig begin en een leeg einde; `van` en `tot` zijn dan die van het begin), `controleerTaak` kent `invoer.mijlpaal` (het einde blijft dan leeg), `maakModel` geeft elke rij `mijlpaal` en `midden` en telt mijlpalen apart in de samenvatting, `tekenTijdlijn` tekent een `.tl-ruit` in plaats van een balk. `zetTaak` is niet gewijzigd: een leeg einde schreef het al als lege cel. Schermdeel: het vinkje `#taak-mijlpaal` met `toonMijlpaal` (zet de velden van het einde uit). Opmaak: `.tl-ruit`, `.legenda-ruit`, `.vink`; beide ruiten houden op papier hun kleur. Gouden uitkomsten opnieuw vastgelegd, alle verschillen bedoeld: in `model.json` 35 nieuwe velden (`mijlpaal` per taak, `mijlpaal` en `midden` per rij) en het nieuwe voorbeeld `uitgebreid`; in `bewerkingen.json` 16 nieuwe uitkomsten (het voorbeeld `uitgebreid` en vier bewerkingen met een mijlpaal). Geen bestaande uitkomst is veranderd. |
+| v5 | 11 dec 2026 | Fasen. Kern: de kolom `fase` (in `KOLOMMEN`; `KEUZE_KOLOMMEN` zijn kolommen die alleen in een tabel staan als ze worden gebruikt, `VASTE_KOLOMMEN` de zes van een nieuw project), elke taak heeft `fase`; `zetKolom(tekst, kolom, f)` wijzigt één cel in meerdere regels tegelijk; `faseNaam`, `faseNamen`, `hernoemFase`, `tekenFaseKeuze`; `maakModel` kent `opties.dicht` en geeft `fasen` (`[{ naam, label, nrs, dicht, aantal, periode, links, breedte, van, tot }]`, leeg zonder fasen); `tekenTijdlijn` tekent per fase een kop (`.tl-fase`, met `fase-klap` en `fase-bewerk`) en daaronder haar taken. Schermdeel: `staat.dicht` (per project de ingeklapte fasen, alleen in het geheugen), `faseKlap`, `faseOpen`, `faseBewaar`, het venster `#fasevenster`, het veld `#taak-fase` met de voorstellen in `<datalist id="fasen">`. Opmaak: `.tl-fase`, `.tl-fasenaam`, `.tl-fasetel`, `.tl-fasepen`, `.tl-fasebalk`; op een smal scherm staat het aantal taken niet in de kop; het potlood komt niet op papier. Gouden uitkomsten opnieuw vastgelegd, alle verschillen bedoeld: in `model.json` het kenmerk `fase` per taak en per rij, `fasen` per model en `fase` in de kolomindex (32 nieuwe velden buiten het voorbeeld), en het voorbeeld `uitgebreid` is uitgebreid met fasen; in `bewerkingen.json` zijn de 16 uitkomsten van `uitgebreid` anders (het voorbeeld heeft nu de kolom Fase en twee taken meer) en zijn er 11 bijgekomen. Buiten het voorbeeld is geen bestaande uitkomst veranderd; de HTML van een tijdlijn zonder fasen is gelijk gebleven. |
 
 ## Plan: v4 tot en met v17 (11 december 2026)
 
@@ -141,7 +145,7 @@ De gebruiker koos 14 functies uit 20 voorstellen. Elke functie is een eigen vers
 | Versie | Functie | Opzet | Stand |
 | --- | --- | --- | --- |
 | v4 | Mijlpalen | Een regel met een begin en een leeg einde is een mijlpaal: een ruit midden in de maand of het kwartaal | klaar |
-| v5 | Fasen | Kolom `Fase`; taken met dezelfde fase staan onder één kop met een dunne balk over de hele fase; in- en uitklappen | gepland |
+| v5 | Fasen | Kolom `Fase`; taken met dezelfde fase staan onder één kop met een dunne balk over de hele fase; in- en uitklappen | klaar |
 | v6 | Volgorde wisselen | Taken en fasen omhoog en omlaag; de regels in het bestand wisselen van plaats | gepland |
 | v7 | Afhankelijkheden | Kolom `Na` met de naam van de voorganger (één per taak); een pijl, en een waarschuwing als de taak begint voordat de voorganger klaar is | gepland |
 | v8 | Te laat, en twee statussen | Het teken "te laat" (voorbij het einde en niet klaar); de statussen `vertraagd` en `vervallen` | gepland |
@@ -175,19 +179,19 @@ node tests/hulp/schermafbeelding.js  # schermafbeeldingen en pdf's in .tmp/scher
 
 Omgevingsvariabelen: `TIMELINE_BESTAND` (ander HTML-bestand), `TIMELINE_BROWSER` (pad van de browser; een pad dat niet bestaat slaat de browsertests over), `TIMELINE_ECHTE_KLOK=1` (de vaste klok uit). De klok van de tests staat op 29 november 2026, 12:00.
 
-**Stand bij v4: 127 tests, waarvan 127 geslaagd, 0 mislukt, 0 todo, 0 overgeslagen.** (v3: 122; v2: 111; v1: 106.)
+**Stand bij v5: 137 tests, waarvan 137 geslaagd, 0 mislukt, 0 todo, 0 overgeslagen.** (v4: 127; v3: 122; v2: 111; v1: 106.)
 
 | Testbestand | Tests | Wat het bewaakt |
 | --- | --- | --- |
 | `tests/laden.test.js` | 4 | Rooktest: de hele pagina in een nep-DOM, de volgorde van de delen, openen met de nagebootste map, een onleesbare map |
 | `tests/structuur.test.js` | 24 | De CSP, geen netwerk, geen browseropslag, geen `alert`/`confirm`, `innerHTML` alleen uit `teken…`, kernen DOM-vrij, bestanden alleen via de gegevenslaag, een download van één plek en een bestandsveld zonder filter, de stijlen (elke stijl heeft regels in de opmaak en een regel in de hulp, geen eigen kleuren), afdrukken van één plek met liggend papier en donker alleen op het scherm, acties en id's, release notes, hulp, CSS (geen dubbele selectors, lettergroottes en kleuren via variabelen), geen onzichtbare tekens |
-| `tests/tijdlijn.test.js` | 38 | De kern: perioden, ontleden, taken zetten en verwijderen, mijlpalen, het model, de HTML, `opslagStand`, de stijlen (`kiesStijl`, `tekenStijlKeuze`), ontsnappen, grote invoer (10.000 taken, regels van 10.000 tekens) |
+| `tests/tijdlijn.test.js` | 43 | De kern: perioden, ontleden, taken zetten en verwijderen, mijlpalen, fasen (de kolom, hernoemen, het model, de koppen), het model, de HTML, `opslagStand`, de stijlen (`kiesStijl`, `tekenStijlKeuze`), ontsnappen, grote invoer (10.000 taken, regels van 10.000 tekens) |
 | `tests/gegevens.test.js` | 18 | Alle garanties van de gegevenslaag, met de nagebootste map |
 | `tests/gouden.test.js` | 4 | De gouden uitkomsten in `tests/gouden/*.json` (model, bewerkingen, de reeks op de gegevenslaag) |
 | `tests/pagina.browser.test.js` | 5 | Openen en meten op 1280 en 400 px, licht en donker, het startscherm met en zonder map-kiezer, de vensters Hulp en Versies |
 | `tests/zondermap.browser.test.js` | 4 | Zonder map-kiezer: bestanden kiezen via het bestandsveld, bewerken, een echte download (in `.tmp/downloads/`, byte voor byte vergeleken, met BOM en CRLF), opnieuw downloaden, een nieuw project vanaf het startscherm, weggooien, de vraag bij andere bestanden kiezen, en telefoonbreedte |
 | `tests/stijl.browser.test.js` | 8 | De stijlkeuze rechtsboven; Compact gemeten (één regel per taak, stip, naam en eigenaar, balken nog op hun kolommen, terug naar Standaard precies gelijk); de stijl blijft bij een ander project, een andere weergave en een wijziging; donker; telefoonbreedte (de bovenste balk op één rij); de knop Afdrukken / pdf (alleen met een project, de titel tijdens het afdrukken); op papier de gekozen stijl en altijd licht; een echte pdf uit de browser (liggend, de naam van het project, Compact op hooguit de helft van de bladzijden) |
-| `tests/tijdlijn.browser.test.js` | 22 | Met de nagebootste map: de tijdlijn meten, taken toevoegen, wijzigen en verwijderen, mijlpalen (de ruit gemeten, in beide stijlen en op papier; maken en omzetten in het taakvenster), opslaan, de reservekopie, een wijziging van buitenaf, de rem op leegmaken, een schrijffout, een nieuw project, onleesbare bestanden, tekst blijft tekst, telefoon, donker, afdrukken, de waarschuwing bij sluiten, en de gegevenslaag in de browser gelijk aan Node |
+| `tests/tijdlijn.browser.test.js` | 27 | Met de nagebootste map: fasen (de koppen gemeten, in- en uitklappen, het taakvenster, hernoemen, telefoonbreedte), de tijdlijn meten, taken toevoegen, wijzigen en verwijderen, mijlpalen (de ruit gemeten, in beide stijlen en op papier; maken en omzetten in het taakvenster), opslaan, de reservekopie, een wijziging van buitenaf, de rem op leegmaken, een schrijffout, een nieuw project, onleesbare bestanden, tekst blijft tekst, telefoon, donker, afdrukken, de waarschuwing bij sluiten, en de gegevenslaag in de browser gelijk aan Node |
 
 Hulpen in `tests/hulp/`: `laad.js` (de scripts uit het HTML-bestand, de kernen in Node, de nep-DOM, `pagina()` met de vaste klok), `browser.js` (de browser starten en aansturen: `evalJs`, `wachtTot`, `klik`, `cdp`), `nepmap.js` (de nagebootste map, `openMetNepMap`, `herlaadMetKiezer`, `nepReeks`), `schermafbeelding.js` (schermafbeeldingen in licht, donker en telefoonbreedte, in beide stijlen, en pdf's zoals de browser ze maakt).
 
@@ -202,6 +206,7 @@ Hulpen in `tests/hulp/`: `laad.js` (de scripts uit het HTML-bestand, de kernen i
 | Versie | Mislukt op de vorige versie | Waaronder |
 | --- | --- | --- |
 | v4 | 7 van 88 | de drie kerntests en de twee browsertests voor mijlpalen, `ontleed` (het nieuwe kenmerk) en de gouden uitkomst `model.json` |
+| v5 | 19 van 98 | alle tien de tests voor fasen (vijf in de kern, vijf in de browser), de tests die het kenmerk `fase` verwachten, de hulp, en de gouden tests (die mislukken daar samen, omdat het script de nieuwe functies niet vindt) |
 
 **Niet getest (v3):** het afdrukvenster van de browser zelf (de tests vangen de aanroep op, en maken de pdf met `Page.printToPDF`, dezelfde weg als Opslaan als pdf); een echte printer; afdrukken op een telefoon; andere browsers dan Brave. Of een gewone Chrome vanaf een donker scherm zonder het herstel al licht afdrukte, is niet vastgesteld: de fout is gezien met een nagebootst donker scherm in de testbrowser.
 
@@ -214,6 +219,7 @@ Hulpen in `tests/hulp/`: `laad.js` (de scripts uit het HTML-bestand, de kernen i
 
 ## Handmatige acties
 
+- **v5:** geen.
 - **v4:** geen. Stond er in een bestand een regel met een leeg einde, dan is dat nu een mijlpaal (eerder: "niet te plaatsen").
 - **v3:** geen. De stijl wordt niet onthouden: na opnieuw openen staat de pagina weer op Standaard.
 - **v2:** geen eenmalige actie. Werk je zonder map, zet dan na elke keer Downloaden het bestand zelf op de plaats van het oude. Probeer het één keer op je telefoon: bestand kiezen, taak toevoegen, Downloaden.
@@ -225,6 +231,7 @@ Hulpen in `tests/hulp/`: `laad.js` (de scripts uit het HTML-bestand, de kernen i
 Open punten (nog niet gebouwd):
 
 - Wat in het plan voor v4 tot en met v17 staat, staat niet meer hier.
+- Fasen: een taak toevoegen vanuit de kop van een fase; een fase opheffen in één keer; het aantal fasen in de regel onder de naam van het project.
 - Een mijlpaal op een dag in plaats van midden in haar maand of kwartaal (het bestand kent alleen maanden en kwartalen).
 - Zonder map: het project delen met een andere app (Web Share) in plaats van downloaden, als dat op een telefoon blijkt te werken.
 - Zonder map: merken dat het gekozen bestand intussen is gewijzigd.
