@@ -72,10 +72,10 @@ test('ontleed: de titel en de taken uit de tabel', function () {
   const p = K.ontleed(PROJECT, 'website.md');
   assert.equal(p.titel, 'Website vernieuwen');
   assert.equal(p.taken.length, 3);
-  assert.deepEqual(p.taken[0], { nr: 0, regel: 6, naam: 'Ontwerp', begin: '2027-01', einde: '2027-03', status: 'bezig', eigenaar: 'Anna', toelichting: 'Eerste schetsen', fase: '', van: JAN27, tot: JAN27 + 2, mijlpaal: false, fout: '' });
-  assert.deepEqual(p.taken[1], { nr: 1, regel: 7, naam: 'Bouw', begin: '2027-Q2', einde: '2027-Q3', status: 'gepland', eigenaar: 'Bram', toelichting: '', fase: '', van: JAN27 + 3, tot: JAN27 + 8, mijlpaal: false, fout: '' });
+  assert.deepEqual(p.taken[0], { nr: 0, regel: 6, naam: 'Ontwerp', begin: '2027-01', einde: '2027-03', status: 'bezig', eigenaar: 'Anna', toelichting: 'Eerste schetsen', fase: '', na: '', van: JAN27, tot: JAN27 + 2, mijlpaal: false, fout: '' });
+  assert.deepEqual(p.taken[1], { nr: 1, regel: 7, naam: 'Bouw', begin: '2027-Q2', einde: '2027-Q3', status: 'gepland', eigenaar: 'Bram', toelichting: '', fase: '', na: '', van: JAN27 + 3, tot: JAN27 + 8, mijlpaal: false, fout: '' });
   assert.equal(p.taken[2].status, 'klaar');
-  assert.deepEqual(p.tabel, { kop: 4, na: 9, index: { taak: 0, begin: 1, einde: 2, status: 3, eigenaar: 4, toelichting: 5, fase: -1 } });
+  assert.deepEqual(p.tabel, { kop: 4, na: 9, index: { taak: 0, begin: 1, einde: 2, status: 3, eigenaar: 4, toelichting: 5, fase: -1, na: -1 } });
 });
 
 test('ontleed: zonder titel geldt de bestandsnaam; zonder tabel zijn er geen taken', function () {
@@ -88,7 +88,7 @@ test('ontleed: CRLF, een BOM, kolommen in een andere volgorde, onbekende kolomme
   const tekst = '\uFEFF# Plan\r\n\r\n| Prio | Einde | Taak | Begin |\r\n|:--|--:|:-:|---|\r\n| 1 | 2027-06 | Een | 2027-04 | extra |\r\n| 2 | 2027-Q4 | Twee | 2027-Q3\r\n';
   const p = K.ontleed(tekst, 'plan.md');
   assert.equal(p.titel, 'Plan');
-  assert.deepEqual(p.tabel.index, { taak: 2, begin: 3, einde: 1, status: -1, eigenaar: -1, toelichting: -1, fase: -1 });
+  assert.deepEqual(p.tabel.index, { taak: 2, begin: 3, einde: 1, status: -1, eigenaar: -1, toelichting: -1, fase: -1, na: -1 });
   assert.deepEqual(p.taken.map(function (t) { return [t.naam, t.begin, t.einde, t.status, t.fout]; }), [['Een', '2027-04', '2027-06', 'gepland', ''], ['Twee', '2027-Q3', '2027-Q4', 'gepland', '']]);
 });
 
@@ -208,7 +208,7 @@ test('nieuwProject, projectTitel en bestandsnaam', function () {
 
 test('controleerTaak: geldige invoer wordt netjes gemaakt', function () {
   assert.deepEqual(K.controleerTaak({ naam: '  Ontwerp  maken ', begin: '2027-3', einde: '2027-q2', status: 'bezig', eigenaar: ' Anna ', toelichting: 'een\ntwee' }), {
-    ok: true, fouten: {}, taak: { naam: 'Ontwerp maken', begin: '2027-03', einde: '2027-Q2', status: 'bezig', eigenaar: 'Anna', toelichting: 'een twee', fase: '' }
+    ok: true, fouten: {}, taak: { naam: 'Ontwerp maken', begin: '2027-03', einde: '2027-Q2', status: 'bezig', eigenaar: 'Anna', toelichting: 'een twee', fase: '', na: '' }
   });
   assert.equal(K.controleerTaak({ naam: 'x', begin: '2027-Q1', einde: '2027-01', status: 'onzin' }).taak.status, 'gepland');
   assert.equal(K.controleerTaak({ naam: 'x', begin: '2027-Q1', einde: '2027-01', status: 'onzin' }).ok, true, 'het einde mag in dezelfde periode liggen');
@@ -301,7 +301,7 @@ test('mijlpaal: een regel met een begin en een leeg einde; een leeg einde zonder
 
 test('mijlpaal: het taakvenster laat het einde leeg, en zetTaak schrijft een lege cel', function () {
   const c = K.controleerTaak({ naam: 'Besluit', begin: '2027-3', einde: '2020-01', mijlpaal: true, status: 'klaar', eigenaar: '', toelichting: '' });
-  assert.deepEqual(c, { ok: true, fouten: {}, taak: { naam: 'Besluit', begin: '2027-03', einde: '', status: 'klaar', eigenaar: '', toelichting: '', fase: '' } }, 'het einde uit het venster telt niet mee, ook niet als het voor het begin ligt');
+  assert.deepEqual(c, { ok: true, fouten: {}, taak: { naam: 'Besluit', begin: '2027-03', einde: '', status: 'klaar', eigenaar: '', toelichting: '', fase: '', na: '' } }, 'het einde uit het venster telt niet mee, ook niet als het voor het begin ligt');
   assert.deepEqual(K.controleerTaak({ naam: 'x', begin: 'onzin', einde: '', mijlpaal: true }).fouten, { begin: 'Vul bij het begin een jaar in tussen 1900 en 2200.' });
   assert.deepEqual(K.controleerTaak({ naam: 'x', begin: '2027-01', einde: '' }).fouten, { einde: 'Vul bij het einde een jaar in tussen 1900 en 2200.' }, 'zonder het vinkje is een leeg einde een fout');
   const na = K.zetTaak(MIJLPALEN, null, c.taak).split('\n');
@@ -497,6 +497,146 @@ test('de volgorde in het model en op de tijdlijn: pijlen per taak en per fase, u
   assert.ok(!/tl-schuif/.test(K.tekenTijdlijn(K.maakModel(K.ontleed('| Taak | Begin | Einde |\n|---|---|---|\n| A | 2027-01 | 2027-01 |\n', 'x.md'), { weergave: null, vandaag: BUITEN }))));
 });
 
+/* ---- voorgangers (v7): de kolom Na noemt de taak die eerst klaar moet zijn ---- */
+const VOLGT = '# Plan\n\n| Taak | Begin | Einde | Na |\n| --- | --- | --- | --- |\n| Ontwerp | 2027-01 | 2027-03 | |\n| Bouw | 2027-05 | 2027-06 | Ontwerp |\n| Testen | 2027-06 | 2027-07 | Bouw |\n| Live | 2027-07 | | Testen |\n| Nazorg | 2027-08 | 2027-09 | Bestaat niet |\n| Vooraf | 2027-02 | 2027-02 | Live |\n';
+function soorten(x) { return x.lijnen.map(function (l) { return l.soort + (l.fout ? '!' : ''); }); }
+
+test('voorgangers: de kolom Na; zetTaak zet de kolom er pas bij als er een voorganger is', function () {
+  const p = K.ontleed(VOLGT, 'x.md');
+  assert.equal(p.tabel.index.na, 3);
+  assert.deepEqual(p.taken.map(function (t) { return t.na; }), ['', 'Ontwerp', 'Bouw', 'Testen', 'Bestaat niet', 'Live']);
+  // een bestand zonder de kolom: ze komt erbij als een taak een voorganger krijgt, en anders niet
+  assert.equal(K.ontleed(PROJECT, 'x.md').taken[1].na, '');
+  assert.equal(K.zetTaak(PROJECT, 1, Object.assign({}, TAAK, { na: '' })).indexOf('| Na |'), -1);
+  const met = K.zetTaak(PROJECT, 1, Object.assign({}, TAAK, { na: ' Ontwerp ' }));
+  assert.ok(met.indexOf('| Taak | Begin | Einde | Status | Eigenaar | Toelichting | Na |\n| --- | --- | --- | --- | --- | --- | --- |\n| Ontwerp | 2027-01 | 2027-03 | bezig | Anna | Eerste schetsen |\n| Testen | 2027-09 | 2027-Q4 | gepland | Carla | | Ontwerp |\n') >= 0, met);
+  assert.equal(K.ontleed(met, 'x.md').taken[1].na, 'Ontwerp');
+  // de voorganger weghalen maakt de cel leeg; de kolom blijft
+  const zonder = K.zetTaak(VOLGT, 1, { naam: 'Bouw', begin: '2027-05', einde: '2027-06', na: '' });
+  assert.ok(zonder.indexOf('| Taak | Begin | Einde | Na | Status |\n') >= 0 && zonder.indexOf('| Bouw | 2027-05 | 2027-06 | | gepland |\n') >= 0, zonder);
+  assert.deepEqual(K.controleerTaak({ naam: 'A', begin: '2027-01', einde: '2027-02', status: 'bezig', na: '  Een   ander ' }).taak.na, 'Een ander');
+  assert.equal(K.nieuwProject('Nieuw').indexOf('Na'), -1, 'een nieuw project heeft de kolom niet');
+});
+
+test('voorgangers: bewaarTaak laat de kolom Na volgen als een taak een andere naam krijgt', function () {
+  const na = K.bewaarTaak(VOLGT, 1, { naam: 'Bouwen | fase 2', begin: '2027-05', einde: '2027-06', na: 'Ontwerp' });
+  assert.deepEqual(K.ontleed(na, 'x.md').taken.map(function (t) { return t.naam + '<' + t.na; }), ['Ontwerp<', 'Bouwen | fase 2<Ontwerp', 'Testen<Bouwen | fase 2', 'Live<Testen', 'Nazorg<Bestaat niet', 'Vooraf<Live']);
+  // vergeleken met zetTaak is alleen de regel van haar opvolger anders
+  const oud = K.zetTaak(VOLGT, 1, { naam: 'Bouwen | fase 2', begin: '2027-05', einde: '2027-06', na: 'Ontwerp' }).split('\n'), nieuw = na.split('\n');
+  assert.deepEqual(nieuw.map(function (r, i) { return r === oud[i] ? null : i; }).filter(function (i) { return i !== null; }), [6]);
+  assert.equal(nieuw[6], '| Testen | 2027-06 | 2027-07 | Bouwen \\| fase 2 |');
+  // dezelfde naam, een nieuwe taak, of een naam die twee taken hebben: de kolom Na blijft zoals ze is
+  const zelfde = { naam: 'Bouw', begin: '2027-04', einde: '2027-06', na: 'Ontwerp' };
+  assert.equal(K.bewaarTaak(VOLGT, 1, zelfde), K.zetTaak(VOLGT, 1, zelfde));
+  assert.equal(K.bewaarTaak(VOLGT, null, TAAK), K.zetTaak(VOLGT, null, TAAK));
+  assert.equal(K.bewaarTaak(PROJECT, 0, TAAK), K.zetTaak(PROJECT, 0, TAAK), 'zonder de kolom Na is er niets te volgen');
+  const dubbel = VOLGT.replace('| Nazorg |', '| Bouw |');
+  const d = K.bewaarTaak(dubbel, 1, { naam: 'Anders', begin: '2027-05', einde: '2027-06', na: 'Ontwerp' });
+  assert.equal(K.ontleed(d, 'x.md').taken[2].na, 'Bouw', 'er is nog een taak die Bouw heet: Testen blijft daarnaar wijzen');
+  assert.throws(function () { K.bewaarTaak(VOLGT, 99, TAAK); }, /taak 99 bestaat niet/);
+});
+
+test('voorgangers: het model waarschuwt als een taak begint voordat haar voorganger klaar is, en verschuift niets', function () {
+  const p = K.ontleed(VOLGT, 'x.md'), m = K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN });
+  assert.deepEqual(m.rijen.map(function (r) { return r.voor; }), [null, 0, 1, 2, null, 3]);
+  assert.deepEqual(m.rijen.map(function (r) { return r.waarschuwing; }), ['', '', 'Begint voordat ‘Bouw’ klaar is.', '', 'De voorganger ‘Bestaat niet’ is niet gevonden.', 'Begint voor de mijlpaal ‘Live’.']);
+  assert.equal(m.waarschuwingen, 3);
+  assert.equal(m.samenvatting, '5 taken · 1 mijlpaal · 2027 · 3 waarschuwingen');
+  assert.deepEqual(m.rijen.map(function (r) { return [r.links, r.breedte]; }), K.maakModel(K.ontleed(VOLGT.replace(/ \| [A-Za-z ]* \|\n/g, ' | |\n'), 'x.md'), { weergave: 'maanden', vandaag: BUITEN }).rijen.map(function (r) { return [r.links, r.breedte]; }), 'de balken staan waar ze zonder voorgangers ook staan');
+  // de grenzen: direct erna is goed; een mijlpaal mag in de maand vallen waarin haar voorganger eindigt, en een taak mag
+  // beginnen in de maand van de mijlpaal waar ze na komt
+  const geval = function (a, b) {
+    const t = '| Taak | Begin | Einde | Na |\n|---|---|---|---|\n| A | ' + a + ' | |\n| B | ' + b + ' | A |\n';
+    const x = K.maakModel(K.ontleed(t, 'x.md'), { weergave: null, vandaag: BUITEN });
+    return x.rijen[1].waarschuwing + '/' + x.waarschuwingen + '/' + (/ · 1 waarschuwing$/.test(x.samenvatting));
+  };
+  assert.equal(geval('2027-01 | 2027-03', '2027-04 | 2027-05'), '/0/false');
+  assert.equal(geval('2027-01 | 2027-03', '2027-03 | 2027-05'), 'Begint voordat ‘A’ klaar is./1/true');
+  assert.equal(geval('2027-01 | 2027-Q1', '2027-Q1 | 2027-Q2'), 'Begint voordat ‘A’ klaar is./1/true');
+  assert.equal(geval('2027-01 | 2027-03', '2027-03 | '), '/0/false');
+  assert.equal(geval('2027-01 | 2027-03', '2027-02 | '), 'Valt voordat ‘A’ klaar is./1/true');
+  assert.equal(geval('2027-03 | ', '2027-03 | 2027-05'), '/0/false');
+  assert.equal(geval('2027-03 | ', '2027-02 | 2027-05'), 'Begint voor de mijlpaal ‘A’./1/true');
+  assert.equal(geval('2027-03 | ', '2027-02 | '), 'Valt voor de mijlpaal ‘A’./1/true');
+  // een taak die niet te plaatsen is, geeft geen waarschuwing over de volgorde; naar zichzelf wijzen is 'niet gevonden'
+  assert.equal(geval('x | y', '2027-02 | 2027-03'), '/0/false');
+  const zelf = K.maakModel(K.ontleed('| Taak | Begin | Einde | Na |\n|---|---|---|---|\n| A | 2027-01 | 2027-02 | A |\n', 'x.md'), { weergave: null, vandaag: BUITEN });
+  assert.deepEqual([zelf.rijen[0].voor, zelf.rijen[0].waarschuwing, zelf.rijen[0].lijnen], [null, 'De voorganger ‘A’ is niet gevonden.', []]);
+  // twee taken met dezelfde naam: de eerste andere taak met die naam telt
+  const twee = K.maakModel(K.ontleed('| Taak | Begin | Einde | Na |\n|---|---|---|---|\n| A | 2027-01 | 2027-02 | A |\n| A | 2027-05 | 2027-06 | A |\n', 'x.md'), { weergave: null, vandaag: BUITEN });
+  assert.deepEqual(twee.rijen.map(function (r) { return r.voor; }), [1, 0]);
+});
+
+test('voorgangers: de lijn per rij in stukken; recht, terug of van boven in de balk', function () {
+  const m = K.maakModel(K.ontleed(VOLGT, 'x.md'), { weergave: 'maanden', vandaag: BUITEN });
+  assert.deepEqual(m.rijen.map(function (r) { return r.plaats; }), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(m.rijen.map(soorten), [
+    ['stomp', 'onder'],                               // Ontwerp: de lijn vertrekt naar beneden
+    ['boven', 'recht', 'stomp!', 'onder!'],           // Bouw begint later: een knik naar rechts; en vertrekt naar Testen
+    ['in-boven!', 'stomp', 'onder'],                  // Testen begint voordat Bouw klaar is: van boven in de balk, rood
+    ['boven', 'terug', 'stomp!', 'onder!'],           // Live (mijlpaal) ligt voor het einde van Testen: terug naar links
+    ['door!'],                                        // Nazorg: de lijn van Live naar Vooraf loopt erdoor
+    ['boven!', 'terug!']
+  ]);
+  // x is het einde van de voorganger in procenten (bij een mijlpaal haar midden, en dan verder van de ruit af)
+  assert.deepEqual(m.rijen[1].lijnen[1], { soort: 'recht', x: 25, dx: 6, tot: 33.3333, mijlpaal: false, fout: false });
+  assert.deepEqual(m.rijen[3].lijnen[1], { soort: 'terug', x: 58.3334, dx: 6, tot: 54.1667, mijlpaal: true, fout: false });
+  assert.deepEqual(m.rijen[5].lijnen[1], { soort: 'terug', x: 54.1667, dx: 14, tot: 16.6666, mijlpaal: false, fout: true });
+  // de opvolger staat boven haar voorganger: dezelfde stukken, omgekeerd
+  const om = K.maakModel(K.ontleed('| Taak | Begin | Einde | Na |\n|---|---|---|---|\n| B | 2027-03 | 2027-04 | A |\n| Tussen | 2027-01 | 2027-12 | |\n| A | 2027-01 | 2027-03 | |\n| C | 2027-06 | 2027-07 | A |\n', 'x.md'), { weergave: null, vandaag: BUITEN });
+  assert.deepEqual(om.rijen.map(soorten), [['in-onder!'], ['door!'], ['stomp!', 'boven!', 'stomp', 'onder'], ['boven', 'recht']]);
+  const h = K.tekenTijdlijn(m);
+  assert.equal((h.match(/class="tl-lijn /g) || []).length, 16);
+  assert.match(h, /<div class="tl-spoor"><i class="tl-lijn tl-stomp" style="left:calc\(25% - 2px\)"><\/i><i class="tl-lijn tl-onder" style="left:calc\(25% \+ 6px\)"><\/i><div class="tl-balk /);
+  assert.match(h, /<i class="tl-lijn tl-recht" style="left:calc\(25% \+ 6px\);right:calc\(66\.6667% - 2px\)"><\/i>/);
+  assert.match(h, /<i class="tl-lijn tl-in-boven fout" style="left:calc\(50% \+ 6px\)"><\/i>/);
+  assert.match(h, /<i class="tl-lijn tl-terug" style="left:calc\(54\.1667% \+ 10px\);right:calc\(41\.6666% - 6px\)"><\/i>/);
+  assert.match(h, /<i class="tl-lijn tl-stomp fout" style="left:calc\(54\.1667% \+ 6px\)"><\/i><i class="tl-lijn tl-onder fout" style="left:calc\(54\.1667% \+ 14px\)"><\/i><div class="tl-ruit /);
+  assert.match(h, /<i class="tl-lijn tl-terug fout" style="left:calc\(16\.6666% - 2px\);right:calc\(45\.8333% - 14px\)"><\/i>/);
+});
+
+test('voorgangers met fasen: de lijn loopt door de kop van een fase, en is er niet als een van beide is ingeklapt', function () {
+  const tekst = '# Plan\n\n' + KOP7.replace('| Fase |', '| Fase | Na |').replace(/\| --- \|\n$/, '| --- | --- |\n') +
+    '| Zoeken | 2027-01 | 2027-02 | klaar | | | Een | |\n| Bouwen | 2027-04 | 2027-09 | bezig | | | Twee | Zoeken |\n| Los | 2027-03 | 2027-03 | | | | | Bouwen |\n| Contract | 2027-03 | | | | | Een | Zoeken |\n';
+  const p = K.ontleed(tekst, 'x.md'), open = K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN });
+  // op het scherm: kop Een, Zoeken, Contract, kop Twee, Bouwen, kop Zonder fase, Los
+  assert.deepEqual(open.fasen.map(function (f) { return f.plaats; }), [0, 3, 5]);
+  assert.deepEqual(open.rijen.map(function (r) { return r.plaats; }), [1, 4, 6, 2]);
+  assert.deepEqual(open.rijen.map(soorten), [['stomp', 'onder', 'stomp', 'onder'], ['boven', 'recht', 'stomp!', 'onder!'], ['boven!', 'terug!'], ['door', 'boven', 'recht']]);
+  assert.deepEqual(open.fasen.map(soorten), [[], ['door'], ['door!']]);
+  const h = K.tekenTijdlijn(open);
+  assert.match(h, /<div class="tl-rij tl-fase">(?:(?!tl-rij).)*data-fase="Twee"(?:(?!tl-rij).)*<div class="tl-spoor"><i class="tl-lijn tl-door" style="left:calc\(16\.6667% \+ 6px\)"><\/i><div class="tl-fasebalk"/);
+  // fase Twee dicht: Bouwen is niet te zien, dus geen lijn van Zoeken naar Bouwen en geen van Bouwen naar Los; de
+  // waarschuwing van Los blijft
+  const dicht = K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN, dicht: ['Twee'] });
+  assert.deepEqual(dicht.rijen.map(function (r) { return r.plaats; }), [1, -1, 5, 2]);
+  assert.deepEqual(dicht.rijen.map(soorten), [['stomp', 'onder'], [], [], ['boven', 'recht']]);
+  assert.deepEqual(dicht.fasen.map(soorten), [[], [], []]);
+  assert.equal(dicht.rijen[2].waarschuwing, 'Begint voordat ‘Bouwen’ klaar is.');
+  assert.equal(dicht.waarschuwingen, 1);
+});
+
+test('voorgangers: het uitroepteken en de uitleg bij de taak, en de keuze in het taakvenster', function () {
+  const p = K.ontleed(VOLGT, 'x.md'), h = K.tekenTijdlijn(K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN }));
+  assert.equal((h.match(/class="tl-let"/g) || []).length, 3);
+  assert.match(h, /<span class="tl-meta"><span class="status status-gepland">Gepland<\/span><span class="tl-let" role="img" aria-label="Let op: Begint voordat ‘Bouw’ klaar is\." title="Begint voordat ‘Bouw’ klaar is\.">!<\/span><span class="tl-wanneer">jun – jul 2027<\/span><\/span>/);
+  assert.match(h, /title="Testen\njun – jul 2027\nGepland\nNa: Bouw\nLet op: Begint voordat ‘Bouw’ klaar is\."><span>/);
+  assert.match(h, /title="Bouw\nmei – jun 2027\nGepland\nNa: Ontwerp"><span>/);
+  // de keuze: elke andere taak, en een voorganger die niet (meer) bestaat blijft staan
+  assert.equal(K.tekenNaKeuze(p, 1, 'Ontwerp'), '<option value="">Geen</option><option value="Ontwerp">Ontwerp</option><option value="Testen">Testen</option><option value="Live">Live</option><option value="Nazorg">Nazorg</option><option value="Vooraf">Vooraf</option>');
+  assert.match(K.tekenNaKeuze(p, 4, 'Bestaat niet'), /<option value="Vooraf">Vooraf<\/option><option value="Bestaat niet">Bestaat niet \(niet gevonden\)<\/option>$/);
+  assert.equal((K.tekenNaKeuze(p, null, '').match(/<option /g) || []).length, 7);
+  assert.equal(K.tekenNaKeuze(K.ontleed('# Leeg\n', 'x.md'), null, ''), '<option value="">Geen</option>');
+  // tekst van de gebruiker is ontsnapt, in de keuze en in de waarschuwing; een lange naam wordt in de waarschuwing afgekapt
+  const vuil = '<img src=x onerror="alert(1)">&"', lang = 'x'.repeat(60);
+  const t = '| Taak | Begin | Einde | Na |\n|---|---|---|---|\n| ' + vuil + ' | 2027-01 | 2027-03 | ' + lang + ' |\n| B | 2027-02 | 2027-03 | ' + vuil + ' |\n';
+  const q = K.ontleed(t, 'x.md'), hv = K.tekenTijdlijn(K.maakModel(q, { weergave: null, vandaag: BUITEN })) + K.tekenNaKeuze(q, 1, vuil + '2');
+  assert.ok(!/<img/.test(hv));
+  assert.ok(hv.indexOf('title="Begint voordat ‘&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&amp;&quot;’ klaar is."') >= 0);
+  assert.ok(hv.indexOf('<option value="&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&amp;&quot;2">&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&amp;&quot;2 (niet gevonden)</option>') >= 0);
+  assert.ok(hv.indexOf('De voorganger ‘' + 'x'.repeat(40) + '…’ is niet gevonden.') >= 0);
+});
+
 test('opslagStand: in een map Opslaan als er iets is gewijzigd, zonder map altijd Downloaden', function () {
   assert.deepEqual(K.opslagStand(false, false), { knop: 'Opslaan', kan: false, weg: false, info: '', nog: 'Nog niet opgeslagen.', pas: 'Het bestand verandert pas als je opslaat.' });
   assert.deepEqual(K.opslagStand(false, true), { knop: 'Opslaan', kan: true, weg: true, info: ' · niet opgeslagen', nog: 'Nog niet opgeslagen.', pas: 'Het bestand verandert pas als je opslaat.' });
@@ -585,6 +725,16 @@ test('grote invoer: 10.000 taken ontleden, wijzigen en tekenen blijft snel', fun
   binnen(3000, 'maakModel en tekenTijdlijn met fasen', function () { return K.tekenTijdlijn(K.maakModel(K.ontleed(metFasen, 'groot.md'), { weergave: 'maanden', vandaag: BUITEN })); });
   const h = binnen(3000, 'maakModel en tekenTijdlijn', function () { return K.tekenTijdlijn(K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN })); });
   assert.equal((h.match(/class="tl-rij"/g) || []).length, 10000);
+  // voorgangers: elke taak na de vorige (10.000 korte lijnen), en elke taak na de eerste (lange lijnen: daar is een grens,
+  // anders zouden het 50 miljoen stukken zijn)
+  const metNa = function (f) { return tekst.replace('| Toelichting |\n| --- |', '| Toelichting | Na |\n| --- | --- |').replace(/ Toelichting (\d+) \|\n/g, function (x, i) { return ' Toelichting ' + i + ' | ' + f(+i) + ' |\n'; }); };
+  const keten = binnen(3000, 'voorgangers: een keten', function () { return K.tekenTijdlijn(K.maakModel(K.ontleed(metNa(function (i) { return i ? 'Taak ' + (i - 1) : ''; }), 'groot.md'), { weergave: 'maanden', vandaag: BUITEN })); });
+  assert.equal((keten.match(/tl-stomp/g) || []).length, 9999);
+  const ster = binnen(3000, 'voorgangers: alles na de eerste taak', function () { return K.maakModel(K.ontleed(metNa(function (i) { return i ? 'Taak 0' : ''; }), 'groot.md'), { weergave: 'maanden', vandaag: BUITEN }); });
+  const door = ster.rijen.reduce(function (n, r) { return n + r.lijnen.filter(function (l) { return l.soort === 'door'; }).length; }, 0);
+  assert.ok(door > 4000 && door <= 5000, 'de lijnen kruisen samen hooguit 5000 rijen: ' + door);
+  assert.equal(ster.rijen.filter(function (r) { return r.voor === 0; }).length, 9999, 'de voorganger zelf is bij elke taak bekend');
+  binnen(1000, 'bewaarTaak', function () { return K.bewaarTaak(metNa(function (i) { return i ? 'Taak 0' : ''; }), 0, TAAK); });
 });
 
 test('rare invoer: regels van 10.000 tekens lopen niet vast', function () {

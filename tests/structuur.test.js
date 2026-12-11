@@ -238,6 +238,12 @@ test('de hulp staat in de pagina, in de je-vorm, en noemt elke knop', function (
 });
 
 /* ---- CSS ---- */
+// de soorten stukken waaruit de kern een lijn van voorganger naar opvolger opbouwt (stuk('…') in maakModel)
+function lijnSoorten() {
+  const uit = [];
+  alle(/stuk\(([^()]*)\)/g, deel('tijdlijn-kern')).forEach(function (argumenten) { alle(/'([a-z-]+)'/g, argumenten).forEach(function (x) { uit.push(x); }); });
+  return uniek(uit);
+}
 // de regels van de stijl, per omgeving (buiten of binnen een @media): [{ omgeving, selector, inhoud }]
 function cssRegels() {
   const tekst = CSS.replace(/\/\*[\s\S]*?\*\//g, ''), uit = [];
@@ -295,10 +301,14 @@ test('CSS: elke variabele die wordt gebruikt bestaat, en elke variabele wordt ge
 test('CSS: elke klasse in de stijl komt voor in de pagina, en omgekeerd', function () {
   const inStijl = uniek(alle(/\.([a-z][\w-]*)/g, cssRegels().map(function (r) { return r.selector; }).join(' ')));
   const inPagina = uniek(alle(/class="([^"]*)"/g, OPMAAK).concat(alle(/class="([^"']*)["']/g, CODE)).join(' ').split(/\s+/).filter(Boolean)
-    .concat(['fout', 'actief', 'onleesbaar', 'nu', 'met-vandaag', 'primair', 'gevaar', 'status-gepland', 'status-bezig', 'status-klaar'].filter(function (k) { return CODE.indexOf(k) >= 0; })));
+    .concat(['fout', 'actief', 'onleesbaar', 'nu', 'met-vandaag', 'primair', 'gevaar', 'status-gepland', 'status-bezig', 'status-klaar'].filter(function (k) { return CODE.indexOf(k) >= 0; }))
+    .concat(lijnSoorten().map(function (x) { return 'tl-' + x; })));
   assert.deepEqual(inStijl.filter(function (k) { return inPagina.indexOf(k) < 0; }), [], 'klasse in de stijl die de pagina niet gebruikt');
   // 'status-' is het begin van een samengestelde naam ('status-' + status): elke status moet zijn eigen klasse hebben
-  const zonderStijl = ['release', 'nieuw', 'herstel', 'versie', 'datum', 'projectkop-tekst', 'status-'];
+  // en 'tl-' is het begin van de klasse van een stuk lijn ('tl-' + soort): elke soort heeft haar eigen klasse
+  const zonderStijl = ['release', 'nieuw', 'herstel', 'versie', 'datum', 'projectkop-tekst', 'status-', 'tl-'];
+  assert.deepEqual(lijnSoorten(), ['boven', 'door', 'in-boven', 'in-onder', 'onder', 'recht', 'stomp', 'terug']);
+  lijnSoorten().forEach(function (x) { assert.ok(inStijl.indexOf('tl-' + x) >= 0, 'het stuk lijn ' + x + ' heeft een klasse in de stijl'); });
   assert.deepEqual(inPagina.filter(function (k) { return inStijl.indexOf(k) < 0 && zonderStijl.indexOf(k) < 0; }), [], 'klasse in de pagina zonder stijl');
   const statussen = alle(/'([a-z]+)'/g, /const STATUSSEN = \[([^\]]+)\]/.exec(CODE)[1]);
   assert.deepEqual(statussen, ['gepland', 'bezig', 'klaar']);

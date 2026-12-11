@@ -29,18 +29,19 @@ const PROJECT = [
 const ANDERS = '﻿# Andere volgorde\r\n\r\n| Prio | Einde | Taak | Begin |\r\n|:--|--:|:-:|---|\r\n| 1 | 2027-06 | Een | 2027-04 | extra |\r\n| 2 | 2027-Q4 | Twee | 2027-Q3\r\n\r\nslot\r\n';
 const ZONDER = '# Zonder tabel\n\nAlleen tekst.';
 // alles wat er na v3 bij is gekomen: mijlpalen (v4: een begin en een leeg einde) en fasen (v5: de kolom Fase; de taken van
-// een fase hoeven in het bestand niet bij elkaar te staan)
+// een fase hoeven in het bestand niet bij elkaar te staan) en voorgangers (v7: de kolom Na; goed, te vroeg, voor een
+// mijlpaal, en een voorganger die niet bestaat)
 const UITGEBREID = [
   '# Kantoor verhuizen', '',
-  '| Taak | Begin | Einde | Status | Eigenaar | Toelichting | Fase |',
-  '| --- | --- | --- | --- | --- | --- | --- |',
-  '| Locatie kiezen | 2026-09 | 2026-11 | klaar | Anna | | Voorbereiding |',
-  '| Besluit directie | 2026-12 | | klaar | Anna | Een mijlpaal in een maand | Voorbereiding |',
-  '| Verbouwing | 2027-Q1 | 2027-Q2 | bezig | Dirk | | Uitvoering <b> |',
-  '| Communicatie | 2026-10 | 2027-09 | bezig | Emre | Zonder fase | |',
-  '| Oplevering | 2027-Q3 |  | gepland | | Een mijlpaal in een kwartaal | Uitvoering <b> |',
-  '| Huurcontract | 2026-11 | 2027-01 | bezig | Bram | Staat los van de andere taken van haar fase | Voorbereiding |',
-  '| Zonder begin | | | gepland | | Geen begin en geen einde | Uitvoering <b> |',
+  '| Taak | Begin | Einde | Status | Eigenaar | Toelichting | Fase | Na |',
+  '| --- | --- | --- | --- | --- | --- | --- | --- |',
+  '| Locatie kiezen | 2026-09 | 2026-11 | klaar | Anna | | Voorbereiding | |',
+  '| Besluit directie | 2026-12 | | klaar | Anna | Een mijlpaal in een maand | Voorbereiding | Locatie kiezen |',
+  '| Verbouwing | 2027-Q1 | 2027-Q2 | bezig | Dirk | | Uitvoering <b> | Huurcontract |',
+  '| Communicatie | 2026-10 | 2027-09 | bezig | Emre | Zonder fase | | |',
+  '| Oplevering | 2027-Q3 |  | gepland | | Een mijlpaal in een kwartaal | Uitvoering <b> | Verbouwing |',
+  '| Huurcontract | 2026-11 | 2027-01 | bezig | Bram | Staat los van de andere taken van haar fase | Voorbereiding | Besluit directie |',
+  '| Zonder begin | | | gepland | | Geen begin en geen einde | Uitvoering <b> | Bestaat niet <i> |',
   ''
 ].join('\n');
 const MIJLPAAL = { naam: 'Sleuteloverdracht', begin: '2027-10', einde: '', status: 'gepland', eigenaar: 'Anna', toelichting: '' };
@@ -64,7 +65,7 @@ async function bereken() {
     uitgebreid: (function () {
       const u = K.ontleed(UITGEBREID, 'kantoor.md'), um = K.maakModel(u, { weergave: 'maanden', vandaag: VANDAAG }), uk = K.maakModel(u, { weergave: 'kwartalen', vandaag: VANDAAG });
       const dicht = K.maakModel(u, { weergave: 'kwartalen', vandaag: VANDAAG, dicht: ['Voorbereiding', '', 'bestaat niet'] });
-      return { ontleed: u, maanden: um, kwartalen: uk, htmlMaanden: K.tekenTijdlijn(um), htmlKwartalen: K.tekenTijdlijn(uk), fasen: K.faseNamen(u), fasenDicht: dicht.fasen, htmlDicht: K.tekenTijdlijn(dicht), faseKeuze: K.tekenFaseKeuze(K.faseNamen(u)) };
+      return { ontleed: u, maanden: um, kwartalen: uk, htmlMaanden: K.tekenTijdlijn(um), htmlKwartalen: K.tekenTijdlijn(uk), fasen: K.faseNamen(u), fasenDicht: dicht.fasen, htmlDicht: K.tekenTijdlijn(dicht), faseKeuze: K.tekenFaseKeuze(K.faseNamen(u)), naKeuze: [K.tekenNaKeuze(u, null, ''), K.tekenNaKeuze(u, 2, 'Huurcontract'), K.tekenNaKeuze(u, 6, 'Bestaat niet <i>')] };
     })(),
     projecten: K.tekenProjecten([{ naam: 'website.md', titel: 'Website vernieuwen', gewijzigd: true, leesfout: false }, { naam: 'stuk.md', titel: 'stuk.md', gewijzigd: false, leesfout: true }], 'website.md')
   };
@@ -109,6 +110,16 @@ async function bereken() {
   bewerkingen['uitgebreid: fase Uitvoering omhoog'] = K.verplaatsFase(UITGEBREID, 'Uitvoering <b>', -1);
   bewerkingen['uitgebreid: zonder fase omhoog'] = K.verplaatsFase(UITGEBREID, '', -1);
   bewerkingen['uitgebreid: fase Voorbereiding omlaag'] = K.verplaatsFase(UITGEBREID, 'Voorbereiding', 1);
+
+  // voorgangers: een voorganger kiezen (de kolom Na komt erbij als ze er niet is), weghalen, en een taak hernoemen
+  const MET_NA = Object.assign({}, TAAK, { na: 'Ontwerp' });
+  bewerkingen['project: taak 1 krijgt een voorganger'] = K.bewaarTaak(PROJECT, 1, MET_NA);
+  bewerkingen['anders: taak 1 krijgt een voorganger'] = K.bewaarTaak(ANDERS, 1, Object.assign({}, TAAK, { na: 'Een' }));
+  bewerkingen['zonder: toevoegen met een voorganger'] = K.bewaarTaak(ZONDER, null, MET_NA);
+  bewerkingen['uitgebreid: toevoegen met een fase en een voorganger'] = K.bewaarTaak(UITGEBREID, null, Object.assign({}, MET_FASE, { na: 'Oplevering' }));
+  bewerkingen['uitgebreid: taak 0 hernoemen, de kolom Na volgt'] = K.bewaarTaak(UITGEBREID, 0, Object.assign({}, TAAK, { naam: 'Pand | kiezen', fase: 'Voorbereiding' }));
+  bewerkingen['uitgebreid: taak 5 hernoemen en haar voorganger houden'] = K.bewaarTaak(UITGEBREID, 5, Object.assign({}, TAAK, { fase: 'Voorbereiding', na: 'Besluit directie' }));
+  bewerkingen['uitgebreid: taak 2 zonder voorganger'] = K.bewaarTaak(UITGEBREID, 2, Object.assign({}, TAAK, { naam: 'Verbouwing', fase: 'Uitvoering <b>', na: '' }));
 
   const k = kernMetMap({}, {});
   const reeks = k.gewoon(await nepReeks(k.ctx.__maakNepMap, k.TIMELINE, k.ctx));

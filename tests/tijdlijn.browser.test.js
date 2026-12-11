@@ -1064,3 +1064,206 @@ test('de volgorde op een scherm zonder aanwijzer (telefoon): de knop Volgorde ze
     assert.deepEqual((await p.evalJs(PIJLEN)).map(function (x) { return x.tekst[1] - x.tekst[0]; }).sort(), zonder.slice().sort(), 'de namen zijn weer zo breed als eerst');
   }, 400, 800);
 });
+
+/* ---- voorgangers (v7): de kolom Na, een lijn van voorganger naar opvolger, en een waarschuwing ---- */
+const VOLGT = '# Website\n\n| Taak | Begin | Einde | Status | Na |\n| --- | --- | --- | --- | --- |\n| Ontwerp | 2027-01 | 2027-03 | klaar | |\n| Bouw | 2027-05 | 2027-06 | bezig | Ontwerp |\n| Testen | 2027-06 | 2027-07 | gepland | Bouw |\n| Live | 2027-07 | | gepland | Testen |\n| Nazorg | 2027-08 | 2027-09 | gepland | Bestaat niet |\n| Vooraf | 2027-02 | 2027-02 | gepland | Live |\n';
+// per rij: de balk of de ruit, de stukken lijn (soort, vak, kleur) en het uitroepteken
+const LIJNEN = `(function () {
+  const r = function (e) { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; };
+  return Array.from(document.querySelectorAll('.tl-rij')).map(function (rij) {
+    const spoor = rij.querySelector('.tl-spoor'), vorm = rij.querySelector('.tl-balk, .tl-ruit'), teken = rij.querySelector('.tl-let'), knop = rij.querySelector('.tl-taak, .tl-fasenaam');
+    return {
+      naam: knop.textContent, spoor: r(spoor), vorm: vorm ? r(vorm) : null, ruit: !!vorm && vorm.classList.contains('tl-ruit'),
+      teken: teken ? { tekst: teken.textContent, titel: teken.title, label: teken.getAttribute('aria-label'), vak: r(teken), grond: getComputedStyle(teken).backgroundColor, druk: getComputedStyle(teken).printColorAdjust } : null,
+      naamVak: r(rij.querySelector('.tl-naam')),
+      lijnen: Array.from(rij.querySelectorAll('.tl-lijn')).map(function (l) {
+        const s = getComputedStyle(l), soort = Array.from(l.classList).filter(function (k) { return k !== 'tl-lijn' && k !== 'fout'; })[0].slice(3);
+        return { soort: soort, fout: l.classList.contains('fout'), vak: r(l), kleur: s.color, weer: s.display, raak: s.pointerEvents, punt: /^(in-|recht|terug)/.test(soort) ? parseFloat(getComputedStyle(l, '::after').borderTopWidth) + parseFloat(getComputedStyle(l, '::after').borderBottomWidth) : 0 };
+      })
+    };
+  });
+})()`;
+const bij = function (a, b, ruimte, uitleg) { assert.ok(Math.abs(a - b) <= (ruimte === undefined ? 1 : ruimte), uitleg + ': ' + a + ' tegenover ' + b); };
+const stuk = function (rij, soort, nr) { const x = rij.lijnen.filter(function (l) { return l.soort === soort; })[nr || 0]; assert.ok(x, rij.naam + ' heeft een stuk ' + soort); return x; };
+// de lijnen van VOLGT nameten: elk stuk sluit aan op het volgende, van de voorganger tot de opvolger
+function meetLijnen(m, waar) {
+  const [ontwerp, bouw, testen, live, nazorg, vooraf] = m;
+  assert.deepEqual(m.map(function (x) { return x.lijnen.map(function (l) { return l.soort + (l.fout ? '!' : ''); }); }),
+    [['stomp', 'onder'], ['boven', 'recht', 'stomp!', 'onder!'], ['in-boven!', 'stomp', 'onder'], ['boven', 'terug', 'stomp!', 'onder!'], ['door!'], ['boven!', 'terug!']], waar);
+  const hart = function (rij) { return (rij.spoor[2] + rij.spoor[3]) / 2; };
+  // Ontwerp naar Bouw: een stukje uit het einde van de balk, omlaag, en met een knik naar het begin van Bouw
+  let s = stuk(ontwerp, 'stomp'), o = stuk(ontwerp, 'onder'), b = stuk(bouw, 'boven'), k = stuk(bouw, 'recht');
+  bij(s.vak[0], ontwerp.vorm[1], 1, waar + ': de lijn begint aan het einde van de balk van Ontwerp');
+  bij(s.vak[1], o.vak[0], 1.5, waar + ': het stukje uit de balk raakt de lijn omlaag');
+  bij((s.vak[2] + s.vak[3]) / 2, hart(ontwerp), 1, waar + ': op het midden van de rij');
+  bij(o.vak[2], hart(ontwerp), 1, waar + ': omlaag vanaf het midden van de rij');
+  bij(o.vak[3], b.vak[2], 0.6, waar + ': de lijn loopt zonder gat door naar de rij eronder');
+  bij(o.vak[0], b.vak[0], 0.1, waar + ': recht onder elkaar');
+  bij(b.vak[3], hart(bouw), 1, waar + ': tot het midden van de rij van Bouw');
+  bij(k.vak[0], b.vak[0], 0.1, waar + ': de knik begint bij de lijn');
+  bij(k.vak[1], bouw.vorm[0], 1, waar + ': en eindigt bij het begin van de balk van Bouw');
+  bij((k.vak[2] + k.vak[3]) / 2, hart(bouw), 1, waar + ': de knik ligt op het midden van de rij');
+  assert.ok(k.vak[1] - k.vak[0] > 20, waar + ': de knik is te zien');
+  // Bouw naar Testen: Testen begint voordat Bouw klaar is, dus de lijn komt van boven in de balk, met de punt op de rand
+  const i = stuk(testen, 'in-boven');
+  assert.ok(i.vak[0] > testen.vorm[0] && i.vak[0] < testen.vorm[1], waar + ': de lijn komt binnen de balk van Testen aan');
+  bij(i.vak[0], stuk(bouw, 'onder').vak[0], 0.1, waar + ': recht onder het einde van Bouw');
+  bij(i.vak[2], testen.spoor[2], 0.6, waar + ': vanaf de bovenkant van de rij');
+  bij(i.vak[3] + 5, testen.vorm[2], 1.5, waar + ': de punt van de pijl raakt de bovenkant van de balk');
+  // Testen naar Live: de mijlpaal ligt links van het einde van Testen, de pijl loopt terug tot de punt van de ruit
+  const t = stuk(live, 'terug');
+  bij(t.vak[1], stuk(live, 'boven').vak[0], 1.5, waar + ': terug vanaf de lijn');
+  assert.ok(t.vak[0] >= live.vorm[1] - 4 && t.vak[0] <= live.vorm[1] + 3, waar + ': tot de punt van de ruit: ' + t.vak[0] + ' bij ' + live.vorm[1]);
+  // Live naar Vooraf: vanaf de ruit, door de rij van Nazorg heen, en terug naar het einde van Vooraf
+  s = stuk(live, 'stomp'); o = stuk(live, 'onder');
+  assert.ok(s.vak[0] >= (live.vorm[0] + live.vorm[1]) / 2 && s.vak[0] <= live.vorm[1], waar + ': het stukje begint in de ruit');
+  const d = stuk(nazorg, 'door');
+  bij(d.vak[0], o.vak[0], 0.1, waar + ': door de rij ertussen, recht eronder');
+  bij(d.vak[2], o.vak[3], 0.6, waar + ': sluit aan op de rij erboven');
+  bij(d.vak[3], stuk(vooraf, 'boven').vak[2], 0.6, waar + ': en op de rij eronder');
+  bij(stuk(vooraf, 'terug').vak[0], vooraf.vorm[1], 1, waar + ': de pijl eindigt aan het einde van de balk van Vooraf');
+  bij(stuk(vooraf, 'terug').vak[1], d.vak[0], 1.5, waar + ': en begint bij de lijn');
+  m.forEach(function (rij) { rij.lijnen.forEach(function (l) {
+    assert.equal(l.weer, 'block', waar + ': elk stuk is te zien');
+    assert.equal(l.raak, 'none', waar + ': een lijn vangt geen klik weg');
+    assert.equal(l.punt > 0, /^(in-|recht|terug)/.test(l.soort), waar + ': een punt waar de lijn aankomt');
+    assert.ok(l.vak[0] >= rij.spoor[0] - 3 && l.vak[1] <= rij.spoor[1] + 15, waar + ': binnen het spoor');
+  }); });
+}
+
+test('voorgangers: een lijn met een pijl van de voorganger naar de taak; rood met een uitroepteken als de taak te vroeg begint', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': VOLGT }, async function (p) {
+    assert.equal(await tekst(p, '#project-info'), '5 taken · 1 mijlpaal · 2027 · 3 waarschuwingen');
+    for (const weergave of ['maanden', 'kwartalen']) {
+      await klik(p, '#weergave-' + weergave);
+      for (const stijl of ['standaard', 'compact']) {
+        await kiesStijl(p, stijl);
+        meetLijnen(await p.evalJs(LIJNEN), weergave + ', ' + stijl);
+      }
+    }
+    await kiesStijl(p, 'standaard');
+    const m = await p.evalJs(LIJNEN);
+    // de kleuren: grijs als het klopt, rood als de taak te vroeg begint; het uitroepteken is rood met de uitleg erbij
+    const rood = await p.evalJs("getComputedStyle(document.getElementById('taak-verwijder')).backgroundColor");
+    assert.equal(rood, 'rgb(179, 38, 30)');
+    m.forEach(function (rij) { rij.lijnen.forEach(function (l) { assert.equal(l.kleur === rood, l.fout, rij.naam + ': ' + l.soort); }); });
+    assert.deepEqual(m.map(function (x) { return x.teken ? x.teken.tekst + x.teken.titel : ''; }), ['', '', '!Begint voordat ‘Bouw’ klaar is.', '', '!De voorganger ‘Bestaat niet’ is niet gevonden.', '!Begint voor de mijlpaal ‘Live’.']);
+    m.filter(function (x) { return x.teken; }).forEach(function (x) {
+      assert.equal(x.teken.grond, rood);
+      assert.equal(x.teken.label, 'Let op: ' + x.teken.titel);
+      assert.ok(x.teken.vak[0] >= x.naamVak[0] && x.teken.vak[1] <= x.naamVak[1] && x.teken.vak[1] - x.teken.vak[0] >= 14, x.naam + ': het uitroepteken past in het vak met de naam');
+    });
+    // de uitleg van de balk noemt de voorganger en de waarschuwing
+    assert.equal(await p.evalJs("document.querySelector('.tl-balk[data-nr=\"2\"]').title"), 'Testen\njun – jul 2027\nGepland\nNa: Bouw\nLet op: Begint voordat ‘Bouw’ klaar is.');
+    // een klik op de plek van een lijn gaat naar wat eronder ligt, en een klik op de balk opent nog steeds de taak
+    const lijn = stuk(m[4], 'door');
+    assert.equal(await p.evalJs('document.elementFromPoint(' + ((lijn.vak[0] + lijn.vak[1]) / 2) + ', ' + ((lijn.vak[2] + lijn.vak[3]) / 2) + ').className'), 'tl-spoor');
+    await klik(p, '.tl-balk[data-nr="2"]');
+    assert.equal(await p.evalJs("document.getElementById('taak-naam').value + '<' + document.getElementById('taak-na').value"), 'Testen<Bouw');
+    await klik(p, '#taakvenster [data-act="venster-sluit"]');
+    // op papier: dezelfde lijnen, in beide stijlen; donker: de lijn heeft de donkere kleuren
+    await p.cdp('Emulation.setEmulatedMedia', { media: 'print' });
+    for (const stijl of ['standaard', 'compact']) {
+      await kiesStijl(p, stijl);
+      const papier = await p.evalJs(LIJNEN);
+      meetLijnen(papier, 'op papier, ' + stijl);
+      assert.deepEqual(papier.filter(function (x) { return x.teken; }).map(function (x) { return x.teken.druk + ' ' + x.teken.grond; }), ['exact ' + rood, 'exact ' + rood, 'exact ' + rood], 'het uitroepteken is ook op papier rood');
+    }
+    await p.cdp('Emulation.setEmulatedMedia', { media: '' });
+    assert.deepEqual(await p.evalJs('window.__geschreven'), [], 'kijken schrijft niets');
+  });
+  await metMap({ 'website.md': VOLGT }, async function (p) {
+    const m = await p.evalJs(LIJNEN), kleuren = Array.from(new Set(m.flatMap(function (x) { return x.lijnen.map(function (l) { return l.kleur + (l.fout ? '!' : ''); }); }))).sort();
+    assert.deepEqual(kleuren, ['rgb(154, 168, 184)', await p.evalJs("getComputedStyle(document.querySelector('.tl-let')).backgroundColor") + '!'].sort());
+    assert.notEqual(kleuren[1].slice(0, -1), 'rgb(179, 38, 30)', 'donker heeft een eigen rood');
+  }, 1280, 800, { donker: true });
+});
+
+test('voorgangers: kiezen in het taakvenster; de kolom Na komt erbij, volgt een nieuwe naam, en meldt een verwijderde voorganger', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE }, async function (p) {
+    assert.equal(await p.evalJs("document.querySelectorAll('.tl-lijn, .tl-let').length"), 0, 'zonder voorgangers geen lijnen');
+    await klik(p, '.tl-taak[data-nr="1"]');
+    assert.equal(await tekst(p, 'label[for="taak-na"]'), 'Komt na');
+    const keuze = function () { return p.evalJs("Array.from(document.getElementById('taak-na').options).map(function (o) { return o.value + '=' + o.textContent; }).join('|') + ' > ' + document.getElementById('taak-na').value"); };
+    assert.equal(await keuze(), '=Geen|Ontwerp=Ontwerp|Livegang=Livegang > ', 'elke andere taak, en nog geen voorganger');
+    // Bouw (Q1 – Q2 2027) komt na Ontwerp (tot en met januari 2027): dat is te vroeg, dus een waarschuwing
+    await vulTaak(p, { na: 'Ontwerp' });
+    await p.wachtTot("document.querySelectorAll('.tl-lijn').length > 0");
+    assert.equal(await melding(p), 'Taak gewijzigd. Nog niet opgeslagen.');
+    assert.equal(await tekst(p, '#project-info'), '3 taken · 2026 – 2027 · 1 waarschuwing · niet opgeslagen');
+    assert.equal(await p.evalJs("document.querySelector('.tl-rij[data-nr=\"1\"] .tl-let').title"), 'Begint voordat ‘Ontwerp’ klaar is.');
+    assert.equal(await p.evalJs("Array.from(document.querySelectorAll('.tl-lijn')).every(function (l) { return l.classList.contains('fout'); })"), true);
+    // de pagina verschuift niets: Bouw staat waar ze stond, en in de werkversie is alleen de kolom Na erbij gekomen
+    assert.equal(await bestand(p, 'website.md'), WEBSITE, 'het bestand verandert pas bij opslaan');
+    const verwacht = WEBSITE.replace('| Toelichting |\n| --- |', '| Toelichting | Na |\n| --- | --- |').replace('| Bouw | 2027-Q1 | 2027-Q2 | gepland | Bram | |', '| Bouw | 2027-Q1 | 2027-Q2 | gepland | Bram | | Ontwerp |');
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('knop-opslaan').disabled");
+    assert.equal(await bestand(p, 'website.md'), verwacht);
+    // de taak later laten beginnen lost het op: de lijn wordt grijs en het uitroepteken verdwijnt
+    await klik(p, '.tl-taak[data-nr="1"]');
+    assert.equal(await keuze(), '=Geen|Ontwerp=Ontwerp|Livegang=Livegang > Ontwerp');
+    await vulTaak(p, { 'begin-deel': '02', 'begin-jaar': '2027' });
+    await p.wachtTot("document.querySelectorAll('.tl-let').length === 0");
+    assert.equal(await p.evalJs("document.querySelectorAll('.tl-lijn').length > 0 && document.querySelectorAll('.tl-lijn.fout').length === 0"), true);
+    assert.equal(await tekst(p, '#project-info'), '3 taken · 2026 – 2027 · niet opgeslagen');
+    // Ontwerp krijgt een andere naam: de kolom Na van Bouw volgt
+    await klik(p, '.tl-taak[data-nr="0"]');
+    assert.equal(await keuze(), '=Geen|Bouw=Bouw|Livegang=Livegang > ');
+    await vulTaak(p, { naam: 'Ontwerp | definitief' });
+    await p.wachtTot("document.querySelector('.tl-taak[data-nr=\"0\"]').textContent === 'Ontwerp | definitief'");
+    assert.equal(await p.evalJs("document.querySelectorAll('.tl-let').length"), 0);
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('knop-opslaan').disabled");
+    const opgeslagen = await bestand(p, 'website.md');
+    assert.ok(opgeslagen.indexOf('| Ontwerp \\| definitief | 2026-10 | 2027-01 | bezig | Anna | Eerste schetsen | |\n| Bouw | 2027-02 | 2027-Q2 | gepland | Bram | | Ontwerp \\| definitief |\n| Livegang | 2027-07 | 2027-07 | klaar | | |\n') >= 0, opgeslagen);
+    await klik(p, '.tl-taak[data-nr="1"]');
+    assert.equal(await keuze(), '=Geen|Ontwerp | definitief=Ontwerp | definitief|Livegang=Livegang > Ontwerp | definitief');
+    await klik(p, '#taakvenster [data-act="venster-sluit"]');
+    // de voorganger verwijderen: Bouw meldt dat ze niet is gevonden, en het taakvenster laat de oude keuze zien
+    await klik(p, '.tl-taak[data-nr="0"]');
+    await klik(p, '#taak-verwijder');
+    await antwoord(p, 'weg');
+    await p.wachtTot("document.querySelectorAll('.tl-rij').length === 2");
+    assert.equal(await p.evalJs("document.querySelector('.tl-rij[data-nr=\"0\"] .tl-let').title"), 'De voorganger ‘Ontwerp | definitief’ is niet gevonden.');
+    assert.equal(await p.evalJs("document.querySelectorAll('.tl-lijn').length"), 0);
+    await klik(p, '.tl-taak[data-nr="0"]');
+    assert.equal(await keuze(), '=Geen|Livegang=Livegang|Ontwerp | definitief=Ontwerp | definitief (niet gevonden) > Ontwerp | definitief');
+    // Geen kiezen maakt de cel leeg
+    await vulTaak(p, { na: '' });
+    await p.wachtTot("document.querySelectorAll('.tl-let').length === 0");
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('knop-opslaan').disabled");
+    assert.ok((await bestand(p, 'website.md')).indexOf('| Bouw | 2027-02 | 2027-Q2 | gepland | Bram | | |\n') >= 0, await bestand(p, 'website.md'));
+    // een nieuwe taak kan na elke taak komen
+    await klik(p, '#knop-taak-nieuw');
+    assert.equal(await keuze(), '=Geen|Bouw=Bouw|Livegang=Livegang > ');
+  });
+});
+
+test('voorgangers met fasen en op telefoonbreedte: de lijn loopt door de kop van een fase en verdwijnt als een fase dicht is', { skip: overslaan }, async function () {
+  const tekstMetFasen = '# Verbouwing\n\n' + KOP7.replace('| Fase |', '| Fase | Na |').replace(/\| --- \|\n$/, '| --- | --- |\n') +
+    '| Zoeken | 2027-01 | 2027-02 | klaar | Anna | | Voorbereiding | |\n| Bouwen | 2027-04 | 2027-09 | bezig | Bram | | Uitvoering | Zoeken |\n| Inrichten | 2027-08 | 2027-10 | gepland | Carla | Te vroeg | Uitvoering | Bouwen |\n';
+  for (const breedte of [1280, 400]) {
+    await metMap({ 'verbouwing.md': tekstMetFasen }, async function (p) {
+      for (const stijl of ['standaard', 'compact']) {
+        await kiesStijl(p, stijl);
+        const waar = breedte + ' px, ' + stijl, m = await p.evalJs(LIJNEN);
+        // kop Voorbereiding, Zoeken, kop Uitvoering, Bouwen, Inrichten
+        assert.deepEqual(m.map(function (x) { return x.naam + ':' + x.lijnen.map(function (l) { return l.soort + (l.fout ? '!' : ''); }).join(','); }),
+          ['Voorbereiding:', 'Zoeken:stomp,onder', 'Uitvoering:door', 'Bouwen:boven,recht,stomp!,onder!', 'Inrichten:in-boven!'], waar);
+        const door = stuk(m[2], 'door');
+        bij(door.vak[2], stuk(m[1], 'onder').vak[3], 0.6, waar + ': door de kop van de fase, aansluitend boven');
+        bij(door.vak[3], stuk(m[3], 'boven').vak[2], 0.6, waar + ': en onder');
+        bij(stuk(m[3], 'recht').vak[1], m[3].vorm[0], 1, waar + ': tot het begin van Bouwen');
+        assert.ok(m[4].teken && m[4].teken.vak[1] <= m[4].naamVak[1] && m[4].teken.vak[0] >= m[4].naamVak[0], waar + ': het uitroepteken past in het vak met de naam');
+        assert.equal(await p.evalJs("document.documentElement.scrollWidth <= window.innerWidth"), true, waar + ': de pagina wordt niet breder');
+      }
+      // de fase Uitvoering inklappen: haar taken zijn weg, en de lijn uit Zoeken ook; de waarschuwing telt nog mee
+      await klik(p, '.tl-fasenaam[data-fase="Uitvoering"]');
+      assert.equal(await p.evalJs("document.querySelectorAll('.tl-lijn').length"), 0);
+      assert.match(await tekst(p, '#project-info'), /· 1 waarschuwing$/);
+      await klik(p, '.tl-fasenaam[data-fase="Uitvoering"]');
+      assert.equal(await p.evalJs("document.querySelectorAll('.tl-lijn').length"), 8);
+    }, breedte, 800);
+  }
+});
