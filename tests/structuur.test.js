@@ -222,7 +222,7 @@ test('de hulp staat in de pagina, in de je-vorm, en noemt elke knop', function (
   const hulp = (/<dialog id="hulp"[\s\S]*?<\/dialog>/.exec(HTML) || [''])[0];
   assert.ok(hulp.length > 1000);
   assert.ok(!/\b(u|uw)\b/i.test(hulp.replace(/<[^>]+>/g, ' ')), 'de hulp spreekt je aan met je, niet met u');
-  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>', 'Omhoog en Omlaag', 'tik je eerst op Volgorde', 'Komt na', 'Te laat', 'Vertraagd', 'Vervallen', '<code>vertraagd</code>', 'Ctrl+Z', 'Ctrl+Y', 'Cmd', 'Slepen', 'ingedrukt', 'Escape annuleert'].forEach(function (woord) {
+  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>', 'Omhoog en Omlaag', 'tik je eerst op Volgorde', 'Komt na', 'Te laat', 'Vertraagd', 'Vervallen', '<code>vertraagd</code>', 'Ctrl+Z', 'Ctrl+Y', 'Cmd', 'Slepen', 'ingedrukt', 'Escape annuleert', 'Zoek een taak', 'Filter wissen', 'Volgorde van het bestand', 'Nog niet af', 'verandert alleen wat je ziet'].forEach(function (woord) {
     assert.ok(hulp.indexOf(woord) >= 0, 'de hulp noemt ' + woord);
   });
   // de knop om af te drukken, en elke stijl uit de keuzelijst

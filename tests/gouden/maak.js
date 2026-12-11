@@ -86,6 +86,22 @@ async function bereken() {
       const u = K.ontleed(STANDEN, 'standen.md'), um = K.maakModel(u, { weergave: 'maanden', vandaag: VANDAAG }), later = K.maakModel(u, { weergave: 'kwartalen', vandaag: { jaar: 2027, maand: 4, dag: 1, dagen: 30 } });
       return { ontleed: u, maanden: um, htmlMaanden: K.tekenTijdlijn(um), later: later, htmlLater: K.tekenTijdlijn(later), statusKeuze: K.tekenStatusKeuze() };
     })(),
+    // zoeken, filteren en sorteren (v11): wat er getoond wordt, per fase, en de HTML
+    filter: (function () {
+      const u = K.ontleed(UITGEBREID, 'kantoor.md'), s = K.ontleed(STANDEN, 'standen.md'), uit = {};
+      const keuzes = {
+        'zoek mijlpaal': { zoek: 'Mijlpaal' }, 'zoek twee woorden': { zoek: ' anna  2026 ' }, 'zoek niets': { zoek: 'bestaat <niet>' }, 'nog niet af': { status: 'open' }, 'te laat': { status: 'laat' },
+        'eigenaar Anna': { eigenaar: '=Anna' }, 'zonder eigenaar': { eigenaar: '-' }, 'op begin': { sorteer: 'begin' }, 'op einde': { sorteer: 'einde' }, 'op naam': { sorteer: 'naam' }, 'op status': { sorteer: 'status' },
+        'alles samen': { zoek: 'e', status: 'bezig', eigenaar: '=Bram', sorteer: 'naam' }, 'onbekende keuzes': { zoek: null, status: 'x', eigenaar: '=Niemand', sorteer: 'kleur' }
+      };
+      Object.keys(keuzes).forEach(function (naam) {
+        [['uitgebreid', u], ['standen', s]].forEach(function (x) {
+          const m = K.maakModel(x[1], { weergave: 'kwartalen', vandaag: VANDAAG, filter: keuzes[naam], dicht: ['Voorbereiding'] });
+          uit[x[0] + ': ' + naam] = { filter: m.filter, toon: m.toon, samenvatting: m.samenvatting, fasen: m.fasen.map(function (f) { return [f.naam, f.toon, f.weg, f.aantal, f.op, f.neer, f.plaats]; }), plaats: m.rijen.map(function (r) { return r.plaats; }), lijnen: m.rijen.map(function (r) { return r.lijnen.length; }), html: K.tekenTijdlijn(m) };
+        });
+      });
+      return { keuzes: [K.tekenFilterStatus(), K.tekenSorteerKeuze(), K.tekenEigenaarKeuze(u, '=Anna'), K.tekenEigenaarKeuze(s, '-'), K.tekenEigenaarKeuze(K.ontleed(ZONDER, 'z.md'), '')], gekozen: K.kiesFilter(u, keuzes['alles samen']), uitkomsten: uit };
+    })(),
     // slepen (v10): elke taak van het voorbeeld, elke soort, een paar afstanden, in beide weergaven
     versleep: (function () {
       const u = K.ontleed(UITGEBREID, 'kantoor.md'), uit = {};

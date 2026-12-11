@@ -914,6 +914,151 @@ test('tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze en tekenVraagKnoppen',
   assert.equal(K.CONCEPT, '.concept');
 });
 
+/* ---- zoeken, filteren en sorteren (v11): alleen wat je ziet; het bestand verandert er niet door ---- */
+// vandaag is 29 november 2026: 'Testen 10' (tot en met september 2026, gepland) is te laat
+const ZOEK = '# Plan\n\n| Taak | Begin | Einde | Status | Eigenaar | Toelichting |\n| --- | --- | --- | --- | --- | --- |\n' +
+  '| Ontwerp website | 2027-03 | 2027-05 | klaar | Anna | Eerste schetsen |\n' +
+  '| Bouw | 2027-01 | 2027-06 | bezig | bram | |\n' +
+  '| Testen 10 | 2026-08 | 2026-09 | gepland | Anna | Met de website van Bram |\n' +
+  '| Testen 2 | 2027-02 | 2027-02 | vertraagd | | |\n' +
+  '| Livegang | 2027-07 | | gepland | Étienne <b> | |\n' +
+  '| Stuk | | | vervallen | Anna | |\n';
+function gefilterd(tekst, filter, opties) { return K.maakModel(K.ontleed(tekst, 'plan.md'), Object.assign({ weergave: 'maanden', vandaag: BUITEN, filter: filter }, opties || {})); }
+function toon(filter) { return gefilterd(ZOEK, filter).toon; }
+function rijenIn(html) { return (html.match(/<div class="tl-rij[^"]*" data-nr="\d+"/g) || []).map(function (x) { return +/data-nr="(\d+)"/.exec(x)[1]; }); }
+
+test('zonder filter: alle taken in de volgorde van het bestand, en het model zegt dat er niets gefilterd is', function () {
+  [undefined, null, {}, { zoek: '', status: '', eigenaar: '', sorteer: '' }, { zoek: '   ' }].forEach(function (f) {
+    const m = gefilterd(ZOEK, f);
+    assert.deepEqual(m.toon, [0, 1, 2, 3, 4, 5]);
+    assert.deepEqual(m.filter, { zoek: '', status: '', eigenaar: '', sorteer: '', actief: false, vast: false });
+    assert.ok(!/getoond|gesorteerd/.test(m.samenvatting), m.samenvatting);
+    assert.deepEqual(rijenIn(K.tekenTijdlijn(m)), [0, 1, 2, 3, 4, 5]);
+    assert.ok(K.tekenTijdlijn(m).indexOf('tl-schuif') > 0, 'de pijlen voor de volgorde staan er');
+  });
+  // het filter verandert niets aan de schaal, de balken of de tellingen: alleen aan wat er staat
+  const alles = gefilterd(ZOEK, null), deel = gefilterd(ZOEK, { zoek: 'bouw' });
+  ['weergave', 'start', 'eind', 'jaren', 'kolommen', 'vandaag', 'teLaat', 'waarschuwingen'].forEach(function (k) { assert.deepEqual(deel[k], alles[k], k); });
+  assert.deepEqual(deel.rijen.map(function (r) { return [r.nr, r.links, r.breedte, r.laat]; }), alles.rijen.map(function (r) { return [r.nr, r.links, r.breedte, r.laat]; }));
+});
+
+test('zoeken: elk woord moet voorkomen, in de naam, de eigenaar, de toelichting, de status of de periode; hoofdletters tellen niet', function () {
+  assert.deepEqual(toon({ zoek: 'website' }), [0, 2], 'in de naam en in de toelichting');
+  assert.deepEqual(toon({ zoek: 'BRAM' }), [1, 2], 'de eigenaar en de toelichting, zonder op hoofdletters te letten');
+  assert.deepEqual(toon({ zoek: '  website   bram ' }), [2], 'elk woord moet voorkomen');
+  assert.deepEqual(toon({ zoek: 'bram website' }), [2], 'de volgorde van de woorden telt niet');
+  assert.deepEqual(toon({ zoek: 'vertraagd' }), [3], 'de naam van de status');
+  assert.deepEqual(toon({ zoek: '2026' }), [2], 'de periode zoals ze op het scherm staat');
+  assert.deepEqual(toon({ zoek: 'jul' }), [4]);
+  assert.deepEqual(toon({ zoek: 'test' }), [2, 3], 'een deel van een woord');
+  assert.deepEqual(toon({ zoek: 'étienne' }), [4]);
+  // geen patroon: tekens van een reguliere expressie zijn gewone tekens
+  ['.*', '(', '[a-z]', '\\', 'te.ten', '$'].forEach(function (z) { assert.deepEqual(toon({ zoek: z }), [], z); });
+  assert.deepEqual(toon({ zoek: '<b>' }), [4]);
+  // niets gevonden: dat staat er, met een knop om het filter te wissen; de tijdlijn zelf (de kop) blijft staan
+  const m = gefilterd(ZOEK, { zoek: 'bestaat niet' }), h = K.tekenTijdlijn(m);
+  assert.deepEqual(m.toon, []);
+  assert.deepEqual(rijenIn(h), []);
+  assert.match(h, /<div class="tl-leeg">Geen enkele taak past bij wat je zoekt\. <button type="button" class="knop" data-act="filter-wis">Filter wissen<\/button><\/div>/);
+  assert.ok(h.indexOf('class="tl-kolom') > 0);
+  assert.match(m.samenvatting, / · 0 van 6 getoond$/);
+  assert.match(gefilterd(ZOEK, { zoek: 'website' }).samenvatting, /^5 taken · 1 mijlpaal · 2026 – 2027 · 1 te laat · 2 van 6 getoond$/);
+  // een project zonder taken houdt zijn eigen tekst
+  assert.match(K.tekenTijdlijn(gefilterd('# Leeg\n', { zoek: 'x' })), /Nog geen taken/);
+});
+
+test('filteren op status (ook: nog niet af, te laat) en op eigenaar; samen met zoeken', function () {
+  assert.deepEqual(toon({ status: 'gepland' }), [2, 4]);
+  assert.deepEqual(toon({ status: 'vervallen' }), [5]);
+  assert.deepEqual(toon({ status: 'open' }), [1, 2, 3, 4], 'gepland, bezig en vertraagd');
+  assert.deepEqual(toon({ status: 'laat' }), [2]);
+  assert.deepEqual(toon({ eigenaar: '=Anna' }), [0, 2, 5]);
+  assert.deepEqual(toon({ eigenaar: '=bram' }), [1], 'de eigenaar precies zoals hij in het bestand staat');
+  assert.deepEqual(toon({ eigenaar: '-' }), [3], 'zonder eigenaar');
+  assert.deepEqual(toon({ status: 'open', eigenaar: '=Anna' }), [2]);
+  assert.deepEqual(toon({ status: 'open', eigenaar: '=Anna', zoek: 'bouw' }), []);
+  assert.deepEqual(toon({ status: 'klaar', zoek: 'schets' }), [0]);
+  const m = gefilterd(ZOEK, { status: 'open', eigenaar: '=Anna' });
+  assert.deepEqual(m.filter, { zoek: '', status: 'open', eigenaar: '=Anna', sorteer: '', actief: true, vast: true });
+  assert.deepEqual(rijenIn(K.tekenTijdlijn(m)), [2]);
+});
+
+test('kiesFilter: alleen keuzes die bestaan; een eigenaar die niet (meer) voorkomt vervalt', function () {
+  const p = K.ontleed(ZOEK, 'plan.md');
+  assert.deepEqual(K.kiesFilter(p, null), { zoek: '', status: '', eigenaar: '', sorteer: '' });
+  assert.deepEqual(K.kiesFilter(p, { zoek: '  een \t twee\n', status: 'bezig', eigenaar: '=Anna', sorteer: 'naam' }), { zoek: 'een twee', status: 'bezig', eigenaar: '=Anna', sorteer: 'naam' });
+  assert.deepEqual(K.kiesFilter(p, { zoek: 5, status: 'Bezig', eigenaar: '=Niemand', sorteer: 'kleur' }), { zoek: '5', status: '', eigenaar: '', sorteer: '' });
+  assert.deepEqual(K.kiesFilter(p, { status: 'laat', eigenaar: '-' }), { zoek: '', status: 'laat', eigenaar: '-', sorteer: '' });
+  assert.deepEqual(K.kiesFilter(p, { eigenaar: 'Anna' }).eigenaar, '', 'een naam zonder het teken = ervoor is geen keuze');
+  assert.deepEqual(K.kiesFilter(p, { status: 'constructor', sorteer: '__proto__', eigenaar: {} }), { zoek: '', status: '', eigenaar: '', sorteer: '' });
+  assert.equal(K.kiesFilter(p, { zoek: 'x'.repeat(5000) }).zoek.length, 100, 'een zoektekst is hooguit 100 tekens');
+  // heeft elke taak een eigenaar, of geen enkele, dan bestaat de keuze Zonder eigenaar niet
+  assert.equal(K.kiesFilter(K.ontleed(PROJECT, 'p.md'), { eigenaar: '-' }).eigenaar, K.ontleed(PROJECT, 'p.md').taken.some(function (t) { return t.eigenaar === ''; }) ? '-' : '');
+  assert.equal(K.kiesFilter(K.ontleed(VOLGT, 'v.md'), { eigenaar: '-' }).eigenaar, '', 'geen enkele taak heeft een eigenaar: er valt niets te kiezen');
+  // de keuzelijsten
+  assert.equal(K.tekenEigenaarKeuze(p, '=Anna'), '<option value="">Iedereen</option><option value="=Anna" selected>Anna</option><option value="=bram">bram</option><option value="=Étienne &lt;b&gt;">Étienne &lt;b&gt;</option><option value="-">Zonder eigenaar</option>');
+  assert.equal(K.tekenEigenaarKeuze(K.ontleed(VOLGT, 'v.md'), ''), '<option value="" selected>Iedereen</option>');
+  assert.equal(K.tekenFilterStatus(), '<option value="">Alle statussen</option><option value="open">Nog niet af</option><option value="laat">Te laat</option><option value="gepland">Gepland</option><option value="bezig">Bezig</option><option value="vertraagd">Vertraagd</option><option value="klaar">Klaar</option><option value="vervallen">Vervallen</option>');
+  assert.equal(K.tekenSorteerKeuze(), '<option value="">Volgorde van het bestand</option><option value="begin">Op begin</option><option value="einde">Op einde</option><option value="naam">Op naam</option><option value="status">Op status</option>');
+});
+
+test('sorteren op begin, einde, naam of status; een taak die niet te plaatsen is komt achteraan; de pijlen voor de volgorde zijn er dan niet', function () {
+  assert.deepEqual(toon({ sorteer: 'begin' }), [2, 1, 3, 0, 4, 5]);
+  assert.deepEqual(toon({ sorteer: 'einde' }), [2, 3, 0, 1, 4, 5]);
+  assert.deepEqual(toon({ sorteer: 'naam' }), [1, 4, 0, 5, 3, 2], 'op naam, met Testen 2 voor Testen 10');
+  assert.deepEqual(toon({ sorteer: 'status' }), [2, 4, 1, 3, 0, 5], 'in de volgorde van de statussen; daarbinnen die van het bestand');
+  assert.deepEqual(toon({ sorteer: 'naam', eigenaar: '=Anna' }), [0, 5, 2]);
+  const m = gefilterd(ZOEK, { sorteer: 'begin' }), h = K.tekenTijdlijn(m);
+  assert.deepEqual(m.filter, { zoek: '', status: '', eigenaar: '', sorteer: 'begin', actief: false, vast: true });
+  assert.deepEqual(rijenIn(h), [2, 1, 3, 0, 4, 5], 'de rijen staan in die volgorde');
+  assert.match(m.samenvatting, / · gesorteerd op begin$/);
+  assert.ok(!/getoond/.test(m.samenvatting));
+  assert.ok(h.indexOf('tl-schuif') < 0 && m.rijen.every(function (r) { return !r.op && !r.neer; }), 'geen pijlen: de plaats op het scherm is niet de plaats in het bestand');
+  assert.ok(K.tekenTijdlijn(gefilterd(ZOEK, { zoek: 'e' })).indexOf('tl-schuif') < 0, 'ook niet met alleen een zoekwoord');
+  // gelijke stand: de volgorde van het bestand
+  const gelijk = '# Gelijk\n\n| Taak | Begin | Einde |\n| --- | --- | --- |\n| b | 2027-01 | 2027-02 |\n| a | 2027-01 | 2027-02 |\n| B | 2027-01 | 2027-01 |\n';
+  assert.deepEqual(gefilterd(gelijk, { sorteer: 'begin' }).toon, [2, 0, 1], 'bij hetzelfde begin eerst wat het eerst eindigt');
+  assert.deepEqual(gefilterd(gelijk, { sorteer: 'naam' }).toon, [1, 0, 2], 'b en B zijn dezelfde naam: de volgorde van het bestand');
+  assert.deepEqual(gefilterd(gelijk, { sorteer: 'status' }).toon, [0, 1, 2]);
+});
+
+test('filteren en sorteren met fasen: de fasen blijven op hun plaats, een fase zonder treffer staat er niet, en lijnen lopen alleen tussen taken die er staan', function () {
+  // Voorbereiding: Zoeken (0), Contract (3, mijlpaal); Uitvoering: Bouwen (1), Kapot (4, niet te plaatsen); Zonder fase: Los (2)
+  const alles = gefilterd(FASEN, null);
+  assert.deepEqual(alles.fasen.map(function (f) { return [f.naam, f.toon, f.weg, f.aantal, f.op, f.neer]; }), [['Voorbereiding', [0, 3], false, '2 taken', false, true], ['Uitvoering', [1, 4], false, '2 taken', true, true], ['', [2], false, '1 taak', true, false]]);
+  assert.deepEqual(alles.toon, [0, 3, 1, 4, 2]);
+  const anna = gefilterd(FASEN, { eigenaar: '=Anna' }), h = K.tekenTijdlijn(anna);
+  assert.deepEqual(anna.fasen.map(function (f) { return [f.naam, f.toon, f.weg, f.aantal, f.op, f.neer]; }), [['Voorbereiding', [0, 3], false, '2 van 2 taken', false, false], ['Uitvoering', [], true, '0 van 2 taken', false, false], ['', [], true, '0 van 1 taak', false, false]]);
+  assert.deepEqual(anna.toon, [0, 3]);
+  assert.deepEqual(rijenIn(h), [0, 3]);
+  assert.deepEqual((h.match(/data-act="fase-klap" data-fase="[^"]*"/g) || []), ['data-act="fase-klap" data-fase="Voorbereiding"'], 'alleen de fase met een treffer');
+  assert.ok(h.indexOf('2 van 2 taken') > 0 && h.indexOf('tl-schuif') < 0);
+  // sorteren: per fase, de fasen zelf blijven staan; ook hun pijlen zijn er niet
+  const opBegin = gefilterd(FASEN + '| Eerder | 2026-11 | 2026-12 | gepland | | | Voorbereiding |\n| Vroeg | 2027-01 | 2027-01 | gepland | | | Uitvoering |\n', { sorteer: 'begin' });
+  assert.deepEqual(opBegin.fasen.map(function (f) { return [f.naam, f.toon, f.weg, f.aantal]; }), [['Voorbereiding', [5, 0, 3], false, '3 taken'], ['Uitvoering', [6, 1, 4], false, '3 taken'], ['', [2], false, '1 taak']]);
+  assert.deepEqual(rijenIn(K.tekenTijdlijn(opBegin)), [5, 0, 3, 6, 1, 4, 2]);
+  assert.ok(opBegin.fasen.every(function (f) { return !f.op && !f.neer; }));
+  // een ingeklapte fase blijft ingeklapt; haar kop zegt hoeveel taken passen
+  const dicht = gefilterd(FASEN, { zoek: 'o' }, { dicht: ['Voorbereiding'] }), hd = K.tekenTijdlijn(dicht);
+  assert.deepEqual(dicht.toon, [0, 3, 1, 4, 2]);
+  assert.deepEqual(rijenIn(hd), [1, 4, 2]);
+  assert.ok(hd.indexOf('2 van 2 taken') > 0);
+  // voorgangers: de lijn loopt alleen als beide taken er staan; de waarschuwing blijft
+  const beide = gefilterd(VOLGT, { zoek: 'jul' });   // Testen (jun – jul) en Live (jul); hun voorganger Bouw en hun opvolger Vooraf niet
+  assert.deepEqual(beide.toon, [2, 3]);
+  assert.deepEqual(beide.rijen.map(function (r) { return r.plaats; }), [-1, -1, 0, 1, -1, -1]);
+  assert.deepEqual(beide.rijen.map(function (r) { return soorten(r).slice(0, 2).join(' '); }), ['', '', 'stomp onder', gefilterd(VOLGT, null).rijen[3].lijnen.slice(0, 2).map(function (l) { return l.soort; }).join(' '), '', ''], 'alleen Testen → Live; de lijnen van Bouw en naar Vooraf zijn er niet');
+  assert.equal(soorten(beide.rijen[3])[0], 'boven');
+  assert.deepEqual(toon({ zoek: 'ontwerp' }), [0], 'de voorganger van een taak telt niet mee bij het zoeken');
+  assert.deepEqual(beide.rijen.map(function (r) { return r.waarschuwing !== ''; }), gefilterd(VOLGT, null).rijen.map(function (r) { return r.waarschuwing !== ''; }));
+  // gesorteerd: de lijnen volgen de plaats op het scherm
+  const om = gefilterd(VOLGT, { sorteer: 'einde' });
+  assert.deepEqual(om.toon, [5, 0, 1, 2, 3, 4]);
+  assert.deepEqual(om.rijen.map(function (r) { return r.plaats; }), [1, 2, 3, 4, 5, 0]);
+  // Live → Vooraf loopt nu omhoog, over vier rijen (met een uitroepteken: Vooraf valt voor de mijlpaal)
+  assert.deepEqual(om.rijen.map(function (r) { return soorten(r).join(' '); }), ['stomp onder door!', 'boven recht stomp! onder! door!', 'in-boven! stomp onder door!', 'boven terug stomp! boven!', '', 'onder! terug!']);
+});
+
 // Grote en rare invoer: een regel van 10.000 tekens en 10.000 regels mogen de ontleder niet laten vastlopen.
 function binnen(ms, naam, f) {
   const start = process.hrtime.bigint();
@@ -953,6 +1098,17 @@ test('grote invoer: 10.000 taken ontleden, wijzigen en tekenen blijft snel', fun
   assert.ok(door > 4000 && door <= 5000, 'de lijnen kruisen samen hooguit 5000 rijen: ' + door);
   assert.equal(ster.rijen.filter(function (r) { return r.voor === 0; }).length, 9999, 'de voorganger zelf is bij elke taak bekend');
   binnen(1000, 'bewaarTaak', function () { return K.bewaarTaak(metNa(function (i) { return i ? 'Taak 0' : ''; }), 0, TAAK); });
+  // zoeken, filteren en sorteren (v11): een lange zoektekst met veel woorden, en sorteren op naam
+  const veel = binnen(1500, 'zoeken en sorteren op naam', function () { return K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN, filter: { zoek: 'taak 1 e i o a n g t l ' + 'x '.repeat(40).slice(0, 60), sorteer: 'naam' } }); });
+  assert.equal(veel.toon.length, 0, 'geen taak bevat een x');
+  const op = binnen(1500, 'filteren en sorteren op naam', function () { return K.maakModel(p, { weergave: 'maanden', vandaag: BUITEN, filter: { zoek: 'taak 99', sorteer: 'naam', status: 'open', eigenaar: '=Iemand' } }); });
+  assert.deepEqual(op.toon.slice(0, 5), [99, 199, 299, 399, 499], 'Taak 99 voor Taak 199: getallen in een naam tellen als getal');
+  assert.equal(op.toon.length, 280, 'elke taak met 99 in haar nummer');
+  // tienduizend fasen en tienduizend eigenaren
+  const veelFasen = tekst.replace('| Toelichting |\n| --- |', '| Toelichting | Fase |\n| --- | --- |').replace(/ Iemand \| Toelichting (\d+) \|\n/g, function (x, i) { return ' Eigenaar ' + i + ' | Toelichting ' + i + ' | Fase ' + i + ' |\n'; });
+  const vf = binnen(3000, 'filteren met 10.000 fasen en eigenaren', function () { const u = K.ontleed(veelFasen, 'groot.md'); return [K.maakModel(u, { weergave: 'maanden', vandaag: BUITEN, filter: { eigenaar: '=Eigenaar 77', sorteer: 'begin' } }), K.tekenEigenaarKeuze(u, '=Eigenaar 77')]; });
+  assert.deepEqual([vf[0].toon, vf[0].fasen.length, vf[0].fasen.filter(function (f) { return !f.weg; }).length], [[77], 10000, 1]);
+  assert.equal((vf[1].match(/<option/g) || []).length, 10001);
 });
 
 test('rare invoer: regels van 10.000 tekens lopen niet vast', function () {

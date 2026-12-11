@@ -1694,3 +1694,173 @@ test('slepen met een vinger: pas na lang indrukken; meteen vegen laat de taak st
     assert.deepEqual([(await sleepStand(p))[0], await werk(p, 'website.md')], ['-', zo]);
   }, 900, 700);
 });
+
+/* ---- zoeken, filteren en sorteren (v11): alleen wat je ziet; het bestand verandert er niet door ---- */
+// vandaag is 29 november 2026: 'Testen 10' (tot en met september 2026, gepland) is te laat
+const ZOEKPLAN = '# Plan\n\n' + KOP + '| Ontwerp website | 2027-03 | 2027-05 | klaar | Anna | Eerste schetsen |\n| Bouw | 2027-01 | 2027-06 | bezig | bram | |\n| Testen 10 | 2026-08 | 2026-09 | gepland | Anna | Met de website van Bram |\n| Testen 2 | 2027-02 | 2027-02 | vertraagd | | |\n| Livegang | 2027-07 | | gepland | Étienne | |\n';
+const ALLE = ['Ontwerp website', 'Bouw', 'Testen 10', 'Testen 2', 'Livegang'];
+// een keuze maken in een keuzelijst geeft in de browser eerst 'input' en dan 'change'
+const kies = function (p, id, waarde) { return p.evalJs('(function () { const s = document.getElementById(' + q(id) + '); s.value = ' + q(waarde) + '; s.dispatchEvent(new Event("input", { bubbles: true })); s.dispatchEvent(new Event("change", { bubbles: true })); return s.value; })()'); };
+const typ = function (p, tekst) { return p.cdp('Input.insertText', { text: tekst }); };
+const FILTER = "(function () { const w = function (id) { return document.getElementById(id).value; }, a = document.activeElement; return { zoek: w('zoek'), status: w('filter-status'), eigenaar: w('filter-eigenaar'), sorteer: w('sorteer'), wis: !document.getElementById('knop-filter-wis').hidden, focus: a ? a.id : '', info: document.getElementById('project-info').textContent, pijlen: document.querySelectorAll('.tl-schuif').length, volgorde: document.getElementById('knop-volgorde').disabled }; })()";
+const keuzes = function (p, id) { return p.evalJs("Array.from(document.getElementById(" + q(id) + ").options).map(function (o) { return o.value + '|' + o.textContent; })"); };
+
+test('zoeken en filteren boven de tijdlijn: je ziet alleen wat past, het bestand verandert niet, en Filter wissen toont alles weer', { skip: overslaan }, async function () {
+  await metMap({ 'plan.md': ZOEKPLAN, 'website.md': WEBSITE }, async function (p) {
+    assert.deepEqual(await namen(p), ALLE);
+    assert.deepEqual(await p.evalJs(FILTER), { zoek: '', status: '', eigenaar: '', sorteer: '', wis: false, focus: '', info: '4 taken · 1 mijlpaal · 2026 – 2027 · 1 te laat', pijlen: 5, volgorde: false });
+    assert.deepEqual(await keuzes(p, 'filter-status'), ['|Alle statussen', 'open|Nog niet af', 'laat|Te laat', 'gepland|Gepland', 'bezig|Bezig', 'vertraagd|Vertraagd', 'klaar|Klaar', 'vervallen|Vervallen']);
+    assert.deepEqual(await keuzes(p, 'filter-eigenaar'), ['|Iedereen', '=Anna|Anna', '=bram|bram', '=Étienne|Étienne', '-|Zonder eigenaar']);
+    assert.deepEqual(await keuzes(p, 'sorteer'), ['|Volgorde van het bestand', 'begin|Op begin', 'einde|Op einde', 'naam|Op naam', 'status|Op status']);
+    // typen in het zoekveld: bij elke letter de taken die passen; het veld houdt de focus en wat je typte
+    await klik(p, '#zoek');
+    await typ(p, 'web');
+    assert.deepEqual(await namen(p), ['Ontwerp website', 'Testen 10']);
+    assert.deepEqual(await p.evalJs(FILTER), { zoek: 'web', status: '', eigenaar: '', sorteer: '', wis: true, focus: 'zoek', info: '4 taken · 1 mijlpaal · 2026 – 2027 · 1 te laat · 2 van 5 getoond', pijlen: 0, volgorde: true });
+    await typ(p, ' ');
+    assert.equal((await p.evalJs(FILTER)).zoek, 'web ', 'een spatie aan het eind blijft staan terwijl je typt');
+    await typ(p, 'BRAM');
+    assert.deepEqual(await namen(p), ['Testen 10']);
+    // de balk van een taak die past staat waar ze stond: de schaal verandert niet door het filter
+    assert.equal(await p.evalJs("document.querySelectorAll('.tl-jaar').length + ' ' + document.querySelector('.tl-balk[data-nr=\"2\"]').getAttribute('style')"), '2 left:calc(29.1667% + 2px);width:calc(8.3333% - 4px)');
+    // Filter wissen: alles weer, en de focus in het zoekveld
+    await klik(p, '#knop-filter-wis');
+    assert.deepEqual(await namen(p), ALLE);
+    assert.deepEqual(await p.evalJs(FILTER), { zoek: '', status: '', eigenaar: '', sorteer: '', wis: false, focus: 'zoek', info: '4 taken · 1 mijlpaal · 2026 – 2027 · 1 te laat', pijlen: 5, volgorde: false });
+    // de keuzelijsten: een status, nog niet af, te laat, een eigenaar; ook samen
+    await kies(p, 'filter-status', 'open');
+    assert.deepEqual(await namen(p), ['Bouw', 'Testen 10', 'Testen 2', 'Livegang']);
+    await kies(p, 'filter-eigenaar', '=Anna');
+    assert.deepEqual(await namen(p), ['Testen 10']);
+    await kies(p, 'filter-status', 'laat');
+    assert.deepEqual(await namen(p), ['Testen 10']);
+    await kies(p, 'filter-status', '');
+    assert.deepEqual(await namen(p), ['Ontwerp website', 'Testen 10']);
+    await kies(p, 'filter-eigenaar', '-');
+    assert.deepEqual(await namen(p), ['Testen 2']);
+    // niets gevonden: dat staat er, met een knop
+    await klik(p, '#zoek');
+    await typ(p, 'bestaat niet');
+    assert.deepEqual(await namen(p), []);
+    assert.equal(await tekst(p, '.tl-leeg'), 'Geen enkele taak past bij wat je zoekt. Filter wissen');
+    assert.match((await p.evalJs(FILTER)).info, / · 0 van 5 getoond$/);
+    // (de klik komt aan terwijl het zoekveld de focus verliest: de tijdlijn wordt op dat moment niet opnieuw getekend)
+    await klik(p, '.tl-leeg [data-act="filter-wis"]');
+    assert.deepEqual(await namen(p), ALLE);
+    // en een klik op een taak meteen na het typen opent gewoon het taakvenster
+    await typ(p, 'bouw');
+    await klik(p, '.tl-taak[data-nr="1"]');
+    await p.wachtTot("document.getElementById('taakvenster').open");
+    await klik(p, '#taakvenster [data-act="venster-sluit"]');
+    await klik(p, '#knop-filter-wis');
+    assert.equal((await p.evalJs(FILTER)).eigenaar, '');
+    // er is niets geschreven en niets gewijzigd
+    assert.deepEqual(await p.evalJs('[window.__geschreven.length, Object.keys(window.__map.bestanden).length, document.getElementById("knop-opslaan").disabled, document.title]'), [0, 2, true, 'Plan – Timeline']);
+    // een taak wijzigen terwijl je filtert: past ze daarna niet meer, dan zegt de pagina dat
+    await kies(p, 'filter-eigenaar', '=Anna');
+    await klik(p, '.tl-taak[data-nr="0"]');
+    await p.wachtTot("document.getElementById('taakvenster').open");
+    await vulTaak(p, { eigenaar: 'Carla' });
+    await p.wachtTot("'plan.md.concept' in window.__map.bestanden");
+    assert.equal(await melding(p), 'Taak gewijzigd, maar ze past niet bij je filter en staat daarom niet in beeld. Nog niet opgeslagen.');
+    assert.deepEqual(await namen(p), ['Testen 10']);
+    assert.deepEqual(await keuzes(p, 'filter-eigenaar'), ['|Iedereen', '=Anna|Anna', '=bram|bram', '=Carla|Carla', '=Étienne|Étienne', '-|Zonder eigenaar']);
+    assert.equal((await p.evalJs(FILTER)).eigenaar, '=Anna');
+    // een taak toevoegen die niet past
+    await klik(p, '#knop-taak-nieuw');
+    await p.wachtTot("document.getElementById('taakvenster').open");
+    await vulTaak(p, { naam: 'Nazorg', 'begin-jaar': '2027', 'begin-deel': '08', 'einde-jaar': '2027', 'einde-deel': '09', eigenaar: 'Dirk' });
+    await p.wachtTot("window.__map.bestanden['plan.md.concept'].indexOf('| Nazorg |') > 0");
+    assert.equal(await melding(p), 'Taak toegevoegd, maar ze past niet bij je filter en staat daarom niet in beeld. Nog niet opgeslagen.');
+    assert.match((await p.evalJs(FILTER)).info, / · 1 van 6 getoond · niet opgeslagen$/);
+    // een taak die wel past: de gewone melding
+    await klik(p, '.tl-taak[data-nr="2"]');
+    await p.wachtTot("document.getElementById('taakvenster').open");
+    await vulTaak(p, { toelichting: 'Nieuw' });
+    await p.wachtTot("window.__map.bestanden['plan.md.concept'].indexOf('| Nieuw |') > 0");
+    assert.equal(await melding(p), 'Taak gewijzigd. Nog niet opgeslagen.');
+    // de laatste taak van een eigenaar krijgt een andere eigenaar: die keuze bestaat niet meer, en het filter vervalt
+    await klik(p, '.tl-taak[data-nr="2"]');
+    await p.wachtTot("document.getElementById('taakvenster').open");
+    await vulTaak(p, { eigenaar: 'Carla' });
+    await p.wachtTot("window.__map.bestanden['plan.md.concept'].indexOf('| Anna |') < 0");
+    assert.deepEqual(await namen(p), ALLE.concat(['Nazorg']));
+    assert.deepEqual([(await p.evalJs(FILTER)).eigenaar, (await p.evalJs(FILTER)).wis, await melding(p)], ['', false, 'Taak gewijzigd. Nog niet opgeslagen.']);
+    // een ander project: het filter begint leeg
+    await klik(p, '#zoek');
+    await typ(p, 'bouw');
+    await kies(p, 'filter-status', 'bezig');
+    assert.deepEqual(await namen(p), ['Bouw']);
+    await klik(p, '.projectknop[data-naam="website.md"]');
+    assert.deepEqual(await namen(p), ['Ontwerp', 'Bouw', 'Livegang']);
+    assert.deepEqual(await p.evalJs(FILTER), { zoek: '', status: '', eigenaar: '', sorteer: '', wis: false, focus: '', info: '3 taken · 2026 – 2027', pijlen: 3, volgorde: false });
+    assert.deepEqual(await keuzes(p, 'filter-eigenaar'), ['|Iedereen', '=Anna|Anna', '=Bram|Bram', '-|Zonder eigenaar']);
+  });
+});
+
+test('sorteren op begin, einde, naam of status: de rijen wisselen van plaats, de pijlen voor de volgorde verdwijnen, slepen kan nog; op papier staat wat je ziet', { skip: overslaan }, async function () {
+  await metMap({ 'plan.md': ZOEKPLAN, 'website.md': WEBSITE }, async function (p) {
+    await klik(p, '#weergave-maanden');
+    await kies(p, 'sorteer', 'begin');
+    assert.deepEqual(await namen(p), ['Testen 10', 'Bouw', 'Testen 2', 'Ontwerp website', 'Livegang']);
+    assert.deepEqual(await p.evalJs(FILTER), { zoek: '', status: '', eigenaar: '', sorteer: 'begin', wis: false, focus: 'weergave-maanden', info: '4 taken · 1 mijlpaal · 2026 – 2027 · 1 te laat · gesorteerd op begin', pijlen: 0, volgorde: true });
+    await kies(p, 'sorteer', 'einde');
+    assert.deepEqual(await namen(p), ['Testen 10', 'Testen 2', 'Ontwerp website', 'Bouw', 'Livegang']);
+    await kies(p, 'sorteer', 'naam');
+    assert.deepEqual(await namen(p), ['Bouw', 'Livegang', 'Ontwerp website', 'Testen 2', 'Testen 10']);
+    await kies(p, 'sorteer', 'status');
+    assert.deepEqual(await namen(p), ['Testen 10', 'Livegang', 'Bouw', 'Testen 2', 'Ontwerp website']);
+    // de rijen staan echt in die volgorde onder elkaar, en elke balk staat nog op haar eigen rij
+    assert.deepEqual(await p.evalJs("(function () { let vorig = -1, goed = true; document.querySelectorAll('.tl-rij[data-nr]').forEach(function (r) { const v = r.getBoundingClientRect(), b = r.querySelector('.tl-balk, .tl-ruit').getBoundingClientRect(); if (v.top < vorig || b.top < v.top || b.bottom > v.bottom) goed = false; vorig = v.bottom - 1; }); return goed; })()"), true);
+    // slepen terwijl er gesorteerd is: de taak verandert, en de rij verhuist mee naar haar nieuwe plaats
+    await kies(p, 'sorteer', 'begin');
+    const kolom = await kolomBreedte(p);
+    await sleepMuis(p, '.tl-balk[data-nr="1"]', 'midden', kolom * 3);
+    await p.wachtTot("'plan.md.concept' in window.__map.bestanden");
+    assert.equal(await regel(p, 'plan.md', 'Bouw'), '| Bouw | 2027-04 | 2027-09 | bezig | bram | |');
+    assert.deepEqual(await namen(p), ['Testen 10', 'Testen 2', 'Ontwerp website', 'Bouw', 'Livegang']);
+    assert.equal(await werk(p, 'plan.md'), ZOEKPLAN.replace('| Bouw | 2027-01 | 2027-06 |', '| Bouw | 2027-04 | 2027-09 |'), 'de regels in het bestand staan in hun eigen volgorde');
+    // de sortering blijft bij een ander project (zoals de stijl); het filter niet
+    await kies(p, 'filter-status', 'open');
+    await klik(p, '.projectknop[data-naam="website.md"]');
+    assert.deepEqual([await namen(p), (await p.evalJs(FILTER)).sorteer, (await p.evalJs(FILTER)).status], [['Ontwerp', 'Bouw', 'Livegang'], 'begin', '']);
+    await kies(p, 'sorteer', 'naam');
+    assert.deepEqual(await namen(p), ['Bouw', 'Livegang', 'Ontwerp']);
+    // terug naar de volgorde van het bestand: de pijlen zijn er weer
+    await kies(p, 'sorteer', '');
+    assert.deepEqual([await namen(p), (await p.evalJs(FILTER)).pijlen, (await p.evalJs(FILTER)).volgorde], [['Ontwerp', 'Bouw', 'Livegang'], 3, false]);
+    // op papier: het zoekveld en de keuzelijsten niet, de gefilterde tijdlijn en de regel eronder wel
+    await kies(p, 'filter-status', 'klaar');
+    await p.cdp('Emulation.setEmulatedMedia', { media: 'print' });
+    assert.deepEqual([await zichtbaar(p, '#filter'), await zichtbaar(p, '#zoek'), await zichtbaar(p, '#project-info'), await namen(p)], [false, false, true, ['Livegang']]);
+    assert.match(await tekst(p, '#project-info'), / · 1 van 3 getoond$/);
+    await p.cdp('Emulation.setEmulatedMedia', { media: '' });
+  });
+});
+
+test('zoeken en filteren met fasen, en op telefoonbreedte: de fasen blijven staan, een fase zonder treffer niet; het filter past in beeld', { skip: overslaan }, async function () {
+  await metMap({ 'verbouwing.md': FASEN }, async function (p) {
+    await p.cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
+    const koppen = function () { return p.evalJs("Array.from(document.querySelectorAll('.tl-fasenaam')).map(function (e) { return e.textContent + ': ' + e.parentNode.querySelector('.tl-fasetel').textContent; })"); };
+    const voor = await koppen();
+    assert.equal(voor.length, 3);
+    await kies(p, 'filter-eigenaar', '=Anna');
+    assert.deepEqual(await koppen(), ['Voorbereiding: 2 van 2 taken']);
+    assert.deepEqual(await namen(p), ['Zoeken', 'Contract']);
+    assert.equal(await p.evalJs("document.querySelectorAll('.tl-schuif, .tl-pijl').length"), 0);
+    // de knop Volgorde (op een aanraakscherm) kan nu niets en staat uit
+    assert.deepEqual(await p.evalJs("[getComputedStyle(document.getElementById('knop-volgorde')).display !== 'none', document.getElementById('knop-volgorde').disabled]"), [true, true]);
+    // alles past in beeld: het zoekveld over de volle breedte, de drie keuzelijsten ernaast op één rij
+    const maten = await p.evalJs("(function () { const m = function (id) { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), Math.round(b.top)]; }; return { breed: document.documentElement.scrollWidth, zoek: m('zoek'), status: m('filter-status'), eigenaar: m('filter-eigenaar'), sorteer: m('sorteer'), wis: m('knop-filter-wis') }; })()");
+    assert.equal(maten.breed, 400, 'de pagina is niet breder dan het scherm');
+    ['zoek', 'status', 'eigenaar', 'sorteer', 'wis'].forEach(function (k) { assert.ok(maten[k][0] >= 0 && maten[k][1] <= 400, k + ' past: ' + maten[k]); });
+    assert.ok(maten.zoek[1] - maten.zoek[0] > 300, 'het zoekveld is breed: ' + maten.zoek);
+    assert.ok(maten.status[2] === maten.eigenaar[2] && maten.eigenaar[2] === maten.sorteer[2] && maten.status[2] > maten.zoek[2], 'de keuzelijsten staan samen op de rij eronder');
+    await klik(p, '#knop-filter-wis');
+    assert.deepEqual(await koppen(), voor);
+    // sorteren binnen de fasen
+    await kies(p, 'sorteer', 'naam');
+    assert.deepEqual(await namen(p), ['Contract', 'Zoeken', 'Bouwen', 'Los']);
+    assert.deepEqual(await koppen(), voor);
+  }, 400, 800);
+});

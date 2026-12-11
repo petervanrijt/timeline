@@ -481,6 +481,23 @@
     "fasen": [],
     "waarschuwingen": 0,
     "teLaat": 0,
+    "toon": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "filter": {
+      "zoek": "",
+      "status": "",
+      "eigenaar": "",
+      "sorteer": "",
+      "actief": false,
+      "vast": false
+    },
     "vandaag": 30.4167,
     "samenvatting": "7 taken · 2026 – 2028"
   },
@@ -714,6 +731,23 @@
     "fasen": [],
     "waarschuwingen": 0,
     "teLaat": 0,
+    "toon": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "filter": {
+      "zoek": "",
+      "status": "",
+      "eigenaar": "",
+      "sorteer": "",
+      "actief": false,
+      "vast": false
+    },
     "vandaag": 30.4167,
     "samenvatting": "7 taken · 2026 – 2028"
   },
@@ -1306,6 +1340,12 @@
             1,
             5
           ],
+          "toon": [
+            0,
+            1,
+            5
+          ],
+          "weg": false,
           "dicht": false,
           "op": false,
           "neer": true,
@@ -1326,6 +1366,12 @@
             4,
             6
           ],
+          "toon": [
+            2,
+            4,
+            6
+          ],
+          "weg": false,
           "dicht": false,
           "op": true,
           "neer": true,
@@ -1353,6 +1399,10 @@
           "nrs": [
             3
           ],
+          "toon": [
+            3
+          ],
+          "weg": false,
           "dicht": false,
           "op": true,
           "neer": false,
@@ -1368,6 +1418,23 @@
       ],
       "waarschuwingen": 3,
       "teLaat": 0,
+      "toon": [
+        0,
+        1,
+        5,
+        2,
+        4,
+        6,
+        3
+      ],
+      "filter": {
+        "zoek": "",
+        "status": "",
+        "eigenaar": "",
+        "sorteer": "",
+        "actief": false,
+        "vast": false
+      },
       "vandaag": 45.625,
       "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen"
     },
@@ -1703,6 +1770,12 @@
             1,
             5
           ],
+          "toon": [
+            0,
+            1,
+            5
+          ],
+          "weg": false,
           "dicht": false,
           "op": false,
           "neer": true,
@@ -1723,6 +1796,12 @@
             4,
             6
           ],
+          "toon": [
+            2,
+            4,
+            6
+          ],
+          "weg": false,
           "dicht": false,
           "op": true,
           "neer": true,
@@ -1750,6 +1829,10 @@
           "nrs": [
             3
           ],
+          "toon": [
+            3
+          ],
+          "weg": false,
           "dicht": false,
           "op": true,
           "neer": false,
@@ -1765,6 +1848,23 @@
       ],
       "waarschuwingen": 3,
       "teLaat": 0,
+      "toon": [
+        0,
+        1,
+        5,
+        2,
+        4,
+        6,
+        3
+      ],
+      "filter": {
+        "zoek": "",
+        "status": "",
+        "eigenaar": "",
+        "sorteer": "",
+        "actief": false,
+        "vast": false
+      },
       "vandaag": 45.625,
       "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen"
     },
@@ -1783,6 +1883,12 @@
           1,
           5
         ],
+        "toon": [
+          0,
+          1,
+          5
+        ],
+        "weg": false,
         "dicht": true,
         "op": false,
         "neer": true,
@@ -1803,6 +1909,12 @@
           4,
           6
         ],
+        "toon": [
+          2,
+          4,
+          6
+        ],
+        "weg": false,
         "dicht": false,
         "op": true,
         "neer": true,
@@ -1821,6 +1933,10 @@
         "nrs": [
           3
         ],
+        "toon": [
+          3
+        ],
+        "weg": false,
         "dicht": true,
         "op": true,
         "neer": false,
@@ -2371,6 +2487,24 @@
       "fasen": [],
       "waarschuwingen": 0,
       "teLaat": 3,
+      "toon": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "filter": {
+        "zoek": "",
+        "status": "",
+        "eigenaar": "",
+        "sorteer": "",
+        "actief": false,
+        "vast": false
+      },
       "vandaag": 45.625,
       "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat"
     },
@@ -2676,11 +2810,1479 @@
       "fasen": [],
       "waarschuwingen": 0,
       "teLaat": 5,
+      "toon": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "filter": {
+        "zoek": "",
+        "status": "",
+        "eigenaar": "",
+        "sorteer": "",
+        "actief": false,
+        "vast": false
+      },
       "vandaag": 62.5694,
       "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 5 te laat"
     },
     "htmlLater": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:62.5694%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom nu\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Op tijd</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (nov 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">sep – nov 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"0\" title=\"Omhoog\" aria-label=\"Omhoog\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"0\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Op tijd\nsep – nov 2026\nBezig\nTe laat: Het einde (nov 2026) is voorbij en de status is niet Klaar.\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Te laat</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">aug – okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"1\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"1\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(41.6667% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Te laat\naug – okt 2026\nBezig\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Klaar</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">aug – okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"2\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"2\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-klaar\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Klaar\naug – okt 2026\nKlaar\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Vertraagd en te laat</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (Q3 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">Q3 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"3\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"3\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(25% + 2px);width:calc(12.5% - 4px)\" title=\"Vertraagd en te laat\nQ3 2026\nVertraagd\nTe laat: Het einde (Q3 2026) is voorbij en de status is niet Klaar.\"><span>Q3 2026</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Vervallen</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">aug – sep 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"4\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"4\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:calc(29.1667% + 2px);width:calc(8.3333% - 4px)\" title=\"Vervallen\naug – sep 2026\nVervallen\nNa: Op tijd\"><span>aug – sep 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"5\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"5\" title=\"Taak wijzigen\">Besluit te laat</button><span class=\"tl-meta\"><span class=\"status status-gepland laat\">Gepland</span><span class=\"tl-laat\" title=\"De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"5\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"5\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-ruit status-gepland laat\" data-act=\"taak-bewerk\" data-nr=\"5\" style=\"left:39.5833%\" title=\"Besluit te laat\nMijlpaal: okt 2026\nGepland\nTe laat: De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Vertraagd</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (feb 2027) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">jan – feb 2027</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"6\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"6\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(41.6667% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(41.6667% + 6px);right:calc(50% - 2px)\"></i><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"6\" style=\"left:calc(50% + 2px);width:calc(8.3333% - 4px)\" title=\"Vertraagd\njan – feb 2027\nVertraagd\nNa: Te laat\nTe laat: Het einde (feb 2027) is voorbij en de status is niet Klaar.\"><span>jan – feb 2027</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"7\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"7\" title=\"Taak wijzigen\">Vervallen mijlpaal</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">mrt 2027</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"7\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"7\" title=\"Omlaag\" aria-label=\"Omlaag\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"7\" style=\"left:60.4167%\" title=\"Vervallen mijlpaal\nMijlpaal: mrt 2027\nVervallen\"></div></div></div></div>",
     "statusKeuze": "<option value=\"gepland\">Gepland</option><option value=\"bezig\">Bezig</option><option value=\"vertraagd\">Vertraagd</option><option value=\"klaar\">Klaar</option><option value=\"vervallen\">Vervallen</option>"
+  },
+  "filter": {
+    "keuzes": [
+      "<option value=\"\">Alle statussen</option><option value=\"open\">Nog niet af</option><option value=\"laat\">Te laat</option><option value=\"gepland\">Gepland</option><option value=\"bezig\">Bezig</option><option value=\"vertraagd\">Vertraagd</option><option value=\"klaar\">Klaar</option><option value=\"vervallen\">Vervallen</option>",
+      "<option value=\"\">Volgorde van het bestand</option><option value=\"begin\">Op begin</option><option value=\"einde\">Op einde</option><option value=\"naam\">Op naam</option><option value=\"status\">Op status</option>",
+      "<option value=\"\">Iedereen</option><option value=\"=Anna\" selected>Anna</option><option value=\"=Bram\">Bram</option><option value=\"=Dirk\">Dirk</option><option value=\"=Emre\">Emre</option><option value=\"-\">Zonder eigenaar</option>",
+      "<option value=\"\">Iedereen</option>",
+      "<option value=\"\" selected>Iedereen</option>"
+    ],
+    "gekozen": {
+      "zoek": "e",
+      "status": "bezig",
+      "eigenaar": "=Bram",
+      "sorteer": "naam"
+    },
+    "uitkomsten": {
+      "uitgebreid: zoek mijlpaal": {
+        "filter": {
+          "zoek": "Mijlpaal",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [
+          1,
+          4
+        ],
+        "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen · 2 van 7 getoond",
+        "fasen": [
+          [
+            "Voorbereiding",
+            [
+              1
+            ],
+            false,
+            "1 van 3 taken",
+            false,
+            false,
+            0
+          ],
+          [
+            "Uitvoering <b>",
+            [
+              4
+            ],
+            false,
+            "1 van 3 taken",
+            false,
+            false,
+            1
+          ],
+          [
+            "",
+            [],
+            true,
+            "0 van 1 taak",
+            false,
+            false,
+            -1
+          ]
+        ],
+        "plaats": [
+          -1,
+          -1,
+          -1,
+          -1,
+          2,
+          -1,
+          -1
+        ],
+        "lijnen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Voorbereiding\" aria-expanded=\"false\" title=\"Fase uitklappen\">Voorbereiding</button><span class=\"tl-fasetel\">1 van 3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Voorbereiding\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(33.3333% + 2px);width:calc(20.8333% - 4px)\" title=\"Voorbereiding\nsep 2026 – jan 2027\n1 van 3 taken\"></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Uitvoering &lt;b&gt;\" aria-expanded=\"true\" title=\"Fase inklappen\">Uitvoering &lt;b&gt;</button><span class=\"tl-fasetel\">1 van 3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Uitvoering &lt;b&gt;\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(50% + 2px);width:calc(37.5% - 4px)\" title=\"Uitvoering &lt;b&gt;\njan – sep 2027\n1 van 3 taken\"></div></div></div><div class=\"tl-rij\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Oplevering</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-wanneer\">Q3 2027</span></span><span class=\"tl-toelichting\" title=\"Een mijlpaal in een kwartaal\">Een mijlpaal in een kwartaal</span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-gepland\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:81.25%\" title=\"Oplevering\nMijlpaal: Q3 2027\nGepland\nNa: Verbouwing\nEen mijlpaal in een kwartaal\"></div></div></div></div>"
+      },
+      "standen: zoek mijlpaal": {
+        "filter": {
+          "zoek": "Mijlpaal",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [
+          7
+        ],
+        "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat · 1 van 8 getoond",
+        "fasen": [],
+        "plaats": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          0
+        ],
+        "lijnen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"7\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"7\" title=\"Taak wijzigen\">Vervallen mijlpaal</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">mrt 2027</span></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"7\" style=\"left:60.4167%\" title=\"Vervallen mijlpaal\nMijlpaal: mrt 2027\nVervallen\"></div></div></div></div>"
+      },
+      "uitgebreid: zoek twee woorden": {
+        "filter": {
+          "zoek": "anna 2026",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [
+          0,
+          1
+        ],
+        "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen · 2 van 7 getoond",
+        "fasen": [
+          [
+            "Voorbereiding",
+            [
+              0,
+              1
+            ],
+            false,
+            "2 van 3 taken",
+            false,
+            false,
+            0
+          ],
+          [
+            "Uitvoering <b>",
+            [],
+            true,
+            "0 van 3 taken",
+            false,
+            false,
+            -1
+          ],
+          [
+            "",
+            [],
+            true,
+            "0 van 1 taak",
+            false,
+            false,
+            -1
+          ]
+        ],
+        "plaats": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "lijnen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Voorbereiding\" aria-expanded=\"false\" title=\"Fase uitklappen\">Voorbereiding</button><span class=\"tl-fasetel\">2 van 3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Voorbereiding\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(33.3333% + 2px);width:calc(20.8333% - 4px)\" title=\"Voorbereiding\nsep 2026 – jan 2027\n2 van 3 taken\"></div></div></div></div>"
+      },
+      "standen: zoek twee woorden": {
+        "filter": {
+          "zoek": "anna 2026",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [],
+        "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat · 0 van 8 getoond",
+        "fasen": [],
+        "plaats": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "lijnen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-leeg\">Geen enkele taak past bij wat je zoekt. <button type=\"button\" class=\"knop\" data-act=\"filter-wis\">Filter wissen</button></div></div>"
+      },
+      "uitgebreid: zoek niets": {
+        "filter": {
+          "zoek": "bestaat <niet>",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [],
+        "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen · 0 van 7 getoond",
+        "fasen": [
+          [
+            "Voorbereiding",
+            [],
+            true,
+            "0 van 3 taken",
+            false,
+            false,
+            -1
+          ],
+          [
+            "Uitvoering <b>",
+            [],
+            true,
+            "0 van 3 taken",
+            false,
+            false,
+            -1
+          ],
+          [
+            "",
+            [],
+            true,
+            "0 van 1 taak",
+            false,
+            false,
+            -1
+          ]
+        ],
+        "plaats": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "lijnen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-leeg\">Geen enkele taak past bij wat je zoekt. <button type=\"button\" class=\"knop\" data-act=\"filter-wis\">Filter wissen</button></div></div>"
+      },
+      "standen: zoek niets": {
+        "filter": {
+          "zoek": "bestaat <niet>",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [],
+        "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat · 0 van 8 getoond",
+        "fasen": [],
+        "plaats": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "lijnen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-leeg\">Geen enkele taak past bij wat je zoekt. <button type=\"button\" class=\"knop\" data-act=\"filter-wis\">Filter wissen</button></div></div>"
+      },
+      "uitgebreid: nog niet af": {
+        "filter": {
+          "zoek": "",
+          "status": "open",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [
+          5,
+          2,
+          4,
+          6,
+          3
+        ],
+        "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen · 5 van 7 getoond",
+        "fasen": [
+          [
+            "Voorbereiding",
+            [
+              5
+            ],
+            false,
+            "1 van 3 taken",
+            false,
+            false,
+            0
+          ],
+          [
+            "Uitvoering <b>",
+            [
+              2,
+              4,
+              6
+            ],
+            false,
+            "3 van 3 taken",
+            false,
+            false,
+            1
+          ],
+          [
+            "",
+            [
+              3
+            ],
+            false,
+            "1 van 1 taak",
+            false,
+            false,
+            5
+          ]
+        ],
+        "plaats": [
+          -1,
+          -1,
+          2,
+          6,
+          3,
+          -1,
+          4
+        ],
+        "lijnen": [
+          0,
+          0,
+          2,
+          0,
+          2,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Voorbereiding\" aria-expanded=\"false\" title=\"Fase uitklappen\">Voorbereiding</button><span class=\"tl-fasetel\">1 van 3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Voorbereiding\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(33.3333% + 2px);width:calc(20.8333% - 4px)\" title=\"Voorbereiding\nsep 2026 – jan 2027\n1 van 3 taken\"></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Uitvoering &lt;b&gt;\" aria-expanded=\"true\" title=\"Fase inklappen\">Uitvoering &lt;b&gt;</button><span class=\"tl-fasetel\">3 van 3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Uitvoering &lt;b&gt;\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(50% + 2px);width:calc(37.5% - 4px)\" title=\"Uitvoering &lt;b&gt;\njan – sep 2027\n3 van 3 taken\"></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Verbouwing</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-let\" role=\"img\" aria-label=\"Let op: Begint voordat ‘Huurcontract’ klaar is.\" title=\"Begint voordat ‘Huurcontract’ klaar is.\">!</span><span class=\"tl-wanneer\">Q1 – Q2 2027</span><span class=\"tl-eigenaar\">Dirk</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(75% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(75% + 6px)\"></i><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(50% + 2px);width:calc(25% - 4px)\" title=\"Verbouwing\nQ1 – Q2 2027\nBezig · Dirk\nNa: Huurcontract\nLet op: Begint voordat ‘Huurcontract’ klaar is.\"><span>Q1 – Q2 2027</span></div></div></div><div class=\"tl-rij\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Oplevering</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-wanneer\">Q3 2027</span></span><span class=\"tl-toelichting\" title=\"Een mijlpaal in een kwartaal\">Een mijlpaal in een kwartaal</span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(75% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(75% + 6px);right:calc(18.75% + 10px)\"></i><div class=\"tl-ruit status-gepland\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:81.25%\" title=\"Oplevering\nMijlpaal: Q3 2027\nGepland\nNa: Verbouwing\nEen mijlpaal in een kwartaal\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Zonder begin</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-let\" role=\"img\" aria-label=\"Let op: De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\" title=\"De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\">!</span></span><span class=\"tl-toelichting\" title=\"Geen begin en geen einde\">Geen begin en geen einde</span></div><div class=\"tl-spoor\"><span class=\"tl-fout\">Niet te plaatsen: het begin ‘’ is geen maand of kwartaal.</span></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"\" aria-expanded=\"true\" title=\"Fase inklappen\">Zonder fase</button><span class=\"tl-fasetel\">1 van 1 taak</span></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(37.5% + 2px);width:calc(50% - 4px)\" title=\"Zonder fase\nokt 2026 – sep 2027\n1 van 1 taak\"></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Communicatie</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">okt 2026 – sep 2027</span><span class=\"tl-eigenaar\">Emre</span></span><span class=\"tl-toelichting\" title=\"Zonder fase\">Zonder fase</span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(37.5% + 2px);width:calc(50% - 4px)\" title=\"Communicatie\nokt 2026 – sep 2027\nBezig · Emre\nZonder fase\"><span>okt 2026 – sep 2027</span></div></div></div></div>"
+      },
+      "standen: nog niet af": {
+        "filter": {
+          "zoek": "",
+          "status": "open",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [
+          0,
+          1,
+          3,
+          5,
+          6
+        ],
+        "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat · 5 van 8 getoond",
+        "fasen": [],
+        "plaats": [
+          0,
+          1,
+          -1,
+          2,
+          -1,
+          3,
+          4,
+          -1
+        ],
+        "lijnen": [
+          0,
+          2,
+          0,
+          1,
+          0,
+          1,
+          2,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Op tijd</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">sep – nov 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Op tijd\nsep – nov 2026\nBezig\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Te laat</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">aug – okt 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(41.6667% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Te laat\naug – okt 2026\nBezig\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Vertraagd en te laat</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (Q3 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">Q3 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(25% + 2px);width:calc(12.5% - 4px)\" title=\"Vertraagd en te laat\nQ3 2026\nVertraagd\nTe laat: Het einde (Q3 2026) is voorbij en de status is niet Klaar.\"><span>Q3 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"5\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"5\" title=\"Taak wijzigen\">Besluit te laat</button><span class=\"tl-meta\"><span class=\"status status-gepland laat\">Gepland</span><span class=\"tl-laat\" title=\"De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">okt 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-ruit status-gepland laat\" data-act=\"taak-bewerk\" data-nr=\"5\" style=\"left:39.5833%\" title=\"Besluit te laat\nMijlpaal: okt 2026\nGepland\nTe laat: De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Vertraagd</button><span class=\"tl-meta\"><span class=\"status status-vertraagd\">Vertraagd</span><span class=\"tl-wanneer\">jan – feb 2027</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(41.6667% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(41.6667% + 6px);right:calc(50% - 2px)\"></i><div class=\"tl-balk status-vertraagd\" data-act=\"taak-bewerk\" data-nr=\"6\" style=\"left:calc(50% + 2px);width:calc(8.3333% - 4px)\" title=\"Vertraagd\njan – feb 2027\nVertraagd\nNa: Te laat\"><span>jan – feb 2027</span></div></div></div></div>"
+      },
+      "uitgebreid: te laat": {
+        "filter": {
+          "zoek": "",
+          "status": "laat",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [],
+        "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen · 0 van 7 getoond",
+        "fasen": [
+          [
+            "Voorbereiding",
+            [],
+            true,
+            "0 van 3 taken",
+            false,
+            false,
+            -1
+          ],
+          [
+            "Uitvoering <b>",
+            [],
+            true,
+            "0 van 3 taken",
+            false,
+            false,
+            -1
+          ],
+          [
+            "",
+            [],
+            true,
+            "0 van 1 taak",
+            false,
+            false,
+            -1
+          ]
+        ],
+        "plaats": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "lijnen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-leeg\">Geen enkele taak past bij wat je zoekt. <button type=\"button\" class=\"knop\" data-act=\"filter-wis\">Filter wissen</button></div></div>"
+      },
+      "standen: te laat": {
+        "filter": {
+          "zoek": "",
+          "status": "laat",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [
+          1,
+          3,
+          5
+        ],
+        "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat · 3 van 8 getoond",
+        "fasen": [],
+        "plaats": [
+          -1,
+          0,
+          -1,
+          1,
+          -1,
+          2,
+          -1,
+          -1
+        ],
+        "lijnen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Te laat</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">aug – okt 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Te laat\naug – okt 2026\nBezig\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Vertraagd en te laat</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (Q3 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">Q3 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(25% + 2px);width:calc(12.5% - 4px)\" title=\"Vertraagd en te laat\nQ3 2026\nVertraagd\nTe laat: Het einde (Q3 2026) is voorbij en de status is niet Klaar.\"><span>Q3 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"5\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"5\" title=\"Taak wijzigen\">Besluit te laat</button><span class=\"tl-meta\"><span class=\"status status-gepland laat\">Gepland</span><span class=\"tl-laat\" title=\"De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">okt 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-gepland laat\" data-act=\"taak-bewerk\" data-nr=\"5\" style=\"left:39.5833%\" title=\"Besluit te laat\nMijlpaal: okt 2026\nGepland\nTe laat: De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\"></div></div></div></div>"
+      },
+      "uitgebreid: eigenaar Anna": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "=Anna",
+          "sorteer": "",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [
+          0,
+          1
+        ],
+        "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen · 2 van 7 getoond",
+        "fasen": [
+          [
+            "Voorbereiding",
+            [
+              0,
+              1
+            ],
+            false,
+            "2 van 3 taken",
+            false,
+            false,
+            0
+          ],
+          [
+            "Uitvoering <b>",
+            [],
+            true,
+            "0 van 3 taken",
+            false,
+            false,
+            -1
+          ],
+          [
+            "",
+            [],
+            true,
+            "0 van 1 taak",
+            false,
+            false,
+            -1
+          ]
+        ],
+        "plaats": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "lijnen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Voorbereiding\" aria-expanded=\"false\" title=\"Fase uitklappen\">Voorbereiding</button><span class=\"tl-fasetel\">2 van 3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Voorbereiding\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(33.3333% + 2px);width:calc(20.8333% - 4px)\" title=\"Voorbereiding\nsep 2026 – jan 2027\n2 van 3 taken\"></div></div></div></div>"
+      },
+      "standen: eigenaar Anna": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": false,
+          "vast": false
+        },
+        "toon": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat",
+        "fasen": [],
+        "plaats": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "lijnen": [
+          0,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Op tijd</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">sep – nov 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"0\" title=\"Omhoog\" aria-label=\"Omhoog\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"0\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Op tijd\nsep – nov 2026\nBezig\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Te laat</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">aug – okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"1\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"1\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(41.6667% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Te laat\naug – okt 2026\nBezig\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Klaar</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">aug – okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"2\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"2\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-klaar\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Klaar\naug – okt 2026\nKlaar\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Vertraagd en te laat</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (Q3 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">Q3 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"3\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"3\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(25% + 2px);width:calc(12.5% - 4px)\" title=\"Vertraagd en te laat\nQ3 2026\nVertraagd\nTe laat: Het einde (Q3 2026) is voorbij en de status is niet Klaar.\"><span>Q3 2026</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Vervallen</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">aug – sep 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"4\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"4\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:calc(29.1667% + 2px);width:calc(8.3333% - 4px)\" title=\"Vervallen\naug – sep 2026\nVervallen\nNa: Op tijd\"><span>aug – sep 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"5\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"5\" title=\"Taak wijzigen\">Besluit te laat</button><span class=\"tl-meta\"><span class=\"status status-gepland laat\">Gepland</span><span class=\"tl-laat\" title=\"De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"5\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"5\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-ruit status-gepland laat\" data-act=\"taak-bewerk\" data-nr=\"5\" style=\"left:39.5833%\" title=\"Besluit te laat\nMijlpaal: okt 2026\nGepland\nTe laat: De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Vertraagd</button><span class=\"tl-meta\"><span class=\"status status-vertraagd\">Vertraagd</span><span class=\"tl-wanneer\">jan – feb 2027</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"6\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"6\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(41.6667% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(41.6667% + 6px);right:calc(50% - 2px)\"></i><div class=\"tl-balk status-vertraagd\" data-act=\"taak-bewerk\" data-nr=\"6\" style=\"left:calc(50% + 2px);width:calc(8.3333% - 4px)\" title=\"Vertraagd\njan – feb 2027\nVertraagd\nNa: Te laat\"><span>jan – feb 2027</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"7\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"7\" title=\"Taak wijzigen\">Vervallen mijlpaal</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">mrt 2027</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"7\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"7\" title=\"Omlaag\" aria-label=\"Omlaag\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"7\" style=\"left:60.4167%\" title=\"Vervallen mijlpaal\nMijlpaal: mrt 2027\nVervallen\"></div></div></div></div>"
+      },
+      "uitgebreid: zonder eigenaar": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "-",
+          "sorteer": "",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [
+          4,
+          6
+        ],
+        "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen · 2 van 7 getoond",
+        "fasen": [
+          [
+            "Voorbereiding",
+            [],
+            true,
+            "0 van 3 taken",
+            false,
+            false,
+            -1
+          ],
+          [
+            "Uitvoering <b>",
+            [
+              4,
+              6
+            ],
+            false,
+            "2 van 3 taken",
+            false,
+            false,
+            0
+          ],
+          [
+            "",
+            [],
+            true,
+            "0 van 1 taak",
+            false,
+            false,
+            -1
+          ]
+        ],
+        "plaats": [
+          -1,
+          -1,
+          -1,
+          -1,
+          1,
+          -1,
+          2
+        ],
+        "lijnen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Uitvoering &lt;b&gt;\" aria-expanded=\"true\" title=\"Fase inklappen\">Uitvoering &lt;b&gt;</button><span class=\"tl-fasetel\">2 van 3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Uitvoering &lt;b&gt;\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(50% + 2px);width:calc(37.5% - 4px)\" title=\"Uitvoering &lt;b&gt;\njan – sep 2027\n2 van 3 taken\"></div></div></div><div class=\"tl-rij\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Oplevering</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-wanneer\">Q3 2027</span></span><span class=\"tl-toelichting\" title=\"Een mijlpaal in een kwartaal\">Een mijlpaal in een kwartaal</span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-gepland\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:81.25%\" title=\"Oplevering\nMijlpaal: Q3 2027\nGepland\nNa: Verbouwing\nEen mijlpaal in een kwartaal\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Zonder begin</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-let\" role=\"img\" aria-label=\"Let op: De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\" title=\"De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\">!</span></span><span class=\"tl-toelichting\" title=\"Geen begin en geen einde\">Geen begin en geen einde</span></div><div class=\"tl-spoor\"><span class=\"tl-fout\">Niet te plaatsen: het begin ‘’ is geen maand of kwartaal.</span></div></div></div>"
+      },
+      "standen: zonder eigenaar": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": false,
+          "vast": false
+        },
+        "toon": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat",
+        "fasen": [],
+        "plaats": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "lijnen": [
+          0,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Op tijd</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">sep – nov 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"0\" title=\"Omhoog\" aria-label=\"Omhoog\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"0\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Op tijd\nsep – nov 2026\nBezig\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Te laat</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">aug – okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"1\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"1\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(41.6667% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Te laat\naug – okt 2026\nBezig\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Klaar</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">aug – okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"2\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"2\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-klaar\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Klaar\naug – okt 2026\nKlaar\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Vertraagd en te laat</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (Q3 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">Q3 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"3\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"3\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(25% + 2px);width:calc(12.5% - 4px)\" title=\"Vertraagd en te laat\nQ3 2026\nVertraagd\nTe laat: Het einde (Q3 2026) is voorbij en de status is niet Klaar.\"><span>Q3 2026</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Vervallen</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">aug – sep 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"4\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"4\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:calc(29.1667% + 2px);width:calc(8.3333% - 4px)\" title=\"Vervallen\naug – sep 2026\nVervallen\nNa: Op tijd\"><span>aug – sep 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"5\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"5\" title=\"Taak wijzigen\">Besluit te laat</button><span class=\"tl-meta\"><span class=\"status status-gepland laat\">Gepland</span><span class=\"tl-laat\" title=\"De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"5\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"5\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-ruit status-gepland laat\" data-act=\"taak-bewerk\" data-nr=\"5\" style=\"left:39.5833%\" title=\"Besluit te laat\nMijlpaal: okt 2026\nGepland\nTe laat: De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Vertraagd</button><span class=\"tl-meta\"><span class=\"status status-vertraagd\">Vertraagd</span><span class=\"tl-wanneer\">jan – feb 2027</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"6\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"6\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(41.6667% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(41.6667% + 6px);right:calc(50% - 2px)\"></i><div class=\"tl-balk status-vertraagd\" data-act=\"taak-bewerk\" data-nr=\"6\" style=\"left:calc(50% + 2px);width:calc(8.3333% - 4px)\" title=\"Vertraagd\njan – feb 2027\nVertraagd\nNa: Te laat\"><span>jan – feb 2027</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"7\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"7\" title=\"Taak wijzigen\">Vervallen mijlpaal</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">mrt 2027</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"7\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"7\" title=\"Omlaag\" aria-label=\"Omlaag\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"7\" style=\"left:60.4167%\" title=\"Vervallen mijlpaal\nMijlpaal: mrt 2027\nVervallen\"></div></div></div></div>"
+      },
+      "uitgebreid: op begin": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "begin",
+          "actief": false,
+          "vast": true
+        },
+        "toon": [
+          0,
+          5,
+          1,
+          2,
+          4,
+          6,
+          3
+        ],
+        "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen · gesorteerd op begin",
+        "fasen": [
+          [
+            "Voorbereiding",
+            [
+              0,
+              5,
+              1
+            ],
+            false,
+            "3 taken",
+            false,
+            false,
+            0
+          ],
+          [
+            "Uitvoering <b>",
+            [
+              2,
+              4,
+              6
+            ],
+            false,
+            "3 taken",
+            false,
+            false,
+            1
+          ],
+          [
+            "",
+            [
+              3
+            ],
+            false,
+            "1 taak",
+            false,
+            false,
+            5
+          ]
+        ],
+        "plaats": [
+          -1,
+          -1,
+          2,
+          6,
+          3,
+          -1,
+          4
+        ],
+        "lijnen": [
+          0,
+          0,
+          2,
+          0,
+          2,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Voorbereiding\" aria-expanded=\"false\" title=\"Fase uitklappen\">Voorbereiding</button><span class=\"tl-fasetel\">3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Voorbereiding\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(33.3333% + 2px);width:calc(20.8333% - 4px)\" title=\"Voorbereiding\nsep 2026 – jan 2027\n3 taken\"></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Uitvoering &lt;b&gt;\" aria-expanded=\"true\" title=\"Fase inklappen\">Uitvoering &lt;b&gt;</button><span class=\"tl-fasetel\">3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Uitvoering &lt;b&gt;\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(50% + 2px);width:calc(37.5% - 4px)\" title=\"Uitvoering &lt;b&gt;\njan – sep 2027\n3 taken\"></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Verbouwing</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-let\" role=\"img\" aria-label=\"Let op: Begint voordat ‘Huurcontract’ klaar is.\" title=\"Begint voordat ‘Huurcontract’ klaar is.\">!</span><span class=\"tl-wanneer\">Q1 – Q2 2027</span><span class=\"tl-eigenaar\">Dirk</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(75% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(75% + 6px)\"></i><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(50% + 2px);width:calc(25% - 4px)\" title=\"Verbouwing\nQ1 – Q2 2027\nBezig · Dirk\nNa: Huurcontract\nLet op: Begint voordat ‘Huurcontract’ klaar is.\"><span>Q1 – Q2 2027</span></div></div></div><div class=\"tl-rij\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Oplevering</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-wanneer\">Q3 2027</span></span><span class=\"tl-toelichting\" title=\"Een mijlpaal in een kwartaal\">Een mijlpaal in een kwartaal</span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(75% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(75% + 6px);right:calc(18.75% + 10px)\"></i><div class=\"tl-ruit status-gepland\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:81.25%\" title=\"Oplevering\nMijlpaal: Q3 2027\nGepland\nNa: Verbouwing\nEen mijlpaal in een kwartaal\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Zonder begin</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-let\" role=\"img\" aria-label=\"Let op: De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\" title=\"De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\">!</span></span><span class=\"tl-toelichting\" title=\"Geen begin en geen einde\">Geen begin en geen einde</span></div><div class=\"tl-spoor\"><span class=\"tl-fout\">Niet te plaatsen: het begin ‘’ is geen maand of kwartaal.</span></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"\" aria-expanded=\"true\" title=\"Fase inklappen\">Zonder fase</button><span class=\"tl-fasetel\">1 taak</span></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(37.5% + 2px);width:calc(50% - 4px)\" title=\"Zonder fase\nokt 2026 – sep 2027\n1 taak\"></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Communicatie</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">okt 2026 – sep 2027</span><span class=\"tl-eigenaar\">Emre</span></span><span class=\"tl-toelichting\" title=\"Zonder fase\">Zonder fase</span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(37.5% + 2px);width:calc(50% - 4px)\" title=\"Communicatie\nokt 2026 – sep 2027\nBezig · Emre\nZonder fase\"><span>okt 2026 – sep 2027</span></div></div></div></div>"
+      },
+      "standen: op begin": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "begin",
+          "actief": false,
+          "vast": true
+        },
+        "toon": [
+          3,
+          4,
+          1,
+          2,
+          0,
+          5,
+          6,
+          7
+        ],
+        "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat · gesorteerd op begin",
+        "fasen": [],
+        "plaats": [
+          4,
+          2,
+          3,
+          0,
+          1,
+          5,
+          6,
+          7
+        ],
+        "lijnen": [
+          1,
+          2,
+          1,
+          0,
+          0,
+          1,
+          2,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Vertraagd en te laat</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (Q3 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">Q3 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(25% + 2px);width:calc(12.5% - 4px)\" title=\"Vertraagd en te laat\nQ3 2026\nVertraagd\nTe laat: Het einde (Q3 2026) is voorbij en de status is niet Klaar.\"><span>Q3 2026</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Vervallen</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">aug – sep 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:calc(29.1667% + 2px);width:calc(8.3333% - 4px)\" title=\"Vervallen\naug – sep 2026\nVervallen\nNa: Op tijd\"><span>aug – sep 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Te laat</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">aug – okt 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(41.6667% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Te laat\naug – okt 2026\nBezig\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Klaar</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">aug – okt 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-klaar\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Klaar\naug – okt 2026\nKlaar\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Op tijd</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">sep – nov 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Op tijd\nsep – nov 2026\nBezig\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"5\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"5\" title=\"Taak wijzigen\">Besluit te laat</button><span class=\"tl-meta\"><span class=\"status status-gepland laat\">Gepland</span><span class=\"tl-laat\" title=\"De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">okt 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-ruit status-gepland laat\" data-act=\"taak-bewerk\" data-nr=\"5\" style=\"left:39.5833%\" title=\"Besluit te laat\nMijlpaal: okt 2026\nGepland\nTe laat: De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Vertraagd</button><span class=\"tl-meta\"><span class=\"status status-vertraagd\">Vertraagd</span><span class=\"tl-wanneer\">jan – feb 2027</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(41.6667% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(41.6667% + 6px);right:calc(50% - 2px)\"></i><div class=\"tl-balk status-vertraagd\" data-act=\"taak-bewerk\" data-nr=\"6\" style=\"left:calc(50% + 2px);width:calc(8.3333% - 4px)\" title=\"Vertraagd\njan – feb 2027\nVertraagd\nNa: Te laat\"><span>jan – feb 2027</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"7\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"7\" title=\"Taak wijzigen\">Vervallen mijlpaal</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">mrt 2027</span></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"7\" style=\"left:60.4167%\" title=\"Vervallen mijlpaal\nMijlpaal: mrt 2027\nVervallen\"></div></div></div></div>"
+      },
+      "uitgebreid: op einde": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "einde",
+          "actief": false,
+          "vast": true
+        },
+        "toon": [
+          0,
+          1,
+          5,
+          2,
+          4,
+          6,
+          3
+        ],
+        "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen · gesorteerd op einde",
+        "fasen": [
+          [
+            "Voorbereiding",
+            [
+              0,
+              1,
+              5
+            ],
+            false,
+            "3 taken",
+            false,
+            false,
+            0
+          ],
+          [
+            "Uitvoering <b>",
+            [
+              2,
+              4,
+              6
+            ],
+            false,
+            "3 taken",
+            false,
+            false,
+            1
+          ],
+          [
+            "",
+            [
+              3
+            ],
+            false,
+            "1 taak",
+            false,
+            false,
+            5
+          ]
+        ],
+        "plaats": [
+          -1,
+          -1,
+          2,
+          6,
+          3,
+          -1,
+          4
+        ],
+        "lijnen": [
+          0,
+          0,
+          2,
+          0,
+          2,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Voorbereiding\" aria-expanded=\"false\" title=\"Fase uitklappen\">Voorbereiding</button><span class=\"tl-fasetel\">3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Voorbereiding\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(33.3333% + 2px);width:calc(20.8333% - 4px)\" title=\"Voorbereiding\nsep 2026 – jan 2027\n3 taken\"></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Uitvoering &lt;b&gt;\" aria-expanded=\"true\" title=\"Fase inklappen\">Uitvoering &lt;b&gt;</button><span class=\"tl-fasetel\">3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Uitvoering &lt;b&gt;\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(50% + 2px);width:calc(37.5% - 4px)\" title=\"Uitvoering &lt;b&gt;\njan – sep 2027\n3 taken\"></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Verbouwing</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-let\" role=\"img\" aria-label=\"Let op: Begint voordat ‘Huurcontract’ klaar is.\" title=\"Begint voordat ‘Huurcontract’ klaar is.\">!</span><span class=\"tl-wanneer\">Q1 – Q2 2027</span><span class=\"tl-eigenaar\">Dirk</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(75% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(75% + 6px)\"></i><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(50% + 2px);width:calc(25% - 4px)\" title=\"Verbouwing\nQ1 – Q2 2027\nBezig · Dirk\nNa: Huurcontract\nLet op: Begint voordat ‘Huurcontract’ klaar is.\"><span>Q1 – Q2 2027</span></div></div></div><div class=\"tl-rij\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Oplevering</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-wanneer\">Q3 2027</span></span><span class=\"tl-toelichting\" title=\"Een mijlpaal in een kwartaal\">Een mijlpaal in een kwartaal</span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(75% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(75% + 6px);right:calc(18.75% + 10px)\"></i><div class=\"tl-ruit status-gepland\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:81.25%\" title=\"Oplevering\nMijlpaal: Q3 2027\nGepland\nNa: Verbouwing\nEen mijlpaal in een kwartaal\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Zonder begin</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-let\" role=\"img\" aria-label=\"Let op: De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\" title=\"De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\">!</span></span><span class=\"tl-toelichting\" title=\"Geen begin en geen einde\">Geen begin en geen einde</span></div><div class=\"tl-spoor\"><span class=\"tl-fout\">Niet te plaatsen: het begin ‘’ is geen maand of kwartaal.</span></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"\" aria-expanded=\"true\" title=\"Fase inklappen\">Zonder fase</button><span class=\"tl-fasetel\">1 taak</span></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(37.5% + 2px);width:calc(50% - 4px)\" title=\"Zonder fase\nokt 2026 – sep 2027\n1 taak\"></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Communicatie</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">okt 2026 – sep 2027</span><span class=\"tl-eigenaar\">Emre</span></span><span class=\"tl-toelichting\" title=\"Zonder fase\">Zonder fase</span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(37.5% + 2px);width:calc(50% - 4px)\" title=\"Communicatie\nokt 2026 – sep 2027\nBezig · Emre\nZonder fase\"><span>okt 2026 – sep 2027</span></div></div></div></div>"
+      },
+      "standen: op einde": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "einde",
+          "actief": false,
+          "vast": true
+        },
+        "toon": [
+          3,
+          4,
+          1,
+          2,
+          5,
+          0,
+          6,
+          7
+        ],
+        "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat · gesorteerd op einde",
+        "fasen": [],
+        "plaats": [
+          5,
+          2,
+          3,
+          0,
+          1,
+          4,
+          6,
+          7
+        ],
+        "lijnen": [
+          1,
+          2,
+          1,
+          0,
+          0,
+          1,
+          2,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Vertraagd en te laat</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (Q3 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">Q3 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(25% + 2px);width:calc(12.5% - 4px)\" title=\"Vertraagd en te laat\nQ3 2026\nVertraagd\nTe laat: Het einde (Q3 2026) is voorbij en de status is niet Klaar.\"><span>Q3 2026</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Vervallen</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">aug – sep 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:calc(29.1667% + 2px);width:calc(8.3333% - 4px)\" title=\"Vervallen\naug – sep 2026\nVervallen\nNa: Op tijd\"><span>aug – sep 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Te laat</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">aug – okt 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(41.6667% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Te laat\naug – okt 2026\nBezig\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Klaar</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">aug – okt 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-klaar\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Klaar\naug – okt 2026\nKlaar\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"5\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"5\" title=\"Taak wijzigen\">Besluit te laat</button><span class=\"tl-meta\"><span class=\"status status-gepland laat\">Gepland</span><span class=\"tl-laat\" title=\"De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">okt 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-ruit status-gepland laat\" data-act=\"taak-bewerk\" data-nr=\"5\" style=\"left:39.5833%\" title=\"Besluit te laat\nMijlpaal: okt 2026\nGepland\nTe laat: De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\"></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Op tijd</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">sep – nov 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Op tijd\nsep – nov 2026\nBezig\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Vertraagd</button><span class=\"tl-meta\"><span class=\"status status-vertraagd\">Vertraagd</span><span class=\"tl-wanneer\">jan – feb 2027</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(41.6667% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(41.6667% + 6px);right:calc(50% - 2px)\"></i><div class=\"tl-balk status-vertraagd\" data-act=\"taak-bewerk\" data-nr=\"6\" style=\"left:calc(50% + 2px);width:calc(8.3333% - 4px)\" title=\"Vertraagd\njan – feb 2027\nVertraagd\nNa: Te laat\"><span>jan – feb 2027</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"7\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"7\" title=\"Taak wijzigen\">Vervallen mijlpaal</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">mrt 2027</span></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"7\" style=\"left:60.4167%\" title=\"Vervallen mijlpaal\nMijlpaal: mrt 2027\nVervallen\"></div></div></div></div>"
+      },
+      "uitgebreid: op naam": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "naam",
+          "actief": false,
+          "vast": true
+        },
+        "toon": [
+          1,
+          5,
+          0,
+          4,
+          2,
+          6,
+          3
+        ],
+        "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen · gesorteerd op naam",
+        "fasen": [
+          [
+            "Voorbereiding",
+            [
+              1,
+              5,
+              0
+            ],
+            false,
+            "3 taken",
+            false,
+            false,
+            0
+          ],
+          [
+            "Uitvoering <b>",
+            [
+              4,
+              2,
+              6
+            ],
+            false,
+            "3 taken",
+            false,
+            false,
+            1
+          ],
+          [
+            "",
+            [
+              3
+            ],
+            false,
+            "1 taak",
+            false,
+            false,
+            5
+          ]
+        ],
+        "plaats": [
+          -1,
+          -1,
+          3,
+          6,
+          2,
+          -1,
+          4
+        ],
+        "lijnen": [
+          0,
+          0,
+          2,
+          0,
+          2,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Voorbereiding\" aria-expanded=\"false\" title=\"Fase uitklappen\">Voorbereiding</button><span class=\"tl-fasetel\">3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Voorbereiding\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(33.3333% + 2px);width:calc(20.8333% - 4px)\" title=\"Voorbereiding\nsep 2026 – jan 2027\n3 taken\"></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Uitvoering &lt;b&gt;\" aria-expanded=\"true\" title=\"Fase inklappen\">Uitvoering &lt;b&gt;</button><span class=\"tl-fasetel\">3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Uitvoering &lt;b&gt;\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(50% + 2px);width:calc(37.5% - 4px)\" title=\"Uitvoering &lt;b&gt;\njan – sep 2027\n3 taken\"></div></div></div><div class=\"tl-rij\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Oplevering</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-wanneer\">Q3 2027</span></span><span class=\"tl-toelichting\" title=\"Een mijlpaal in een kwartaal\">Een mijlpaal in een kwartaal</span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-onder\" style=\"left:calc(75% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(75% + 6px);right:calc(18.75% + 10px)\"></i><div class=\"tl-ruit status-gepland\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:81.25%\" title=\"Oplevering\nMijlpaal: Q3 2027\nGepland\nNa: Verbouwing\nEen mijlpaal in een kwartaal\"></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Verbouwing</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-let\" role=\"img\" aria-label=\"Let op: Begint voordat ‘Huurcontract’ klaar is.\" title=\"Begint voordat ‘Huurcontract’ klaar is.\">!</span><span class=\"tl-wanneer\">Q1 – Q2 2027</span><span class=\"tl-eigenaar\">Dirk</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(75% - 2px)\"></i><i class=\"tl-lijn tl-boven\" style=\"left:calc(75% + 6px)\"></i><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(50% + 2px);width:calc(25% - 4px)\" title=\"Verbouwing\nQ1 – Q2 2027\nBezig · Dirk\nNa: Huurcontract\nLet op: Begint voordat ‘Huurcontract’ klaar is.\"><span>Q1 – Q2 2027</span></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Zonder begin</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-let\" role=\"img\" aria-label=\"Let op: De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\" title=\"De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\">!</span></span><span class=\"tl-toelichting\" title=\"Geen begin en geen einde\">Geen begin en geen einde</span></div><div class=\"tl-spoor\"><span class=\"tl-fout\">Niet te plaatsen: het begin ‘’ is geen maand of kwartaal.</span></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"\" aria-expanded=\"true\" title=\"Fase inklappen\">Zonder fase</button><span class=\"tl-fasetel\">1 taak</span></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(37.5% + 2px);width:calc(50% - 4px)\" title=\"Zonder fase\nokt 2026 – sep 2027\n1 taak\"></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Communicatie</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">okt 2026 – sep 2027</span><span class=\"tl-eigenaar\">Emre</span></span><span class=\"tl-toelichting\" title=\"Zonder fase\">Zonder fase</span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(37.5% + 2px);width:calc(50% - 4px)\" title=\"Communicatie\nokt 2026 – sep 2027\nBezig · Emre\nZonder fase\"><span>okt 2026 – sep 2027</span></div></div></div></div>"
+      },
+      "standen: op naam": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "naam",
+          "actief": false,
+          "vast": true
+        },
+        "toon": [
+          5,
+          2,
+          0,
+          1,
+          6,
+          3,
+          4,
+          7
+        ],
+        "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat · gesorteerd op naam",
+        "fasen": [],
+        "plaats": [
+          2,
+          3,
+          1,
+          5,
+          6,
+          0,
+          4,
+          7
+        ],
+        "lijnen": [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij\" data-nr=\"5\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"5\" title=\"Taak wijzigen\">Besluit te laat</button><span class=\"tl-meta\"><span class=\"status status-gepland laat\">Gepland</span><span class=\"tl-laat\" title=\"De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">okt 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-gepland laat\" data-act=\"taak-bewerk\" data-nr=\"5\" style=\"left:39.5833%\" title=\"Besluit te laat\nMijlpaal: okt 2026\nGepland\nTe laat: De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\"></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Klaar</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">aug – okt 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-klaar\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Klaar\naug – okt 2026\nKlaar\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Op tijd</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">sep – nov 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Op tijd\nsep – nov 2026\nBezig\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Te laat</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">aug – okt 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(41.6667% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Te laat\naug – okt 2026\nBezig\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Vertraagd</button><span class=\"tl-meta\"><span class=\"status status-vertraagd\">Vertraagd</span><span class=\"tl-wanneer\">jan – feb 2027</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(41.6667% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(41.6667% + 6px);right:calc(50% - 2px)\"></i><div class=\"tl-balk status-vertraagd\" data-act=\"taak-bewerk\" data-nr=\"6\" style=\"left:calc(50% + 2px);width:calc(8.3333% - 4px)\" title=\"Vertraagd\njan – feb 2027\nVertraagd\nNa: Te laat\"><span>jan – feb 2027</span></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Vertraagd en te laat</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (Q3 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">Q3 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(25% + 2px);width:calc(12.5% - 4px)\" title=\"Vertraagd en te laat\nQ3 2026\nVertraagd\nTe laat: Het einde (Q3 2026) is voorbij en de status is niet Klaar.\"><span>Q3 2026</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Vervallen</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">aug – sep 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:calc(29.1667% + 2px);width:calc(8.3333% - 4px)\" title=\"Vervallen\naug – sep 2026\nVervallen\nNa: Op tijd\"><span>aug – sep 2026</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"7\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"7\" title=\"Taak wijzigen\">Vervallen mijlpaal</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">mrt 2027</span></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"7\" style=\"left:60.4167%\" title=\"Vervallen mijlpaal\nMijlpaal: mrt 2027\nVervallen\"></div></div></div></div>"
+      },
+      "uitgebreid: op status": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "status",
+          "actief": false,
+          "vast": true
+        },
+        "toon": [
+          5,
+          0,
+          1,
+          4,
+          6,
+          2,
+          3
+        ],
+        "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen · gesorteerd op status",
+        "fasen": [
+          [
+            "Voorbereiding",
+            [
+              5,
+              0,
+              1
+            ],
+            false,
+            "3 taken",
+            false,
+            false,
+            0
+          ],
+          [
+            "Uitvoering <b>",
+            [
+              4,
+              6,
+              2
+            ],
+            false,
+            "3 taken",
+            false,
+            false,
+            1
+          ],
+          [
+            "",
+            [
+              3
+            ],
+            false,
+            "1 taak",
+            false,
+            false,
+            5
+          ]
+        ],
+        "plaats": [
+          -1,
+          -1,
+          4,
+          6,
+          2,
+          -1,
+          3
+        ],
+        "lijnen": [
+          0,
+          0,
+          2,
+          0,
+          2,
+          0,
+          1
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Voorbereiding\" aria-expanded=\"false\" title=\"Fase uitklappen\">Voorbereiding</button><span class=\"tl-fasetel\">3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Voorbereiding\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(33.3333% + 2px);width:calc(20.8333% - 4px)\" title=\"Voorbereiding\nsep 2026 – jan 2027\n3 taken\"></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Uitvoering &lt;b&gt;\" aria-expanded=\"true\" title=\"Fase inklappen\">Uitvoering &lt;b&gt;</button><span class=\"tl-fasetel\">3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Uitvoering &lt;b&gt;\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(50% + 2px);width:calc(37.5% - 4px)\" title=\"Uitvoering &lt;b&gt;\njan – sep 2027\n3 taken\"></div></div></div><div class=\"tl-rij\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Oplevering</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-wanneer\">Q3 2027</span></span><span class=\"tl-toelichting\" title=\"Een mijlpaal in een kwartaal\">Een mijlpaal in een kwartaal</span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-onder\" style=\"left:calc(75% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(75% + 6px);right:calc(18.75% + 10px)\"></i><div class=\"tl-ruit status-gepland\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:81.25%\" title=\"Oplevering\nMijlpaal: Q3 2027\nGepland\nNa: Verbouwing\nEen mijlpaal in een kwartaal\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Zonder begin</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-let\" role=\"img\" aria-label=\"Let op: De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\" title=\"De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\">!</span></span><span class=\"tl-toelichting\" title=\"Geen begin en geen einde\">Geen begin en geen einde</span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(75% + 6px)\"></i><span class=\"tl-fout\">Niet te plaatsen: het begin ‘’ is geen maand of kwartaal.</span></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Verbouwing</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-let\" role=\"img\" aria-label=\"Let op: Begint voordat ‘Huurcontract’ klaar is.\" title=\"Begint voordat ‘Huurcontract’ klaar is.\">!</span><span class=\"tl-wanneer\">Q1 – Q2 2027</span><span class=\"tl-eigenaar\">Dirk</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(75% - 2px)\"></i><i class=\"tl-lijn tl-boven\" style=\"left:calc(75% + 6px)\"></i><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(50% + 2px);width:calc(25% - 4px)\" title=\"Verbouwing\nQ1 – Q2 2027\nBezig · Dirk\nNa: Huurcontract\nLet op: Begint voordat ‘Huurcontract’ klaar is.\"><span>Q1 – Q2 2027</span></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"\" aria-expanded=\"true\" title=\"Fase inklappen\">Zonder fase</button><span class=\"tl-fasetel\">1 taak</span></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(37.5% + 2px);width:calc(50% - 4px)\" title=\"Zonder fase\nokt 2026 – sep 2027\n1 taak\"></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Communicatie</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">okt 2026 – sep 2027</span><span class=\"tl-eigenaar\">Emre</span></span><span class=\"tl-toelichting\" title=\"Zonder fase\">Zonder fase</span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(37.5% + 2px);width:calc(50% - 4px)\" title=\"Communicatie\nokt 2026 – sep 2027\nBezig · Emre\nZonder fase\"><span>okt 2026 – sep 2027</span></div></div></div></div>"
+      },
+      "standen: op status": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "status",
+          "actief": false,
+          "vast": true
+        },
+        "toon": [
+          5,
+          0,
+          1,
+          3,
+          6,
+          2,
+          4,
+          7
+        ],
+        "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat · gesorteerd op status",
+        "fasen": [],
+        "plaats": [
+          1,
+          2,
+          5,
+          3,
+          6,
+          0,
+          4,
+          7
+        ],
+        "lijnen": [
+          0,
+          2,
+          0,
+          1,
+          0,
+          0,
+          2,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij\" data-nr=\"5\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"5\" title=\"Taak wijzigen\">Besluit te laat</button><span class=\"tl-meta\"><span class=\"status status-gepland laat\">Gepland</span><span class=\"tl-laat\" title=\"De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">okt 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-gepland laat\" data-act=\"taak-bewerk\" data-nr=\"5\" style=\"left:39.5833%\" title=\"Besluit te laat\nMijlpaal: okt 2026\nGepland\nTe laat: De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\"></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Op tijd</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">sep – nov 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Op tijd\nsep – nov 2026\nBezig\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Te laat</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">aug – okt 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(41.6667% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Te laat\naug – okt 2026\nBezig\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Vertraagd en te laat</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (Q3 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">Q3 2026</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(25% + 2px);width:calc(12.5% - 4px)\" title=\"Vertraagd en te laat\nQ3 2026\nVertraagd\nTe laat: Het einde (Q3 2026) is voorbij en de status is niet Klaar.\"><span>Q3 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Vertraagd</button><span class=\"tl-meta\"><span class=\"status status-vertraagd\">Vertraagd</span><span class=\"tl-wanneer\">jan – feb 2027</span></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(41.6667% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(41.6667% + 6px);right:calc(50% - 2px)\"></i><div class=\"tl-balk status-vertraagd\" data-act=\"taak-bewerk\" data-nr=\"6\" style=\"left:calc(50% + 2px);width:calc(8.3333% - 4px)\" title=\"Vertraagd\njan – feb 2027\nVertraagd\nNa: Te laat\"><span>jan – feb 2027</span></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Klaar</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">aug – okt 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-klaar\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Klaar\naug – okt 2026\nKlaar\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Vervallen</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">aug – sep 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:calc(29.1667% + 2px);width:calc(8.3333% - 4px)\" title=\"Vervallen\naug – sep 2026\nVervallen\nNa: Op tijd\"><span>aug – sep 2026</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"7\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"7\" title=\"Taak wijzigen\">Vervallen mijlpaal</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">mrt 2027</span></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"7\" style=\"left:60.4167%\" title=\"Vervallen mijlpaal\nMijlpaal: mrt 2027\nVervallen\"></div></div></div></div>"
+      },
+      "uitgebreid: alles samen": {
+        "filter": {
+          "zoek": "e",
+          "status": "bezig",
+          "eigenaar": "=Bram",
+          "sorteer": "naam",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [
+          5
+        ],
+        "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen · 1 van 7 getoond · gesorteerd op naam",
+        "fasen": [
+          [
+            "Voorbereiding",
+            [
+              5
+            ],
+            false,
+            "1 van 3 taken",
+            false,
+            false,
+            0
+          ],
+          [
+            "Uitvoering <b>",
+            [],
+            true,
+            "0 van 3 taken",
+            false,
+            false,
+            -1
+          ],
+          [
+            "",
+            [],
+            true,
+            "0 van 1 taak",
+            false,
+            false,
+            -1
+          ]
+        ],
+        "plaats": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "lijnen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Voorbereiding\" aria-expanded=\"false\" title=\"Fase uitklappen\">Voorbereiding</button><span class=\"tl-fasetel\">1 van 3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Voorbereiding\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(33.3333% + 2px);width:calc(20.8333% - 4px)\" title=\"Voorbereiding\nsep 2026 – jan 2027\n1 van 3 taken\"></div></div></div></div>"
+      },
+      "standen: alles samen": {
+        "filter": {
+          "zoek": "e",
+          "status": "bezig",
+          "eigenaar": "",
+          "sorteer": "naam",
+          "actief": true,
+          "vast": true
+        },
+        "toon": [
+          0,
+          1
+        ],
+        "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat · 2 van 8 getoond · gesorteerd op naam",
+        "fasen": [],
+        "plaats": [
+          0,
+          1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "lijnen": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Op tijd</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">sep – nov 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Op tijd\nsep – nov 2026\nBezig\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Te laat</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">aug – okt 2026</span></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Te laat\naug – okt 2026\nBezig\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.\"><span>aug – okt 2026</span></div></div></div></div>"
+      },
+      "uitgebreid: onbekende keuzes": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": false,
+          "vast": false
+        },
+        "toon": [
+          0,
+          1,
+          5,
+          2,
+          4,
+          6,
+          3
+        ],
+        "samenvatting": "5 taken · 2 mijlpalen · 2026 – 2027 · 3 waarschuwingen",
+        "fasen": [
+          [
+            "Voorbereiding",
+            [
+              0,
+              1,
+              5
+            ],
+            false,
+            "3 taken",
+            false,
+            true,
+            0
+          ],
+          [
+            "Uitvoering <b>",
+            [
+              2,
+              4,
+              6
+            ],
+            false,
+            "3 taken",
+            true,
+            true,
+            1
+          ],
+          [
+            "",
+            [
+              3
+            ],
+            false,
+            "1 taak",
+            true,
+            false,
+            5
+          ]
+        ],
+        "plaats": [
+          -1,
+          -1,
+          2,
+          6,
+          3,
+          -1,
+          4
+        ],
+        "lijnen": [
+          0,
+          0,
+          2,
+          0,
+          2,
+          0,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Voorbereiding\" aria-expanded=\"false\" title=\"Fase uitklappen\">Voorbereiding</button><span class=\"tl-fasetel\">3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Voorbereiding\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"fase-omhoog\" data-fase=\"Voorbereiding\" title=\"Omhoog\" aria-label=\"Omhoog\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"fase-omlaag\" data-fase=\"Voorbereiding\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(33.3333% + 2px);width:calc(20.8333% - 4px)\" title=\"Voorbereiding\nsep 2026 – jan 2027\n3 taken\"></div></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"Uitvoering &lt;b&gt;\" aria-expanded=\"true\" title=\"Fase inklappen\">Uitvoering &lt;b&gt;</button><span class=\"tl-fasetel\">3 taken</span><button type=\"button\" class=\"tl-fasepen\" data-act=\"fase-bewerk\" data-fase=\"Uitvoering &lt;b&gt;\" title=\"Fase hernoemen\" aria-label=\"Fase hernoemen\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg></button><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"fase-omhoog\" data-fase=\"Uitvoering &lt;b&gt;\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"fase-omlaag\" data-fase=\"Uitvoering &lt;b&gt;\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(50% + 2px);width:calc(37.5% - 4px)\" title=\"Uitvoering &lt;b&gt;\njan – sep 2027\n3 taken\"></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Verbouwing</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-let\" role=\"img\" aria-label=\"Let op: Begint voordat ‘Huurcontract’ klaar is.\" title=\"Begint voordat ‘Huurcontract’ klaar is.\">!</span><span class=\"tl-wanneer\">Q1 – Q2 2027</span><span class=\"tl-eigenaar\">Dirk</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"2\" title=\"Omhoog\" aria-label=\"Omhoog\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"2\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(75% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(75% + 6px)\"></i><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(50% + 2px);width:calc(25% - 4px)\" title=\"Verbouwing\nQ1 – Q2 2027\nBezig · Dirk\nNa: Huurcontract\nLet op: Begint voordat ‘Huurcontract’ klaar is.\"><span>Q1 – Q2 2027</span></div></div></div><div class=\"tl-rij\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Oplevering</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-wanneer\">Q3 2027</span></span><span class=\"tl-toelichting\" title=\"Een mijlpaal in een kwartaal\">Een mijlpaal in een kwartaal</span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"4\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"4\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(75% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(75% + 6px);right:calc(18.75% + 10px)\"></i><div class=\"tl-ruit status-gepland\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:81.25%\" title=\"Oplevering\nMijlpaal: Q3 2027\nGepland\nNa: Verbouwing\nEen mijlpaal in een kwartaal\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Zonder begin</button><span class=\"tl-meta\"><span class=\"status status-gepland\">Gepland</span><span class=\"tl-let\" role=\"img\" aria-label=\"Let op: De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\" title=\"De voorganger ‘Bestaat niet &lt;i&gt;’ is niet gevonden.\">!</span></span><span class=\"tl-toelichting\" title=\"Geen begin en geen einde\">Geen begin en geen einde</span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"6\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"6\" title=\"Omlaag\" aria-label=\"Omlaag\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><span class=\"tl-fout\">Niet te plaatsen: het begin ‘’ is geen maand of kwartaal.</span></div></div><div class=\"tl-rij tl-fase\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-fasenaam\" data-act=\"fase-klap\" data-fase=\"\" aria-expanded=\"true\" title=\"Fase inklappen\">Zonder fase</button><span class=\"tl-fasetel\">1 taak</span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"fase-omhoog\" data-fase=\"\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"fase-omlaag\" data-fase=\"\" title=\"Omlaag\" aria-label=\"Omlaag\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-fasebalk\" style=\"left:calc(37.5% + 2px);width:calc(50% - 4px)\" title=\"Zonder fase\nokt 2026 – sep 2027\n1 taak\"></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Communicatie</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">okt 2026 – sep 2027</span><span class=\"tl-eigenaar\">Emre</span></span><span class=\"tl-toelichting\" title=\"Zonder fase\">Zonder fase</span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(37.5% + 2px);width:calc(50% - 4px)\" title=\"Communicatie\nokt 2026 – sep 2027\nBezig · Emre\nZonder fase\"><span>okt 2026 – sep 2027</span></div></div></div></div>"
+      },
+      "standen: onbekende keuzes": {
+        "filter": {
+          "zoek": "",
+          "status": "",
+          "eigenaar": "",
+          "sorteer": "",
+          "actief": false,
+          "vast": false
+        },
+        "toon": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "samenvatting": "6 taken · 2 mijlpalen · 2026 – 2027 · 3 te laat",
+        "fasen": [],
+        "plaats": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "lijnen": [
+          0,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        "html": "<div class=\"tl met-vandaag\" data-weergave=\"kwartalen\" style=\"--tl-kolommen:8;--tl-jaren:2;--tl-vandaag:45.625%\"><div class=\"tl-kop\"><div class=\"tl-hoek\">Taak</div><div class=\"tl-schaal\"><div class=\"tl-jaren\"><div class=\"tl-jaar\">2026</div><div class=\"tl-jaar\">2027</div></div><div class=\"tl-kolommen\"><div class=\"tl-kolom\" title=\"Q1 2026\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2026\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2026\">Q3</div><div class=\"tl-kolom nu\" title=\"Q4 2026\">Q4</div><div class=\"tl-kolom\" title=\"Q1 2027\">Q1</div><div class=\"tl-kolom\" title=\"Q2 2027\">Q2</div><div class=\"tl-kolom\" title=\"Q3 2027\">Q3</div><div class=\"tl-kolom\" title=\"Q4 2027\">Q4</div></div></div></div><div class=\"tl-rij\" data-nr=\"0\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"0\" title=\"Taak wijzigen\">Op tijd</button><span class=\"tl-meta\"><span class=\"status status-bezig\">Bezig</span><span class=\"tl-wanneer\">sep – nov 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"0\" title=\"Omhoog\" aria-label=\"Omhoog\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"0\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-balk status-bezig\" data-act=\"taak-bewerk\" data-nr=\"0\" style=\"left:calc(33.3333% + 2px);width:calc(12.5% - 4px)\" title=\"Op tijd\nsep – nov 2026\nBezig\"><span>sep – nov 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"1\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"1\" title=\"Taak wijzigen\">Te laat</button><span class=\"tl-meta\"><span class=\"status status-bezig laat\">Bezig</span><span class=\"tl-laat\" title=\"Het einde (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">aug – okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"1\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"1\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-stomp\" style=\"left:calc(41.6667% - 2px)\"></i><i class=\"tl-lijn tl-onder\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-bezig laat\" data-act=\"taak-bewerk\" data-nr=\"1\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Te laat\naug – okt 2026\nBezig\nTe laat: Het einde (okt 2026) is voorbij en de status is niet Klaar.\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"2\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"2\" title=\"Taak wijzigen\">Klaar</button><span class=\"tl-meta\"><span class=\"status status-klaar\">Klaar</span><span class=\"tl-wanneer\">aug – okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"2\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"2\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-klaar\" data-act=\"taak-bewerk\" data-nr=\"2\" style=\"left:calc(29.1667% + 2px);width:calc(12.5% - 4px)\" title=\"Klaar\naug – okt 2026\nKlaar\"><span>aug – okt 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"3\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"3\" title=\"Taak wijzigen\">Vertraagd en te laat</button><span class=\"tl-meta\"><span class=\"status status-vertraagd laat\">Vertraagd</span><span class=\"tl-laat\" title=\"Het einde (Q3 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">Q3 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"3\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"3\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vertraagd laat\" data-act=\"taak-bewerk\" data-nr=\"3\" style=\"left:calc(25% + 2px);width:calc(12.5% - 4px)\" title=\"Vertraagd en te laat\nQ3 2026\nVertraagd\nTe laat: Het einde (Q3 2026) is voorbij en de status is niet Klaar.\"><span>Q3 2026</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"4\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"4\" title=\"Taak wijzigen\">Vervallen</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">aug – sep 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"4\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"4\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-balk status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"4\" style=\"left:calc(29.1667% + 2px);width:calc(8.3333% - 4px)\" title=\"Vervallen\naug – sep 2026\nVervallen\nNa: Op tijd\"><span>aug – sep 2026</span></div></div></div><div class=\"tl-rij\" data-nr=\"5\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"5\" title=\"Taak wijzigen\">Besluit te laat</button><span class=\"tl-meta\"><span class=\"status status-gepland laat\">Gepland</span><span class=\"tl-laat\" title=\"De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\">Te laat</span><span class=\"tl-wanneer\">okt 2026</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"5\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"5\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-door\" style=\"left:calc(41.6667% + 6px)\"></i><div class=\"tl-ruit status-gepland laat\" data-act=\"taak-bewerk\" data-nr=\"5\" style=\"left:39.5833%\" title=\"Besluit te laat\nMijlpaal: okt 2026\nGepland\nTe laat: De mijlpaal (okt 2026) is voorbij en de status is niet Klaar.\"></div></div></div><div class=\"tl-rij\" data-nr=\"6\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"6\" title=\"Taak wijzigen\">Vertraagd</button><span class=\"tl-meta\"><span class=\"status status-vertraagd\">Vertraagd</span><span class=\"tl-wanneer\">jan – feb 2027</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"6\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"6\" title=\"Omlaag\" aria-label=\"Omlaag\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><i class=\"tl-lijn tl-boven\" style=\"left:calc(41.6667% + 6px)\"></i><i class=\"tl-lijn tl-recht\" style=\"left:calc(41.6667% + 6px);right:calc(50% - 2px)\"></i><div class=\"tl-balk status-vertraagd\" data-act=\"taak-bewerk\" data-nr=\"6\" style=\"left:calc(50% + 2px);width:calc(8.3333% - 4px)\" title=\"Vertraagd\njan – feb 2027\nVertraagd\nNa: Te laat\"><span>jan – feb 2027</span></div></div></div><div class=\"tl-rij tl-vervallen\" data-nr=\"7\"><div class=\"tl-naam\"><button type=\"button\" class=\"tl-taak\" data-act=\"taak-bewerk\" data-nr=\"7\" title=\"Taak wijzigen\">Vervallen mijlpaal</button><span class=\"tl-meta\"><span class=\"status status-vervallen\">Vervallen</span><span class=\"tl-wanneer\">mrt 2027</span></span><span class=\"tl-schuif\"><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omhoog\" data-nr=\"7\" title=\"Omhoog\" aria-label=\"Omhoog\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 15l6-6 6 6\"/></svg></button><button type=\"button\" class=\"tl-pijl\" data-act=\"taak-omlaag\" data-nr=\"7\" title=\"Omlaag\" aria-label=\"Omlaag\" disabled><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></span></div><div class=\"tl-spoor\"><div class=\"tl-ruit status-vervallen\" data-act=\"taak-bewerk\" data-nr=\"7\" style=\"left:60.4167%\" title=\"Vervallen mijlpaal\nMijlpaal: mrt 2027\nVervallen\"></div></div></div></div>"
+      }
+    }
   },
   "versleep": {
     "maanden taak 0 schuif -20": {
