@@ -311,6 +311,10 @@ test('zonder map: hernoemen, een kopie die je nog moet downloaden, en verwijdere
     assert.deepEqual(await projecten(p), []);
     assert.equal(await melding(p), '‘Plan 2028’ is uit de pagina gehaald. Je bestand is niet veranderd.');
     assert.equal(fs.readdirSync(map).length, 1, 'verwijderen downloadt niets');
+    // zonder map onthoudt de pagina niets (v17): een stijl kiezen maakt geen bestand en geen download
+    await p.evalJs('(function () { const st = document.getElementById("stijl"); st.value = "compact"; st.dispatchEvent(new Event("change", { bubbles: true })); return 0; })()');
+    assert.equal(await p.evalJs('document.body.dataset.stijl'), 'compact');
+    assert.equal(fs.readdirSync(map).length, 1, 'geen instellingenbestand in de downloads');
     // zonder map is er geen bewaking: de timer loopt, maar doet niets (v16)
     await kies(p, [['plan.md', PLAN]]);
     await p.wachtTot("!document.getElementById('project').hidden && document.getElementById('project-titel').textContent === 'Plan 2027'");

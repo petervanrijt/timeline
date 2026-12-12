@@ -335,7 +335,7 @@ test('Presentatie: grotere letters en hogere rijen, zonder de lijst met projecte
     const t = m.taken[0];
     await p.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: t[0] + 5, y: (t[2] + t[3]) / 2, button: 'left', clickCount: 1 });
     await p.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: t[0] + 5, y: (t[2] + t[3]) / 2, button: 'left', clickCount: 1 });
-    assert.deepEqual(await p.evalJs("[document.getElementById('taakvenster').open, 'website.md.concept' in window.__map.bestanden, document.body.dataset.sleep || '-', window.__geschreven.length]"), [false, false, '-', 0]);
+    assert.deepEqual(await p.evalJs("[document.getElementById('taakvenster').open, 'website.md.concept' in window.__map.bestanden, document.body.dataset.sleep || '-', window.__geschreven.filter(function (n) { return n !== 'timeline-instellingen.json'; }).length]"), [false, false, '-', 0]);
     // Maanden of Kwartalen en Tijdlijn of Lijst kies je nog wel
     await p.klik('#weergave-kwartalen');
     assert.equal((await p.evalJs(METING)).kolommen.length, 8);

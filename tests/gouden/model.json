@@ -849,6 +849,126 @@
       "pas": "Je bestand verandert niet; download daarna de nieuwe versie."
     }
   ],
+  "instellingen": {
+    "naam": "timeline-instellingen.json",
+    "gelezen": {
+      "geen bestand": {
+        "ok": true,
+        "ruw": null,
+        "stijl": "",
+        "beeld": "",
+        "sorteer": "",
+        "projecten": {}
+      },
+      "leeg object": {
+        "ok": true,
+        "ruw": {},
+        "stijl": "",
+        "beeld": "",
+        "sorteer": "",
+        "projecten": {}
+      },
+      "geen JSON": {
+        "ok": false,
+        "ruw": null,
+        "stijl": "",
+        "beeld": "",
+        "sorteer": "",
+        "projecten": {}
+      },
+      "een lijst": {
+        "ok": false,
+        "ruw": null,
+        "stijl": "",
+        "beeld": "",
+        "sorteer": "",
+        "projecten": {}
+      },
+      "alles": {
+        "ok": true,
+        "ruw": {
+          "versie": 1,
+          "stijl": "compact",
+          "beeld": "lijst",
+          "sorteer": "einde",
+          "projecten": {
+            "plan.md": {
+              "weergave": "kwartalen",
+              "van": "2026",
+              "tot": "2028",
+              "dicht": [
+                "Fase <1>",
+                "Fase 2"
+              ]
+            }
+          }
+        },
+        "stijl": "compact",
+        "beeld": "lijst",
+        "sorteer": "einde",
+        "projecten": {
+          "plan.md": {
+            "weergave": "kwartalen",
+            "van": "2026",
+            "tot": "2028",
+            "dicht": [
+              "Fase <1>",
+              "Fase 2"
+            ]
+          }
+        }
+      },
+      "eigen sleutels": {
+        "ok": true,
+        "ruw": {
+          "stijl": "presentatie",
+          "eigen": {
+            "a": 1
+          },
+          "projecten": {
+            "plan.md": {
+              "weergave": "weken",
+              "kleur": "rood"
+            },
+            "elders.md": {
+              "weergave": "maanden"
+            }
+          }
+        },
+        "stijl": "",
+        "beeld": "",
+        "sorteer": "",
+        "projecten": {
+          "plan.md": {
+            "weergave": "",
+            "van": "",
+            "tot": "",
+            "dicht": []
+          },
+          "elders.md": {
+            "weergave": "maanden",
+            "van": "",
+            "tot": "",
+            "dicht": []
+          }
+        }
+      }
+    },
+    "geschreven": {
+      "geen bestand + standaard": null,
+      "geen bestand + gekozen": "{\n  \"versie\": 1,\n  \"stijl\": \"compact\",\n  \"beeld\": \"lijst\",\n  \"sorteer\": \"naam\",\n  \"projecten\": {\n    \"plan.md\": {\n      \"weergave\": \"maanden\",\n      \"van\": \"2027\",\n      \"dicht\": [\n        \"Fase 2\"\n      ]\n    }\n  }\n}\n",
+      "geen bestand + presentatie": null,
+      "leeg object + standaard": "{\n  \"versie\": 1\n}\n",
+      "leeg object + gekozen": "{\n  \"versie\": 1,\n  \"stijl\": \"compact\",\n  \"beeld\": \"lijst\",\n  \"sorteer\": \"naam\",\n  \"projecten\": {\n    \"plan.md\": {\n      \"weergave\": \"maanden\",\n      \"van\": \"2027\",\n      \"dicht\": [\n        \"Fase 2\"\n      ]\n    }\n  }\n}\n",
+      "leeg object + presentatie": "{\n  \"versie\": 1\n}\n",
+      "alles + standaard": "{\n  \"versie\": 1\n}\n",
+      "alles + gekozen": "{\n  \"versie\": 1,\n  \"stijl\": \"compact\",\n  \"beeld\": \"lijst\",\n  \"sorteer\": \"naam\",\n  \"projecten\": {\n    \"plan.md\": {\n      \"weergave\": \"maanden\",\n      \"van\": \"2027\",\n      \"dicht\": [\n        \"Fase 2\"\n      ]\n    }\n  }\n}\n",
+      "alles + presentatie": "{\n  \"versie\": 1,\n  \"stijl\": \"compact\",\n  \"projecten\": {\n    \"plan.md\": {\n      \"weergave\": \"kwartalen\",\n      \"van\": \"2026\",\n      \"tot\": \"2028\",\n      \"dicht\": [\n        \"Fase <1>\",\n        \"Fase 2\"\n      ]\n    }\n  }\n}\n",
+      "eigen sleutels + standaard": "{\n  \"versie\": 1,\n  \"projecten\": {\n    \"elders.md\": {\n      \"weergave\": \"maanden\"\n    },\n    \"plan.md\": {\n      \"kleur\": \"rood\"\n    }\n  },\n  \"eigen\": {\n    \"a\": 1\n  }\n}\n",
+      "eigen sleutels + gekozen": "{\n  \"versie\": 1,\n  \"stijl\": \"compact\",\n  \"beeld\": \"lijst\",\n  \"sorteer\": \"naam\",\n  \"projecten\": {\n    \"elders.md\": {\n      \"weergave\": \"maanden\"\n    },\n    \"plan.md\": {\n      \"weergave\": \"maanden\",\n      \"van\": \"2027\",\n      \"dicht\": [\n        \"Fase 2\"\n      ],\n      \"kleur\": \"rood\"\n    }\n  },\n  \"eigen\": {\n    \"a\": 1\n  }\n}\n",
+      "eigen sleutels + presentatie": "{\n  \"versie\": 1,\n  \"projecten\": {\n    \"plan.md\": {\n      \"weergave\": \"weken\",\n      \"kleur\": \"rood\"\n    },\n    \"elders.md\": {\n      \"weergave\": \"maanden\"\n    }\n  },\n  \"eigen\": {\n    \"a\": 1\n  }\n}\n"
+    }
+  },
   "buiten": {
     "basis -, tekst a, schijf -, keuze -, dicht": [
       {

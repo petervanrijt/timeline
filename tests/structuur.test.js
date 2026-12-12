@@ -102,6 +102,20 @@ test('de bewaking op wijzigingen van buitenaf: één timer, en ze leest alleen',
   assert.equal(alle(/await laag\.lees\(naam\);\s*if \(laag !== staat\.laag \|\| !magKijken\(\)\) break;/g, ronde, 0).length, 1, 'direct na het lezen wordt opnieuw gekeken of het nog mag');
 });
 
+test('instellingen: één bestand in de map, geschreven via de gegevenslaag op één plek; nog steeds niets in de browser', function () {
+  const scherm = deel('tijdlijn'), kernTekst = deel('tijdlijn-kern');
+  assert.match(kernTekst, /const INSTELLINGEN = 'timeline-instellingen\.json';/);
+  // één plek die het bestand schrijft (als eigen bestand van de pagina) en één die het leest
+  assert.deepEqual(alle(/laag\.(schrijf|lees|verwijder|hernoem)\(INSTELLINGEN[^)]*\)/g, scherm, 0), ["laag.schrijf(INSTELLINGEN, tekst, { eigen: true, magLeeg: true })", 'laag.lees(INSTELLINGEN)']);
+  // zonder map wordt er niets gelezen of geschreven
+  assert.match(scherm, /if \(laag\.alleenLezen\) return '';\s*const r = await laag\.lees\(INSTELLINGEN\)/);
+  assert.match(scherm, /function bewaarKeuzes\(\) \{\s*const i = staat\.instellingen, laag = staat\.laag;\s*if \(i\.uit \|\| !laag\) return;/);
+  // de kern ontleedt het bestand met JSON.parse binnen een try, en nergens anders wordt tekst van buiten uitgevoerd
+  assert.equal(alle(/JSON\.parse\(/g, kernTekst, 0).length, 1);
+  assert.match(kernTekst, /try \{ ruw = JSON\.parse\(String\(tekst\)\.replace\(\/\^\\uFEFF\/, ''\)\); \} catch \(e\) \{ ruw = null; \}/);
+  [/\beval\s*\(/, /new Function\b/, /localStorage/, /sessionStorage/, /indexedDB/, /document\.cookie/].forEach(function (re) { assert.ok(!re.test(CODE), 'de pagina gebruikt ' + re); });
+});
+
 test('zonder map: een download komt van één plek, en het bestandsveld laat alle bestanden kiezen', function () {
   const scherm = deel('tijdlijn');
   assert.equal((CODE.match(/createObjectURL/g) || []).length, 1, 'één plek die een download maakt');
@@ -240,7 +254,7 @@ test('de hulp staat in de pagina, in de je-vorm, en noemt elke knop', function (
   const hulp = (/<dialog id="hulp"[\s\S]*?<\/dialog>/.exec(HTML) || [''])[0];
   assert.ok(hulp.length > 1000);
   assert.ok(!/\b(u|uw)\b/i.test(hulp.replace(/<[^>]+>/g, ' ')), 'de hulp spreekt je aan met je, niet met u');
-  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>', 'Omhoog en Omlaag', 'tik je eerst op Volgorde', 'Komt na', 'Te laat', 'Vertraagd', 'Vervallen', '<code>vertraagd</code>', 'Ctrl+Z', 'Ctrl+Y', 'Cmd', 'Slepen', 'ingedrukt', 'Escape annuleert', 'Zoek een taak', 'Filter wissen', 'Volgorde van het bestand', 'Nog niet af', 'verandert alleen wat je ziet', 'Bij <strong>Jaren</strong>', 'Automatisch', 'stippelrand', '<strong>Tijdlijn</strong> en <strong>Lijst</strong>', 'een tabel', 'het venster Project', 'Kopie maken', '(kopie)', '<code>.verwijderd</code>', 'alleen uit de pagina', 'Wijzigingen buiten de pagina', 'om de paar seconden', 'Versie uit het bestand laden', 'Mijn versie houden', 'Zonder map kan de pagina dit niet'].forEach(function (woord) {
+  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>', 'Omhoog en Omlaag', 'tik je eerst op Volgorde', 'Komt na', 'Te laat', 'Vertraagd', 'Vervallen', '<code>vertraagd</code>', 'Ctrl+Z', 'Ctrl+Y', 'Cmd', 'Slepen', 'ingedrukt', 'Escape annuleert', 'Zoek een taak', 'Filter wissen', 'Volgorde van het bestand', 'Nog niet af', 'verandert alleen wat je ziet', 'Bij <strong>Jaren</strong>', 'Automatisch', 'stippelrand', '<strong>Tijdlijn</strong> en <strong>Lijst</strong>', 'een tabel', 'het venster Project', 'Kopie maken', '(kopie)', '<code>.verwijderd</code>', 'alleen uit de pagina', 'Wijzigingen buiten de pagina', 'om de paar seconden', 'Versie uit het bestand laden', 'Mijn versie houden', 'Zonder map kan de pagina dit niet', 'Wat de pagina onthoudt', '<code>timeline-instellingen.json</code>', 'niet in de browser', 'Zonder map onthoudt de pagina niets'].forEach(function (woord) {
     assert.ok(hulp.indexOf(woord) >= 0, 'de hulp noemt ' + woord);
   });
   // de knop om af te drukken, en elke stijl uit de keuzelijst

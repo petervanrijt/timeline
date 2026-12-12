@@ -1438,6 +1438,78 @@ test('buitenMelding en buitenStand: één regel bovenaan, en de balk boven de ti
   assert.deepEqual(K.buitenStand({ basis: null, tekst: null, leesfout: true, buiten: null }, 'plan.md', false), geen);
 });
 
+/* ---- instellingen (v17): het bestand timeline-instellingen.json ---- */
+const GEEN_KEUZES = { stijl: 'standaard', beeld: 'tijdlijn', sorteer: '', projecten: {} };
+const lees = function (tekst) { const i = K.leesInstellingen(tekst); return JSON.parse(JSON.stringify(i)); };
+
+test('leesInstellingen: geen bestand is de standaard; een bestand dat niet klopt wordt niet gebruikt en niet overschreven', function () {
+  assert.equal(K.INSTELLINGEN, 'timeline-instellingen.json');
+  assert.ok(!/\.md$/i.test(K.INSTELLINGEN), 'het bestand is geen project');
+  const leeg = { ok: true, ruw: null, stijl: '', beeld: '', sorteer: '', projecten: {} };
+  assert.deepEqual(lees(null), leeg);
+  assert.deepEqual(lees(undefined), leeg);
+  // geen JSON, of geen object: niet ok
+  ['', '   ', 'tekst', '{ "stijl": "compact", ', '[1, 2]', '"compact"', '12', 'null', 'true', '{"a":1}x'].forEach(function (t) {
+    assert.deepEqual(lees(t), Object.assign({}, leeg, { ok: false }), JSON.stringify(t));
+  });
+  // een geldig bestand; ook met een BOM en CRLF
+  const tekst = '\uFEFF{\r\n  "versie": 1,\r\n  "stijl": "compact",\r\n  "beeld": "lijst",\r\n  "sorteer": "einde",\r\n  "projecten": { "plan.md": { "weergave": "kwartalen", "van": "2026", "tot": "2028", "dicht": ["Fase 1", "Fase 2"] } }\r\n}\r\n';
+  const i = lees(tekst);
+  assert.deepEqual([i.ok, i.stijl, i.beeld, i.sorteer, i.projecten], [true, 'compact', 'lijst', 'einde', { 'plan.md': { weergave: 'kwartalen', van: '2026', tot: '2028', dicht: ['Fase 1', 'Fase 2'] } }]);
+  assert.equal(i.ruw.versie, 1);
+  // elke waarde die niet klopt, telt als niet gekozen; de rest geldt wel
+  const raar = lees(JSON.stringify({ stijl: 'presentatie', beeld: 'kaart', sorteer: 'toeval', projecten: {
+    'a.md': { weergave: 'weken', van: 'altijd', tot: 2028, dicht: 'alles' }, 'b.md': { weergave: 'maanden', van: '20270', tot: '2028', dicht: ['goed', 7, null, 'x'.repeat(201), ['genest']] }, 'c.md': 'niets', 'd.md': null, 'e.md': [1]
+  } }));
+  assert.deepEqual([raar.ok, raar.stijl, raar.beeld, raar.sorteer], [true, '', '', '']);
+  assert.deepEqual(raar.projecten, { 'a.md': { weergave: '', van: '', tot: '', dicht: [] }, 'b.md': { weergave: 'maanden', van: '', tot: '2028', dicht: ['goed'] } });
+  [{ stijl: 7 }, { stijl: null }, { stijl: ['compact'] }, { stijl: 'Compact' }, { projecten: [] }, { projecten: 'x' }, { projecten: null }].forEach(function (o) {
+    const u = lees(JSON.stringify(o));
+    assert.deepEqual([u.ok, u.stijl, u.projecten], [true, '', {}], JSON.stringify(o));
+  });
+  // namen met een betekenis in JavaScript zijn gewone namen
+  const eng = lees('{"projecten":{"__proto__":{"weergave":"maanden"},"constructor":{"weergave":"kwartalen"},"toString":{"dicht":["x"]}}}');
+  assert.deepEqual(Object.keys(eng.projecten).sort(), ['__proto__', 'constructor', 'toString']);
+  assert.equal(({}).weergave, undefined, 'het prototype van objecten is niet geraakt');
+  // een bestand van meer dan een miljoen tekens is niet van de pagina
+  assert.equal(lees('{"x":"' + 'a'.repeat(1000000) + '"}').ok, false);
+});
+
+test('instellingenTekst: alleen wat afwijkt van de standaard; wat de pagina niet kent blijft staan', function () {
+  const tekst = function (ruw, k) { return K.instellingenTekst(ruw, Object.assign({}, GEEN_KEUZES, k)); };
+  // geen bestand en niets gekozen: er komt geen bestand
+  assert.equal(tekst(null, {}), null);
+  assert.equal(tekst(null, { projecten: { 'plan.md': { weergave: '', van: '', tot: '', dicht: [] } } }), null);
+  // een keuze: leesbare JSON met een regel per sleutel, in een vaste volgorde, en een regeleinde aan het eind
+  assert.equal(tekst(null, { stijl: 'compact' }), '{\n  "versie": 1,\n  "stijl": "compact"\n}\n');
+  const alles = { stijl: 'compact', beeld: 'lijst', sorteer: 'naam', projecten: { 'plan.md': { weergave: 'maanden', van: '2026', tot: '2028', dicht: ['A', 'B'] }, 'leeg.md': { weergave: '', van: '', tot: '', dicht: [] } } };
+  assert.deepEqual(JSON.parse(tekst(null, alles)), { versie: 1, stijl: 'compact', beeld: 'lijst', sorteer: 'naam', projecten: { 'plan.md': { weergave: 'maanden', van: '2026', tot: '2028', dicht: ['A', 'B'] } } });
+  assert.deepEqual(Object.keys(JSON.parse(tekst(null, alles))), ['versie', 'stijl', 'beeld', 'sorteer', 'projecten']);
+  // heen en terug: wat geschreven is, wordt zo gelezen, en schrijven daarna geeft dezelfde tekst
+  const terug = K.leesInstellingen(tekst(null, alles));
+  assert.deepEqual([terug.stijl, terug.beeld, terug.sorteer, JSON.parse(JSON.stringify(terug.projecten))], ['compact', 'lijst', 'naam', { 'plan.md': alles.projecten['plan.md'] }]);
+  assert.equal(K.instellingenTekst(terug.ruw, { stijl: terug.stijl, beeld: terug.beeld, sorteer: terug.sorteer, projecten: { 'plan.md': terug.projecten['plan.md'] } }), tekst(null, alles));
+  // terug naar de standaard: de sleutels verdwijnen, het bestand blijft
+  const ruw = JSON.parse(tekst(null, alles));
+  assert.equal(tekst(ruw, { projecten: { 'plan.md': { weergave: '', van: '', tot: '', dicht: [] } } }), '{\n  "versie": 1\n}\n');
+  // Presentatie wordt niet onthouden: de stijl die er stond blijft staan, of er staat geen stijl
+  assert.equal(JSON.parse(tekst({ stijl: 'compact' }, { stijl: 'presentatie' })).stijl, 'compact');
+  assert.equal(tekst(null, { stijl: 'presentatie' }), null);
+  assert.equal(tekst({}, { stijl: 'presentatie' }), '{\n  "versie": 1\n}\n');
+  assert.equal(JSON.parse(tekst({ stijl: 'presentatie' }, { stijl: 'presentatie' })).stijl, undefined);
+  // wat de pagina niet kent: eigen sleutels, eigen sleutels per project, en projecten die nu niet in de pagina staan
+  const eigen = { versie: 1, stijl: 'compact', opmerking: 'van mij', lijst: [1, 2], projecten: { 'plan.md': { weergave: 'maanden', kleur: 'rood' }, 'elders.md': { weergave: 'kwartalen', dicht: ['X'] }, 'los.md': 'tekst' } };
+  const na = JSON.parse(tekst(eigen, { stijl: 'standaard', beeld: 'lijst', projecten: { 'plan.md': { weergave: '', van: '2027', tot: '', dicht: [] } } }));
+  assert.deepEqual(na, { versie: 1, beeld: 'lijst', projecten: { 'elders.md': { weergave: 'kwartalen', dicht: ['X'] }, 'los.md': 'tekst', 'plan.md': { van: '2027', kleur: 'rood' } }, opmerking: 'van mij', lijst: [1, 2] });
+  assert.deepEqual(eigen.projecten['plan.md'], { weergave: 'maanden', kleur: 'rood' }, 'wat is meegegeven, wordt niet gewijzigd');
+  // een project waarvan alleen een eigen sleutel overblijft, blijft staan
+  assert.deepEqual(JSON.parse(tekst(eigen, { projecten: { 'plan.md': { weergave: '', van: '', tot: '', dicht: [] } } })).projecten['plan.md'], { kleur: 'rood' });
+  // tekens met een betekenis in JSON of HTML staan er veilig in
+  const lastig = 'a"b\\c\n<script>|é😀.md';
+  const veilig = JSON.parse(tekst(null, { projecten: Object.fromEntries([[lastig, { weergave: 'maanden', van: '', tot: '', dicht: ['"</script>'] }]]) }));
+  assert.deepEqual(veilig.projecten[lastig], { weergave: 'maanden', dicht: ['"</script>'] });
+});
+
 test('rare invoer: regels van 10.000 tekens lopen niet vast', function () {
   const kop = '| Taak | Begin | Einde |\n| --- | --- | --- |\n';
   const gevallen = {
@@ -1475,5 +1547,20 @@ test('rare invoer: regels van 10.000 tekens lopen niet vast', function () {
     assert.equal(K.kopieTitel('Plan', titels), 'Plan (kopie 10001)');
     const namen = Array.from({ length: 10000 }, function (_, i) { return 'plan.md.verwijderd' + (i === 0 ? '' : '-' + (i + 1)); });
     assert.equal(K.verwijderdNaam('plan.md', namen), 'plan.md.verwijderd-10001');
+  });
+  // instellingen met 6.000 projecten, 3.000 ingeklapte fasen, een regel van 10.000 tekens en 10.000 niveaus diep
+  const veel = { stijl: 'compact', beeld: 'lijst', sorteer: 'naam', projecten: {} };
+  for (let i = 0; i < 6000; i++) veel.projecten['p' + i + '.md'] = { weergave: 'maanden', van: '', tot: '', dicht: [] };
+  veel.projecten['lang.md'] = { weergave: '', van: '', tot: '', dicht: Array.from({ length: 3000 }, function (_, i) { return 'x'.repeat(i % 250); }) };
+  binnen(1500, 'instellingen schrijven en lezen', function () {
+    const t = K.instellingenTekst(null, veel), i = K.leesInstellingen(t);
+    assert.ok(t.length > 500000 && t.length < 1000000, 'de proef blijft onder de grens van een miljoen tekens: ' + t.length);
+    assert.equal(i.ok, true);
+    assert.equal(Object.keys(i.projecten).length, 5000, 'er worden hooguit 5000 projecten gelezen');
+    assert.equal(K.instellingenTekst(i.ruw, veel), t, 'opnieuw schrijven geeft dezelfde tekst');
+    // diep genest of afgebroken: een antwoord, geen vastloper en geen fout naar buiten
+    assert.equal(typeof K.leesInstellingen('{"a":' + '['.repeat(10000) + ']'.repeat(10000) + '}').ok, 'boolean');
+    assert.equal(K.leesInstellingen('{'.repeat(10000)).ok, false);
+    assert.equal(K.leesInstellingen('{"stijl":"' + 'x'.repeat(10000) + '"}').stijl, '');
   });
 });

@@ -76,6 +76,26 @@ async function bereken() {
     htmlMaanden: K.tekenTijdlijn(maanden),
     htmlKwartalen: K.tekenTijdlijn(kwartalen),
     opslag: [K.opslagStand(false, false), K.opslagStand(false, true), K.opslagStand(true, false), K.opslagStand(true, true)],
+    // de instellingen: wat de pagina leest uit een bestand, en wat ze schrijft
+    instellingen: (function () {
+      const bestanden = {
+        'geen bestand': null, 'leeg object': '{}', 'geen JSON': '{ "stijl": ', 'een lijst': '[]',
+        'alles': JSON.stringify({ versie: 1, stijl: 'compact', beeld: 'lijst', sorteer: 'einde', projecten: { 'plan.md': { weergave: 'kwartalen', van: '2026', tot: '2028', dicht: ['Fase <1>', 'Fase 2'] } } }),
+        'eigen sleutels': JSON.stringify({ stijl: 'presentatie', eigen: { a: 1 }, projecten: { 'plan.md': { weergave: 'weken', kleur: 'rood' }, 'elders.md': { weergave: 'maanden' } } })
+      };
+      const keuzes = {
+        'standaard': { stijl: 'standaard', beeld: 'tijdlijn', sorteer: '', projecten: { 'plan.md': { weergave: '', van: '', tot: '', dicht: [] } } },
+        'gekozen': { stijl: 'compact', beeld: 'lijst', sorteer: 'naam', projecten: { 'plan.md': { weergave: 'maanden', van: '2027', tot: '', dicht: ['Fase 2'] } } },
+        'presentatie': { stijl: 'presentatie', beeld: 'tijdlijn', sorteer: '', projecten: {} }
+      };
+      const uit = { naam: K.INSTELLINGEN, gelezen: {}, geschreven: {} };
+      Object.keys(bestanden).forEach(function (b) {
+        const i = K.leesInstellingen(bestanden[b]);
+        uit.gelezen[b] = i;
+        if (i.ok) Object.keys(keuzes).forEach(function (k) { uit.geschreven[b + ' + ' + k] = K.instellingenTekst(i.ruw, keuzes[k]); });
+      });
+      return uit;
+    })(),
     // de bewaking op wijzigingen van buitenaf: elke combinatie van wat de pagina had en wat er nu in het bestand staat
     buiten: (function () {
       const uit = {}, teksten = [null, 'a', 'b', 'mijn'];

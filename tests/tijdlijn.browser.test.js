@@ -63,6 +63,10 @@ const METING = `(function () {
   };
 })()`;
 const bijna = function (a, b, marge, wat) { assert.ok(Math.abs(a - b) <= marge, wat + ': ' + a + ' is niet ' + b + ' (±' + marge + ')'); };
+// Sinds v17 schrijft de pagina wat je kiest om te zien (stijl, beeld, weergave, jaren, ingeklapte fasen) in één eigen bestand.
+// ZONDER_INST: wat de pagina schreef zonder dat bestand, dus de projecten en hun reservekopieën.
+const INST = 'timeline-instellingen.json';
+const ZONDER_INST = 'window.__geschreven.filter(function (n) { return n !== "' + INST + '"; })';
 
 test('map kiezen: de projecten in de zijbalk, het eerste geopend', { skip: overslaan }, async function () {
   await metMap({ 'website.md': WEBSITE, 'kantoor.md': KANTOOR, 'notitie.txt': 'geen project', 'website.md.concept.oud': 'x' }, async function (p) {
@@ -815,7 +819,7 @@ test('fasen: in- en uitklappen verandert alleen de pagina, per project, en blijf
     assert.equal(await p.evalJs("document.querySelector('.tl-fasenaam').title"), 'Fase uitklappen');
     assert.equal(await p.evalJs("document.querySelectorAll('.tl-fasebalk').length"), 3, 'de balk van de ingeklapte fase blijft staan');
     assert.equal(await p.evalJs("document.getElementById('knop-opslaan').disabled"), true, 'inklappen is geen wijziging');
-    assert.deepEqual(await p.evalJs('window.__geschreven'), []);
+    assert.deepEqual(await p.evalJs(ZONDER_INST), [], 'inklappen schrijft geen project');
     await klik(p, '.tl-fasenaam[data-fase=""]');
     assert.deepEqual(rijNamen(await p.evalJs(RIJEN)), ['[Voorbereiding dicht] 2 taken', '[Uitvoering] 1 taak', 'Bouwen', '[Zonder fase dicht] 1 taak']);
     // een andere weergave, een wijziging en een ander project: de fasen blijven zoals ze stonden
@@ -1170,7 +1174,7 @@ test('voorgangers: een lijn met een pijl van de voorganger naar de taak; rood me
       assert.deepEqual(papier.filter(function (x) { return x.teken; }).map(function (x) { return x.teken.druk + ' ' + x.teken.grond; }), ['exact ' + rood, 'exact ' + rood, 'exact ' + rood], 'het uitroepteken is ook op papier rood');
     }
     await p.cdp('Emulation.setEmulatedMedia', { media: '' });
-    assert.deepEqual(await p.evalJs('window.__geschreven'), [], 'kijken schrijft niets');
+    assert.deepEqual(await p.evalJs(ZONDER_INST), [], 'kijken schrijft geen project');
   });
   await metMap({ 'website.md': VOLGT }, async function (p) {
     const m = await p.evalJs(LIJNEN), kleuren = Array.from(new Set(m.flatMap(function (x) { return x.lijnen.map(function (l) { return l.kleur + (l.fout ? '!' : ''); }); }))).sort();
@@ -1342,7 +1346,7 @@ test('te laat: een rood etiket bij de naam en een rood einde aan de balk; vertra
       assert.equal(papier.rijen[1].etiket.weer, stijl === 'compact' ? 'none' : 'block', stijl);
     }
     await p.cdp('Emulation.setEmulatedMedia', { media: '' });
-    assert.deepEqual(await p.evalJs('window.__geschreven'), []);
+    assert.deepEqual(await p.evalJs(ZONDER_INST), []);
   });
   // donker: eigen kleuren voor de twee statussen en voor het rood
   await metMap({ 'standen.md': STANDEN }, async function (p) {
@@ -1604,7 +1608,7 @@ test('slepen met de muis: een balk verschuift per kolom; loslaten bewaart, en de
     await klik(p, '#knop-ongedaan');
     await p.wachtTot("window.__map.bestanden['website.md.concept'].indexOf('| Livegang | 2027-07 | 2027-07 |') > 0");
     assert.equal(await melding(p), 'Ongedaan gemaakt: taak verschoven. Nog niet opgeslagen.');
-    assert.deepEqual(await p.evalJs('window.__geschreven.filter(function (n) { return n !== "website.md.concept"; })'), [], 'slepen schrijft alleen de reservekopie');
+    assert.deepEqual(await p.evalJs(ZONDER_INST + '.filter(function (n) { return n !== "website.md.concept"; })'), [], 'slepen schrijft alleen de reservekopie');
   });
 });
 
@@ -1919,9 +1923,9 @@ test('de jaren kiezen: korter knipt balken af en zet taken buiten beeld aan de r
     // Automatisch: alles weer
     await kies(p, 'periode-van', '');
     await kies(p, 'periode-tot', '');
-    // (na het wisselen van project kiest de weergave zichzelf weer: vier jaar is kwartalen)
-    assert.deepEqual(await p.evalJs(JAREN), { van: '|Automatisch (2025)|15', tot: '|Automatisch (2028)|15', jaren: '2025 2026 2027 2028', kolommen: 16, info: '4 taken · 1 mijlpaal · 2025 – 2028 · 1 waarschuwing', lijnen: 4 });
-    assert.deepEqual(await p.evalJs('[window.__geschreven.length, Object.keys(window.__map.bestanden).length]'), [0, 2], 'de jaren kiezen schrijft niets');
+    // (sinds v17 blijft Maanden bij dit project, ook na het wisselen van project: vier jaar is 48 kolommen)
+    assert.deepEqual(await p.evalJs(JAREN), { van: '|Automatisch (2025)|15', tot: '|Automatisch (2028)|15', jaren: '2025 2026 2027 2028', kolommen: 48, info: '4 taken · 1 mijlpaal · 2025 – 2028 · 1 waarschuwing', lijnen: 4 });
+    assert.deepEqual(await p.evalJs('[' + ZONDER_INST + '.length, Object.keys(window.__map.bestanden).sort().join(" ")]'), [0, 'plan.md ' + INST + ' website.md'], 'de jaren kiezen schrijft geen project');
   });
 });
 
@@ -2027,7 +2031,7 @@ test('de lijst: Tijdlijn en Lijst wisselen het beeld; in de lijst wijzig je een 
     await klik(p, '#beeld-tijdlijn');
     assert.deepEqual(await p.evalJs(BEELD), { beeld: 'tijdlijn', knoppen: 'true false', tabel: false, balken: 2, weergave: true, jaren: true, legenda: true, zoek: true, sorteer: true });
     assert.deepEqual(await namen(p), ['Bouwen', 'Los']);
-    assert.deepEqual(await p.evalJs('window.__geschreven.filter(function (n) { return n !== "plan.md.concept"; })'), [], 'wisselen van beeld schrijft niets');
+    assert.deepEqual(await p.evalJs(ZONDER_INST + '.filter(function (n) { return n !== "plan.md.concept"; })'), [], 'wisselen van beeld schrijft geen project');
   });
 });
 
@@ -2586,4 +2590,154 @@ test('de balk van de bewaking in het donker, in Compact, op papier en op telefoo
     await p.cdp('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
     assert.equal(await zichtbaar(p, '#buiten'), true);
   }, 400, 800, { donker: true });
+});
+
+/* ---- instellingen (v17): wat je kiest om te zien, staat in timeline-instellingen.json in de map ---- */
+const FASENPLAN = '# Plan\n\n' + KOP.replace('| Toelichting |', '| Toelichting | Fase |').replace('| --- |\n', '| --- | --- |\n') +
+  '| Zoeken | 2027-01 | 2027-02 | klaar | Anna | | Voorbereiding |\n| Bouwen | 2027-03 | 2027-06 | bezig | Bram | | Uitvoering |\n| Testen | 2027-07 | 2027-08 | gepland | | | Uitvoering |\n';
+const instellingen = function (p) { return p.evalJs('(function () { const b = window.__map.bestanden[' + q(INST) + ']; return b === undefined ? null : JSON.parse(b); })()'); };
+const stand = function (p) {
+  return p.evalJs("({ stijl: document.body.dataset.stijl, beeld: document.body.dataset.beeld, sorteer: document.getElementById('sorteer').value, maanden: document.getElementById('weergave-maanden').getAttribute('aria-pressed'), van: document.getElementById('periode-van').value, tot: document.getElementById('periode-tot').value, dicht: Array.from(document.querySelectorAll('.tl-fase, .lijst-fase')).filter(function (f) { const k = f.querySelector('.tl-fasenaam'); return k && k.getAttribute('aria-expanded') === 'false'; }).length })");
+};
+// dezelfde map opnieuw kiezen, zoals wanneer je de pagina de volgende dag opent (de bestanden in de map blijven staan)
+async function opnieuw(p) {
+  const map = await p.evalJs('JSON.stringify(window.__map.bestanden)');
+  await openMetNepMap(p, JSON.parse(map));
+}
+
+test('instellingen: zonder een keuze komt er geen bestand; wat je kiest staat erin, en na opnieuw openen staat alles weer zo', { skip: overslaan }, async function () {
+  await metMap({ 'plan.md': FASENPLAN, 'website.md': WEBSITE }, async function (p) {
+    // alleen kijken en van project wisselen: er komt geen bestand bij
+    await klik(p, '#projecten [data-naam="website.md"]');
+    await klik(p, '#projecten [data-naam="plan.md"]');
+    assert.equal(await instellingen(p), null);
+    assert.deepEqual(await inMap(p), ['plan.md', 'website.md']);
+    // kiezen: stijl, lijst of tijdlijn, sortering, en voor dit project kwartalen, jaren en een ingeklapte fase
+    await kiesStijl(p, 'compact');
+    await p.wachtTot(q(INST) + ' in window.__map.bestanden');
+    assert.deepEqual(await instellingen(p), { versie: 1, stijl: 'compact' });
+    await klik(p, '#weergave-kwartalen');
+    await kies(p, 'sorteer', 'einde');
+    await kies(p, 'periode-tot', '2028');
+    await klik(p, '.tl-fasenaam[data-fase="Uitvoering"]');
+    await klik(p, '#beeld-lijst');
+    await p.wachtTot('(window.__map.bestanden[' + q(INST) + '] || "").indexOf("lijst") > 0');
+    assert.deepEqual(await instellingen(p), { versie: 1, stijl: 'compact', beeld: 'lijst', sorteer: 'einde', projecten: { 'plan.md': { weergave: 'kwartalen', tot: '2028', dicht: ['Uitvoering'] } } });
+    // het bestand is leesbare tekst, met een regel per keuze
+    assert.match(await bestand(p, INST), /^\{\n  "versie": 1,\n  "stijl": "compact",\n  "beeld": "lijst",\n/);
+    // het andere project heeft zijn eigen weergave; de keuze van het eerste blijft
+    await klik(p, '#beeld-tijdlijn');
+    await klik(p, '#projecten [data-naam="website.md"]');
+    assert.equal((await stand(p)).maanden, 'true', 'Website kiest zelf: twee jaar is maanden');
+    await klik(p, '#projecten [data-naam="plan.md"]');
+    assert.equal((await stand(p)).maanden, 'false', 'Plan houdt Kwartalen');
+    const voor = await stand(p);
+    assert.deepEqual(voor, { stijl: 'compact', beeld: 'tijdlijn', sorteer: 'einde', maanden: 'false', van: '', tot: '2028', dicht: 1 });
+    // geen project en geen reservekopie geschreven: de instellingen zijn geen wijziging van een project
+    assert.deepEqual(await p.evalJs(ZONDER_INST), []);
+    assert.equal(await p.evalJs("document.getElementById('knop-opslaan').disabled"), true);
+    // de map opnieuw kiezen: alles staat er weer, en het bestand wordt daarbij niet opnieuw geschreven
+    await opnieuw(p);
+    await p.wachtTot("document.getElementById('project-titel').textContent === 'Plan'");
+    assert.deepEqual(await stand(p), voor);
+    assert.deepEqual(await p.evalJs('window.__geschreven'), [], 'openen schrijft niets');
+    assert.equal(await melding(p), '2 projecten geopend.');
+    // terug naar de standaard: de sleutels verdwijnen uit het bestand
+    await kiesStijl(p, 'standaard');
+    await kies(p, 'sorteer', '');
+    await kies(p, 'periode-tot', '');
+    await klik(p, '.tl-fasenaam[data-fase="Uitvoering"]');
+    await p.wachtTot('(window.__map.bestanden[' + q(INST) + '] || "").indexOf("dicht") < 0');
+    assert.deepEqual(await instellingen(p), { versie: 1, projecten: { 'plan.md': { weergave: 'kwartalen' } } });
+  });
+});
+
+test('instellingen: Presentatie wordt niet onthouden; een verwijderd project gaat eruit; wat de pagina niet kent blijft staan', { skip: overslaan }, async function () {
+  const BESTAND = JSON.stringify({ versie: 1, stijl: 'compact', eigen: { notitie: 'van mij' }, projecten: { 'plan.md': { weergave: 'maanden', kleur: 'rood', dicht: ['Voorbereiding'] }, 'elders.md': { weergave: 'kwartalen' } } }, null, 2) + '\n';
+  const start = { 'plan.md': FASENPLAN, 'website.md': WEBSITE };
+  start[INST] = BESTAND;
+  await metMap(start, async function (p) {
+    // het bestand wordt toegepast bij het openen, en niet herschreven
+    await p.wachtTot("document.body.dataset.stijl === 'compact'");
+    assert.deepEqual(await stand(p), { stijl: 'compact', beeld: 'tijdlijn', sorteer: '', maanden: 'true', van: '', tot: '', dicht: 1 });
+    assert.equal(await bestand(p, INST), BESTAND);
+    // Presentatie: de pagina staat erin, het bestand houdt Compact
+    await kiesStijl(p, 'presentatie');
+    await kiesStijl(p, 'presentatie');
+    assert.equal(await p.evalJs('document.body.dataset.stijl'), 'presentatie');
+    await p.evalJs("document.getElementById('beeld-lijst').click(); 0");
+    await p.wachtTot('(window.__map.bestanden[' + q(INST) + '] || "").indexOf("lijst") > 0');
+    assert.equal((await instellingen(p)).stijl, 'compact');
+    // wat de pagina niet kent, staat er nog: een eigen sleutel, een eigen sleutel bij een project, en een project dat hier niet is
+    const na = await instellingen(p);
+    assert.deepEqual([na.eigen, na.projecten['plan.md'], na.projecten['elders.md']], [{ notitie: 'van mij' }, { weergave: 'maanden', dicht: ['Voorbereiding'], kleur: 'rood' }, { weergave: 'kwartalen' }]);
+    // een project verwijderen haalt zijn instellingen weg
+    await kiesStijl(p, 'compact');
+    await beheer(p);
+    await klik(p, '#knop-project-verwijder');
+    await antwoord(p, 'weg');
+    await p.wachtTot('(window.__map.bestanden[' + q(INST) + '] || "").indexOf("plan.md") < 0');
+    assert.deepEqual(Object.keys((await instellingen(p)).projecten), ['elders.md']);
+    assert.deepEqual(await inMap(p), ['plan.md.verwijderd', INST, 'website.md']);
+    // een andere map kiezen (zonder de pagina te sluiten): die heeft geen instellingen. Wat je nu ziet blijft staan en komt
+    // daar in een eigen bestand; de ingeklapte fasen en de jaren van de vorige map gaan niet mee
+    await p.evalJs("window.__map = window.__maakNepMap({ 'plan.md': " + q(FASENPLAN) + " }); 0");
+    await klik(p, '#zijbalk [data-act="map-kies"]');
+    await p.wachtTot("document.getElementById('project-titel').textContent === 'Plan' && " + q(INST) + " in window.__map.bestanden");
+    assert.deepEqual(await stand(p), { stijl: 'compact', beeld: 'lijst', sorteer: '', maanden: 'true', van: '', tot: '', dicht: 0 });
+    assert.deepEqual(await instellingen(p), { versie: 1, stijl: 'compact', beeld: 'lijst' });
+  });
+});
+
+test('instellingen: een bestand dat niet klopt of niet te schrijven is, wordt nooit overschreven; de pagina werkt gewoon door', { skip: overslaan }, async function () {
+  for (const kapot of ['{ "stijl": "compact", ', '[1, 2]', 'ONLEESBAAR', { bytes: [0x7B, 0xE9, 0x7D] }]) {
+    const start = { 'plan.md': FASENPLAN };
+    start[INST] = kapot;
+    await metMap(start, async function (p) {
+      assert.equal(await melding(p), '1 project geopend. timeline-instellingen.json is niet te lezen of klopt niet; de pagina onthoudt je instellingen nu niet.');
+      assert.equal(await p.evalJs("document.getElementById('melding').classList.contains('fout')"), true);
+      assert.equal(await p.evalJs('document.body.dataset.stijl'), 'standaard');
+      await kiesStijl(p, 'compact');
+      await klik(p, '#beeld-lijst');
+      await klik(p, '.tl-fasenaam[data-fase="Uitvoering"]');
+      assert.deepEqual(await stand(p), { stijl: 'compact', beeld: 'lijst', sorteer: '', maanden: 'true', van: '', tot: '', dicht: 1 });
+      assert.deepEqual(await p.evalJs('window.__geschreven'), [], 'het bestand is niet aangeraakt');
+      assert.deepEqual(await p.evalJs('window.__map.bestanden[' + q(INST) + ']'), kapot);
+    });
+  }
+  // waarden die niet kloppen in een geldig bestand tellen als niet gekozen; het bestand wordt pas geschreven bij een keuze
+  const raar = { 'plan.md': FASENPLAN };
+  raar[INST] = JSON.stringify({ stijl: 'presentatie', beeld: 'kaart', sorteer: 'toeval', projecten: { 'plan.md': { weergave: 'weken', van: 'altijd', tot: 2028, dicht: 'alles' }, 'x.md': 'niets' } });
+  await metMap(raar, async function (p) {
+    assert.equal(await melding(p), '1 project geopend.');
+    assert.deepEqual(await stand(p), { stijl: 'standaard', beeld: 'tijdlijn', sorteer: '', maanden: 'true', van: '', tot: '', dicht: 0 });
+    assert.deepEqual(await p.evalJs('window.__geschreven'), []);
+  });
+  // schrijven lukt niet: één melding, daarna probeert de pagina het niet steeds opnieuw
+  await metMap({ 'plan.md': FASENPLAN }, async function (p) {
+    await p.evalJs('window.__schrijfFout = {}; window.__schrijfFout[' + q(INST) + '] = true; 0');
+    await kiesStijl(p, 'compact');
+    await p.wachtTot("document.getElementById('melding').classList.contains('fout')");
+    assert.equal(await melding(p), 'Je instellingen konden niet worden bewaard in timeline-instellingen.json. De pagina onthoudt ze nu niet.');
+    await p.evalJs("window.__nepLog = []; document.getElementById('melding').textContent = ''; 0");
+    await klik(p, '#beeld-lijst');
+    await klik(p, '#beeld-tijdlijn');
+    assert.equal(await p.evalJs("window.__nepLog.filter(function (x) { return x.pad === " + q(INST) + "; }).length"), 0, 'geen nieuwe poging');
+    assert.deepEqual([await melding(p), await p.evalJs('document.body.dataset.stijl'), await inMap(p)], ['', 'compact', ['plan.md']]);
+    // een taak toevoegen en opslaan werkt gewoon
+    await p.evalJs('window.__schrijfFout = {}; 0');
+    await nieuweTaak(p, 'Erbij');
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('melding').textContent === 'Opgeslagen in plan.md.'");
+  });
+});
+
+test('instellingen en de bewaking: het instellingenbestand is geen project, en een ronde schrijft het niet', { skip: overslaan }, async function () {
+  await metMap({ 'plan.md': FASENPLAN }, async function (p) {
+    await kiesStijl(p, 'compact');
+    await p.wachtTot(q(INST) + ' in window.__map.bestanden');
+    const n = await p.evalJs('window.__geschreven.length');
+    await ronde(p, 1);
+    assert.deepEqual([await projecten(p), await p.evalJs('window.__geschreven.length'), await melding(p)], [['Plan *'], n, '1 project geopend.']);
+  });
 });
