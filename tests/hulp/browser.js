@@ -87,6 +87,12 @@ const KLOK = '(function () { if (window.__timelineKlok) return; window.__timelin
   ' const nu = function () { return basis + (Echt.now() - start); };' +
   ' function NepDate() { if (!new.target) return new Echt(nu()).toString(); return arguments.length ? new (Function.prototype.bind.apply(Echt, [null].concat([].slice.call(arguments))))() : new Echt(nu()); }' +
   ' NepDate.prototype = Echt.prototype; NepDate.now = nu; NepDate.parse = Echt.parse; NepDate.UTC = Echt.UTC; window.Date = NepDate; })();';
+/* De timer van de pagina. De pagina kijkt om de paar seconden of er in de map iets is veranderd (setInterval). In een test
+   loopt die timer niet vanzelf: anders hangt de uitkomst af van het moment. De functies staan in window.__intervallen
+   ([{ f, ms }]) en de test laat ze lopen met window.__tik(); wacht daarna met wachtTot op wat er moet gebeuren. */
+const TIMER = '(function () { if (window.__intervallen) return; window.__intervallen = [];' +
+  ' window.setInterval = function (f, ms) { window.__intervallen.push({ f: f, ms: ms }); return window.__intervallen.length; }; window.clearInterval = function () { };' +
+  ' window.__tik = function () { window.__intervallen.forEach(function (i) { i.f(); }); return window.__intervallen.length; }; })();';
 const ECHTE_KLOK = process.env.TIMELINE_ECHTE_KLOK === '1';
 // de datum die de pagina in een test als vandaag ziet (de echte datum met TIMELINE_ECHTE_KLOK=1)
 function paginaDatum() { return ECHTE_KLOK ? new Date() : new Date(KLOK_BASIS[0], KLOK_BASIS[1], KLOK_BASIS[2], KLOK_BASIS[3], KLOK_BASIS[4], KLOK_BASIS[5]); }
@@ -194,6 +200,7 @@ async function openPagina(breedte, hoogte, opties) {
     if (opties && opties.donker) await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
     await cdp('Page.enable');
     if (!ECHTE_KLOK) await cdp('Page.addScriptToEvaluateOnNewDocument', { source: KLOK });
+    await cdp('Page.addScriptToEvaluateOnNewDocument', { source: TIMER });
     await cdp('Page.navigate', { url: 'file://' + BESTAND });
     await wachtTot(GELADEN, 20000);
   } catch (e) { ruimOpNu(b); throw e; }

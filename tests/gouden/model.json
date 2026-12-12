@@ -849,6 +849,1431 @@
       "pas": "Je bestand verandert niet; download daarna de nieuwe versie."
     }
   ],
+  "buiten": {
+    "basis -, tekst a, schijf -, keuze -, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst a, schijf -, keuze -, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst a, schijf -, keuze b, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst a, schijf -, keuze b, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst a, schijf a, keuze -, dicht": [
+      {
+        "soort": "gelijk",
+        "tekst": "a",
+        "melding": "plan.md staat weer in de map."
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst a, schijf a, keuze -, open": [
+      {
+        "soort": "gelijk",
+        "tekst": "a",
+        "melding": "plan.md staat weer in de map."
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst a, schijf a, keuze b, dicht": [
+      {
+        "soort": "gelijk",
+        "tekst": "a",
+        "melding": "plan.md staat weer in de map."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst a, schijf a, keuze b, open": [
+      {
+        "soort": "gelijk",
+        "tekst": "a",
+        "melding": "plan.md staat weer in de map."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst a, schijf b, keuze -, dicht": [
+      {
+        "soort": "conflict",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst a, schijf b, keuze -, open": [
+      {
+        "soort": "conflict",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst a, schijf b, keuze b, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst a, schijf b, keuze b, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst a, schijf mijn, keuze -, dicht": [
+      {
+        "soort": "conflict",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst a, schijf mijn, keuze -, open": [
+      {
+        "soort": "conflict",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst a, schijf mijn, keuze b, dicht": [
+      {
+        "soort": "conflict",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst a, schijf mijn, keuze b, open": [
+      {
+        "soort": "conflict",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst mijn, schijf -, keuze -, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst mijn, schijf -, keuze -, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst mijn, schijf -, keuze b, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst mijn, schijf -, keuze b, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst mijn, schijf a, keuze -, dicht": [
+      {
+        "soort": "conflict",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst mijn, schijf a, keuze -, open": [
+      {
+        "soort": "conflict",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst mijn, schijf a, keuze b, dicht": [
+      {
+        "soort": "conflict",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst mijn, schijf a, keuze b, open": [
+      {
+        "soort": "conflict",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst mijn, schijf b, keuze -, dicht": [
+      {
+        "soort": "conflict",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst mijn, schijf b, keuze -, open": [
+      {
+        "soort": "conflict",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst mijn, schijf b, keuze b, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst mijn, schijf b, keuze b, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst mijn, schijf mijn, keuze -, dicht": [
+      {
+        "soort": "gelijk",
+        "tekst": "mijn",
+        "melding": "plan.md staat weer in de map."
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst mijn, schijf mijn, keuze -, open": [
+      {
+        "soort": "gelijk",
+        "tekst": "mijn",
+        "melding": "plan.md staat weer in de map."
+      },
+      {
+        "soort": "weg",
+        "tekst": "Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst."
+      }
+    ],
+    "basis -, tekst mijn, schijf mijn, keuze b, dicht": [
+      {
+        "soort": "gelijk",
+        "tekst": "mijn",
+        "melding": "plan.md staat weer in de map."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis -, tekst mijn, schijf mijn, keuze b, open": [
+      {
+        "soort": "gelijk",
+        "tekst": "mijn",
+        "melding": "plan.md staat weer in de map."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst a, schijf -, keuze -, dicht": [
+      {
+        "soort": "weg",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map en is uit de lijst gehaald."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst a, schijf -, keuze -, open": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst a, schijf -, keuze b, dicht": [
+      {
+        "soort": "weg",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map en is uit de lijst gehaald."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst a, schijf -, keuze b, open": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst a, schijf a, keuze -, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst a, schijf a, keuze -, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst a, schijf a, keuze b, dicht": [
+      {
+        "soort": "rust",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst a, schijf a, keuze b, open": [
+      {
+        "soort": "rust",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst a, schijf b, keuze -, dicht": [
+      {
+        "soort": "laad",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst a, schijf b, keuze -, open": [
+      {
+        "soort": "laad",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst a, schijf b, keuze b, dicht": [
+      {
+        "soort": "laad",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst a, schijf b, keuze b, open": [
+      {
+        "soort": "laad",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst a, schijf mijn, keuze -, dicht": [
+      {
+        "soort": "laad",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst a, schijf mijn, keuze -, open": [
+      {
+        "soort": "laad",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst a, schijf mijn, keuze b, dicht": [
+      {
+        "soort": "laad",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst a, schijf mijn, keuze b, open": [
+      {
+        "soort": "laad",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst mijn, schijf -, keuze -, dicht": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst mijn, schijf -, keuze -, open": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst mijn, schijf -, keuze b, dicht": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst mijn, schijf -, keuze b, open": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst mijn, schijf a, keuze -, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst mijn, schijf a, keuze -, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst mijn, schijf a, keuze b, dicht": [
+      {
+        "soort": "rust",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst mijn, schijf a, keuze b, open": [
+      {
+        "soort": "rust",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst mijn, schijf b, keuze -, dicht": [
+      {
+        "soort": "conflict",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst mijn, schijf b, keuze -, open": [
+      {
+        "soort": "conflict",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst mijn, schijf b, keuze b, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst mijn, schijf b, keuze b, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst mijn, schijf mijn, keuze -, dicht": [
+      {
+        "soort": "gelijk",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst mijn, schijf mijn, keuze -, open": [
+      {
+        "soort": "gelijk",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis a, tekst mijn, schijf mijn, keuze b, dicht": [
+      {
+        "soort": "gelijk",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis a, tekst mijn, schijf mijn, keuze b, open": [
+      {
+        "soort": "gelijk",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis b, tekst a, schijf -, keuze -, dicht": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf -, keuze -, open": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf -, keuze b, dicht": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf -, keuze b, open": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf a, keuze -, dicht": [
+      {
+        "soort": "gelijk",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf a, keuze -, open": [
+      {
+        "soort": "gelijk",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf a, keuze b, dicht": [
+      {
+        "soort": "gelijk",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf a, keuze b, open": [
+      {
+        "soort": "gelijk",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf b, keuze -, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf b, keuze -, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf b, keuze b, dicht": [
+      {
+        "soort": "rust",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf b, keuze b, open": [
+      {
+        "soort": "rust",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf mijn, keuze -, dicht": [
+      {
+        "soort": "conflict",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf mijn, keuze -, open": [
+      {
+        "soort": "conflict",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf mijn, keuze b, dicht": [
+      {
+        "soort": "conflict",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst a, schijf mijn, keuze b, open": [
+      {
+        "soort": "conflict",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf -, keuze -, dicht": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf -, keuze -, open": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf -, keuze b, dicht": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf -, keuze b, open": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf a, keuze -, dicht": [
+      {
+        "soort": "conflict",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf a, keuze -, open": [
+      {
+        "soort": "conflict",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf a, keuze b, dicht": [
+      {
+        "soort": "conflict",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf a, keuze b, open": [
+      {
+        "soort": "conflict",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf b, keuze -, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf b, keuze -, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf b, keuze b, dicht": [
+      {
+        "soort": "rust",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf b, keuze b, open": [
+      {
+        "soort": "rust",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf mijn, keuze -, dicht": [
+      {
+        "soort": "gelijk",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf mijn, keuze -, open": [
+      {
+        "soort": "gelijk",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf mijn, keuze b, dicht": [
+      {
+        "soort": "gelijk",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis b, tekst mijn, schijf mijn, keuze b, open": [
+      {
+        "soort": "gelijk",
+        "tekst": "mijn",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst a, schijf -, keuze -, dicht": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst a, schijf -, keuze -, open": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst a, schijf -, keuze b, dicht": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst a, schijf -, keuze b, open": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst a, schijf a, keuze -, dicht": [
+      {
+        "soort": "gelijk",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst a, schijf a, keuze -, open": [
+      {
+        "soort": "gelijk",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst a, schijf a, keuze b, dicht": [
+      {
+        "soort": "gelijk",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst a, schijf a, keuze b, open": [
+      {
+        "soort": "gelijk",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst a, schijf b, keuze -, dicht": [
+      {
+        "soort": "conflict",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst a, schijf b, keuze -, open": [
+      {
+        "soort": "conflict",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst a, schijf b, keuze b, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst a, schijf b, keuze b, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst a, schijf mijn, keuze -, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst a, schijf mijn, keuze -, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst a, schijf mijn, keuze b, dicht": [
+      {
+        "soort": "rust",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst a, schijf mijn, keuze b, open": [
+      {
+        "soort": "rust",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst mijn, schijf -, keuze -, dicht": [
+      {
+        "soort": "weg",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map en is uit de lijst gehaald."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst mijn, schijf -, keuze -, open": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst mijn, schijf -, keuze b, dicht": [
+      {
+        "soort": "weg",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map en is uit de lijst gehaald."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst mijn, schijf -, keuze b, open": [
+      {
+        "soort": "los",
+        "tekst": null,
+        "melding": "plan.md staat niet meer in de map. Het project staat nog in de pagina."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst mijn, schijf a, keuze -, dicht": [
+      {
+        "soort": "laad",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst mijn, schijf a, keuze -, open": [
+      {
+        "soort": "laad",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst mijn, schijf a, keuze b, dicht": [
+      {
+        "soort": "laad",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst mijn, schijf a, keuze b, open": [
+      {
+        "soort": "laad",
+        "tekst": "a",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst mijn, schijf b, keuze -, dicht": [
+      {
+        "soort": "laad",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst mijn, schijf b, keuze -, open": [
+      {
+        "soort": "laad",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst mijn, schijf b, keuze b, dicht": [
+      {
+        "soort": "laad",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst mijn, schijf b, keuze b, open": [
+      {
+        "soort": "laad",
+        "tekst": "b",
+        "melding": "plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen."
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst mijn, schijf mijn, keuze -, dicht": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst mijn, schijf mijn, keuze -, open": [
+      {
+        "soort": "niets",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "",
+        "tekst": ""
+      }
+    ],
+    "basis mijn, tekst mijn, schijf mijn, keuze b, dicht": [
+      {
+        "soort": "rust",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "basis mijn, tekst mijn, schijf mijn, keuze b, open": [
+      {
+        "soort": "rust",
+        "tekst": null,
+        "melding": ""
+      },
+      {
+        "soort": "gewijzigd",
+        "tekst": "Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt."
+      }
+    ],
+    "onleesbaar, schijf a": {
+      "soort": "leesbaar",
+      "tekst": "a",
+      "melding": "plan.md is weer te lezen."
+    },
+    "onbekend, schijf a": {
+      "soort": "nieuw",
+      "tekst": "a",
+      "melding": "Nieuw in de map: plan.md."
+    },
+    "leesfout": {
+      "soort": "niets",
+      "tekst": null,
+      "melding": ""
+    }
+  },
   "stijlen": {
     "keuze": "<option value=\"standaard\">Standaard</option><option value=\"compact\">Compact</option><option value=\"presentatie\">Presentatie</option>",
     "gekozen": [

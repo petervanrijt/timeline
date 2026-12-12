@@ -1355,6 +1355,89 @@ test('verwijderVraag, verwijderFout en beheerUitleg: wat de pagina vraagt en mel
   assert.equal(K.beheerUitleg('plan.md', true, true), 'Het project staat nog niet in een bestand.');
 });
 
+/* ---- wijzigingen van buitenaf (v16): wat de pagina doet met een bestand dat ze opnieuw heeft gelezen ---- */
+test('buitenNamen: elk bekend project en elk nieuw .md-bestand, elk één keer', function () {
+  assert.deepEqual(K.buitenNamen(['a.md', 'weg.md'], ['a.md', 'b.md', 'C.MD', 'a.md.concept', 'a.md.verwijderd', 'notitie.txt', 'md', 'b.md']), ['a.md', 'weg.md', 'b.md', 'C.MD']);
+  assert.deepEqual(K.buitenNamen([], []), []);
+  assert.deepEqual(K.buitenNamen(null, null), []);
+});
+
+test('buitenaf: per geval wat er gebeurt; werk dat niet is opgeslagen wordt nooit vervangen', function () {
+  const lees = function (tekst) { return tekst === null ? { uitkomst: 'bestaat-niet' } : { uitkomst: 'gelezen', tekst: tekst, lm: 1 }; };
+  const p = function (basis, tekst, extra) { return Object.assign({ basis: basis, tekst: tekst, leesfout: false, buiten: null, open: false }, extra); };
+  const soort = function (project, r) { const u = K.buitenaf(project, r, 'plan.md'); return u.soort + (u.tekst === null ? '' : ':' + u.tekst); };
+  // er is niets veranderd
+  assert.equal(soort(p('a', 'a'), lees('a')), 'niets');
+  assert.equal(soort(p('a', 'mijn'), lees('a')), 'niets');
+  // een leesfout is geen leeg bestand en geen verwijderd bestand: er gebeurt niets, wat de stand van het project ook is
+  [{ uitkomst: 'leesfout', reden: 'onleesbaar' }, { uitkomst: 'leesfout', reden: 'geen-utf8' }, null, undefined, { uitkomst: 'iets anders' }].forEach(function (r) {
+    [p('a', 'a'), p('a', 'mijn'), p(null, 'mijn'), p(null, null, { leesfout: true }), null].forEach(function (project) { assert.equal(soort(project, r), 'niets'); });
+  });
+  // buiten de pagina gewijzigd
+  assert.equal(soort(p('a', 'a'), lees('b')), 'laad:b', 'niets te verliezen: laden');
+  assert.equal(soort(p('a', 'a', { open: true }), lees('b')), 'laad:b');
+  assert.equal(soort(p('a', 'a'), lees('')), 'laad:', 'ook een leeggemaakt bestand is een wijziging van de gebruiker');
+  assert.equal(soort(p('a', 'mijn'), lees('b')), 'conflict:b', 'eigen werk: de gebruiker kiest');
+  assert.equal(soort(p('a', 'mijn', { buiten: 'b' }), lees('b')), 'niets', 'dezelfde keuze staat er al');
+  assert.equal(soort(p('a', 'mijn', { buiten: 'b' }), lees('c')), 'conflict:c', 'opnieuw gewijzigd: de keuze gaat over de laatste versie');
+  assert.equal(soort(p('a', 'mijn', { buiten: 'b' }), lees('a')), 'rust', 'weer zoals het was: de keuze vervalt');
+  assert.equal(soort(p('a', 'mijn'), lees('mijn')), 'gelijk:mijn', 'gelijk aan de werkversie: er is niets meer op te slaan');
+  assert.equal(soort(p('a', 'mijn', { buiten: 'b' }), lees('mijn')), 'gelijk:mijn');
+  // het bestand staat niet meer in de map
+  assert.equal(soort(p('a', 'a'), lees(null)), 'weg');
+  assert.equal(soort(p('a', 'a', { open: true }), lees(null)), 'los', 'een open project blijft in de pagina');
+  assert.equal(soort(p('a', 'mijn'), lees(null)), 'los', 'een project met werk blijft in de pagina');
+  assert.equal(soort(p(null, 'mijn'), lees(null)), 'niets', 'dat wist de pagina al');
+  assert.equal(soort(p(null, 'mijn', { open: true }), lees(null)), 'niets');
+  // het staat er weer
+  assert.equal(soort(p(null, 'mijn'), lees('mijn')), 'gelijk:mijn');
+  assert.equal(soort(p(null, 'mijn'), lees('anders')), 'conflict:anders');
+  // een bestand dat niet te lezen was
+  assert.equal(soort(p(null, null, { leesfout: true }), lees('a')), 'leesbaar:a');
+  assert.equal(soort(p(null, null, { leesfout: true }), lees(null)), 'weg');
+  // een bestand dat de pagina nog niet kende
+  assert.equal(soort(null, lees('# Nieuw\n')), 'nieuw:# Nieuw\n');
+  assert.equal(soort(null, lees(null)), 'niets');
+  // in geen enkel geval verdwijnt werk dat niet is opgeslagen: alleen 'laad', 'weg', 'leesbaar' en 'nieuw' zetten een andere
+  // tekst in de pagina, en die komen alleen voor als de werkversie gelijk is aan het bestand (of er geen is)
+  const teksten = [null, '', 'a', 'b', 'mijn'];
+  teksten.forEach(function (basis) { teksten.slice(1).forEach(function (tekst) { teksten.forEach(function (schijf) { [null, 'b'].forEach(function (buiten) { [true, false].forEach(function (open) {
+    const u = K.buitenaf(p(basis, tekst, { buiten: buiten, open: open }), lees(schijf), 'plan.md');
+    if (tekst !== basis) assert.ok(['niets', 'conflict', 'rust', 'gelijk', 'los'].indexOf(u.soort) >= 0, JSON.stringify([basis, tekst, schijf, buiten, open, u.soort]));
+    if (u.soort === 'gelijk') assert.equal(u.tekst, tekst);
+  }); }); }); }); });
+  // de meldingen noemen het bestand en zeggen wat er is gebeurd
+  const melding = function (project, r) { return K.buitenaf(project, r, 'plan.md').melding; };
+  assert.equal(melding(p('a', 'a'), lees('a')), '');
+  assert.equal(melding(p('a', 'a'), lees('b')), 'plan.md is buiten de pagina gewijzigd. De nieuwe versie is geladen.');
+  assert.equal(melding(p('a', 'mijn'), lees('b')), 'plan.md is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt.');
+  assert.equal(melding(p('a', 'mijn'), lees('mijn')), 'plan.md is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan.');
+  assert.equal(melding(p(null, 'mijn'), lees('mijn')), 'plan.md staat weer in de map.');
+  assert.equal(melding(p('a', 'mijn', { buiten: 'b' }), lees('a')), '');
+  assert.equal(melding(p('a', 'a'), lees(null)), 'plan.md staat niet meer in de map en is uit de lijst gehaald.');
+  assert.equal(melding(p('a', 'mijn'), lees(null)), 'plan.md staat niet meer in de map. Het project staat nog in de pagina.');
+  assert.equal(melding(p(null, null, { leesfout: true }), lees('a')), 'plan.md is weer te lezen.');
+  assert.equal(melding(null, lees('a')), 'Nieuw in de map: plan.md.');
+});
+
+test('buitenMelding en buitenStand: één regel bovenaan, en de balk boven de tijdlijn', function () {
+  assert.equal(K.buitenMelding(['a.']), 'a.');
+  assert.equal(K.buitenMelding(['a.', 'b.']), 'a. b.');
+  assert.equal(K.buitenMelding(['a.', 'b.', 'c.']), 'In de map zijn 3 bestanden veranderd; de pagina is bijgewerkt.');
+  const geen = { soort: '', tekst: '' };
+  assert.deepEqual(K.buitenStand(null, '', false), geen);
+  assert.deepEqual(K.buitenStand({ basis: 'a', tekst: 'a', leesfout: false, buiten: null }, 'plan.md', false), geen);
+  assert.deepEqual(K.buitenStand({ basis: 'a', tekst: 'mijn', leesfout: false, buiten: null }, 'plan.md', false), geen);
+  assert.deepEqual(K.buitenStand({ basis: 'a', tekst: 'mijn', leesfout: false, buiten: 'b' }, 'plan.md', false),
+    { soort: 'gewijzigd', tekst: 'Het bestand plan.md is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt.' });
+  assert.deepEqual(K.buitenStand({ basis: 'b', tekst: 'mijn', leesfout: false, buiten: 'b' }, 'plan.md', false), geen, 'de keuze is gemaakt');
+  assert.deepEqual(K.buitenStand({ basis: null, tekst: 'mijn', leesfout: false, buiten: null }, 'plan.md', false),
+    { soort: 'weg', tekst: 'Het bestand plan.md staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst.' });
+  // zonder map is er geen bewaking: een nieuw project staat daar gewoon nog in geen bestand
+  assert.deepEqual(K.buitenStand({ basis: null, tekst: 'mijn', leesfout: false, buiten: null }, 'plan.md', true), geen);
+  assert.deepEqual(K.buitenStand({ basis: null, tekst: null, leesfout: true, buiten: null }, 'plan.md', false), geen);
+});
+
 test('rare invoer: regels van 10.000 tekens lopen niet vast', function () {
   const kop = '| Taak | Begin | Einde |\n| --- | --- | --- |\n';
   const gevallen = {

@@ -87,6 +87,21 @@ test('bestanden gaan alleen via de gegevenslaag', function () {
   assert.equal(alle(/laag\.hernoem\(/g, scherm, 0).length, 1);
 });
 
+test('de bewaking op wijzigingen van buitenaf: één timer, en ze leest alleen', function () {
+  const scherm = deel('tijdlijn');
+  // één timer in de hele pagina, met een vaste tussentijd, en ook als het tabblad weer in beeld komt
+  assert.equal(alle(/\bsetInterval\s*\(/g, CODE, 0).length, 1);
+  assert.match(scherm, /const KIJK_ELKE = 3000;/);
+  assert.match(scherm, /setInterval\(function \(\) \{ voerUit\(kijk\); \}, KIJK_ELKE\);\s*document\.addEventListener\('visibilitychange', function \(\) \{ voerUit\(kijk\); \}\);/);
+  // ze doet niets terwijl er iets anders loopt, een venster open staat of het tabblad niet in beeld is
+  assert.match(scherm, /function magKijken\(\) \{ return !!staat\.laag && !zonderMap\(\) && !staat\.bezig && !sleep && !document\.hidden && !document\.querySelector\('dialog\[open\]'\); \}/);
+  // de ronde zelf schrijft geen project en haalt er geen weg: ze leest, en houdt alleen de reservekopie bij
+  const ronde = (/async function kijk\(\) \{[\s\S]*?\n  \}\n/.exec(scherm) || [''])[0];
+  assert.ok(ronde.length > 500, 'de functie kijk is gevonden');
+  [/\.schrijf\(/, /\.hernoem\(/, /\.verwijder\(/, /leverDownload/, /vraag\(/].forEach(function (re) { assert.ok(!re.test(ronde), 'de bewaking gebruikt ' + re); });
+  assert.equal(alle(/await laag\.lees\(naam\);\s*if \(laag !== staat\.laag \|\| !magKijken\(\)\) break;/g, ronde, 0).length, 1, 'direct na het lezen wordt opnieuw gekeken of het nog mag');
+});
+
 test('zonder map: een download komt van één plek, en het bestandsveld laat alle bestanden kiezen', function () {
   const scherm = deel('tijdlijn');
   assert.equal((CODE.match(/createObjectURL/g) || []).length, 1, 'één plek die een download maakt');
@@ -225,7 +240,7 @@ test('de hulp staat in de pagina, in de je-vorm, en noemt elke knop', function (
   const hulp = (/<dialog id="hulp"[\s\S]*?<\/dialog>/.exec(HTML) || [''])[0];
   assert.ok(hulp.length > 1000);
   assert.ok(!/\b(u|uw)\b/i.test(hulp.replace(/<[^>]+>/g, ' ')), 'de hulp spreekt je aan met je, niet met u');
-  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>', 'Omhoog en Omlaag', 'tik je eerst op Volgorde', 'Komt na', 'Te laat', 'Vertraagd', 'Vervallen', '<code>vertraagd</code>', 'Ctrl+Z', 'Ctrl+Y', 'Cmd', 'Slepen', 'ingedrukt', 'Escape annuleert', 'Zoek een taak', 'Filter wissen', 'Volgorde van het bestand', 'Nog niet af', 'verandert alleen wat je ziet', 'Bij <strong>Jaren</strong>', 'Automatisch', 'stippelrand', '<strong>Tijdlijn</strong> en <strong>Lijst</strong>', 'een tabel', 'het venster Project', 'Kopie maken', '(kopie)', '<code>.verwijderd</code>', 'alleen uit de pagina'].forEach(function (woord) {
+  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>', 'Omhoog en Omlaag', 'tik je eerst op Volgorde', 'Komt na', 'Te laat', 'Vertraagd', 'Vervallen', '<code>vertraagd</code>', 'Ctrl+Z', 'Ctrl+Y', 'Cmd', 'Slepen', 'ingedrukt', 'Escape annuleert', 'Zoek een taak', 'Filter wissen', 'Volgorde van het bestand', 'Nog niet af', 'verandert alleen wat je ziet', 'Bij <strong>Jaren</strong>', 'Automatisch', 'stippelrand', '<strong>Tijdlijn</strong> en <strong>Lijst</strong>', 'een tabel', 'het venster Project', 'Kopie maken', '(kopie)', '<code>.verwijderd</code>', 'alleen uit de pagina', 'Wijzigingen buiten de pagina', 'om de paar seconden', 'Versie uit het bestand laden', 'Mijn versie houden', 'Zonder map kan de pagina dit niet'].forEach(function (woord) {
     assert.ok(hulp.indexOf(woord) >= 0, 'de hulp noemt ' + woord);
   });
   // de knop om af te drukken, en elke stijl uit de keuzelijst

@@ -311,5 +311,11 @@ test('zonder map: hernoemen, een kopie die je nog moet downloaden, en verwijdere
     assert.deepEqual(await projecten(p), []);
     assert.equal(await melding(p), '‘Plan 2028’ is uit de pagina gehaald. Je bestand is niet veranderd.');
     assert.equal(fs.readdirSync(map).length, 1, 'verwijderen downloadt niets');
+    // zonder map is er geen bewaking: de timer loopt, maar doet niets (v16)
+    await kies(p, [['plan.md', PLAN]]);
+    await p.wachtTot("!document.getElementById('project').hidden && document.getElementById('project-titel').textContent === 'Plan 2027'");
+    assert.deepEqual(await p.evalJs('window.__intervallen.map(function (i) { return i.ms; })'), [3000]);
+    await p.evalJs("document.querySelector('.tl').dataset.merk = 'x'; window.__tik(); new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); })");
+    assert.deepEqual(await p.evalJs("[document.querySelector('.tl').dataset.merk, document.getElementById('buiten').hidden, document.getElementById('projecten').textContent]"), ['x', true, 'Plan 2027']);
   });
 });

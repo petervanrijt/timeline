@@ -179,6 +179,15 @@ async function beelden(map, naam, breedte, hoogte, donker) {
     await p.wachtTot("document.getElementById('vraag').open");
     await foto(p, map, naam + '-project-vraag');
     await p.klik('#vraag-annuleer');
+    // de balk van de bewaking (v16): het bestand is buiten de pagina gewijzigd terwijl er eigen werk staat
+    await p.wachtTot("!document.getElementById('vraag').open");
+    await p.klik('#knop-project');
+    await p.wachtTot("document.getElementById('beheervenster').open");
+    await p.evalJs("document.getElementById('beheer-naam').value = 'Kantoor verhuizen 2027'; document.querySelector('#beheervenster form').requestSubmit(); 0");
+    await p.wachtTot("document.getElementById('project-titel').textContent === 'Kantoor verhuizen 2027'");
+    await p.evalJs("window.__map.zetVanBuiten('kantoor-verhuizen.md', window.__map.bestanden['kantoor-verhuizen.md'] + '\\nvan buiten\\n'); window.__tik(); 0");
+    await p.wachtTot("!document.getElementById('buiten').hidden");
+    await foto(p, map, naam + '-buiten');
     if (p.fouten.length) throw new Error('fouten in de pagina: ' + p.fouten.join(' | '));
   } finally { await p.sluit(); }
 }

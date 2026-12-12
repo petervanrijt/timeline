@@ -76,6 +76,19 @@ async function bereken() {
     htmlMaanden: K.tekenTijdlijn(maanden),
     htmlKwartalen: K.tekenTijdlijn(kwartalen),
     opslag: [K.opslagStand(false, false), K.opslagStand(false, true), K.opslagStand(true, false), K.opslagStand(true, true)],
+    // de bewaking op wijzigingen van buitenaf: elke combinatie van wat de pagina had en wat er nu in het bestand staat
+    buiten: (function () {
+      const uit = {}, teksten = [null, 'a', 'b', 'mijn'];
+      const naam = function (x) { return x === null ? '-' : x; };
+      teksten.forEach(function (basis) { ['a', 'mijn'].forEach(function (tekst) { teksten.forEach(function (schijf) { [null, 'b'].forEach(function (buiten) { [false, true].forEach(function (open) {
+        const p = { basis: basis, tekst: tekst, leesfout: false, buiten: buiten, open: open };
+        uit[['basis ' + naam(basis), 'tekst ' + tekst, 'schijf ' + naam(schijf), 'keuze ' + naam(buiten), open ? 'open' : 'dicht'].join(', ')] = [K.buitenaf(p, schijf === null ? { uitkomst: 'bestaat-niet' } : { uitkomst: 'gelezen', tekst: schijf }, 'plan.md'), K.buitenStand(p, 'plan.md', false)];
+      }); }); }); }); });
+      uit['onleesbaar, schijf a'] = K.buitenaf({ basis: null, tekst: null, leesfout: true, buiten: null, open: false }, { uitkomst: 'gelezen', tekst: 'a' }, 'plan.md');
+      uit['onbekend, schijf a'] = K.buitenaf(null, { uitkomst: 'gelezen', tekst: 'a' }, 'plan.md');
+      uit['leesfout'] = K.buitenaf({ basis: 'a', tekst: 'a', leesfout: false, buiten: null, open: false }, { uitkomst: 'leesfout', reden: 'onleesbaar' }, 'plan.md');
+      return uit;
+    })(),
     stijlen: { keuze: K.tekenStijlKeuze(), gekozen: ['standaard', 'compact', 'onbekend', null, 'presentatie'].map(function (s) { return K.kiesStijl(s); }) },
     uitgebreid: (function () {
       const u = K.ontleed(UITGEBREID, 'kantoor.md'), um = K.maakModel(u, { weergave: 'maanden', vandaag: VANDAAG }), uk = K.maakModel(u, { weergave: 'kwartalen', vandaag: VANDAAG });
