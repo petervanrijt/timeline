@@ -122,6 +122,9 @@ main { flex: 1; min-width: 0; padding: var(--r5); }
 .projectkop { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--r3) var(--r4); margin-bottom: var(--r4); }
 .projectkop-tekst { flex: 1; min-width: 200px; }
 .projectkop h1 { font-size: var(--tekst-22); line-height: 1.2; }
+.buiten { display: flex; flex-wrap: wrap; align-items: center; gap: var(--r2) var(--r3); margin-bottom: var(--r3); padding: var(--r2) var(--r3); border: 1px solid var(--gevaar); border-radius: var(--rond); background: var(--vlak); }
+.buiten p { flex: 1; min-width: 200px; }
+.buiten-knoppen { display: flex; flex-wrap: wrap; gap: var(--r2); }
 .titelrij { display: flex; align-items: center; gap: var(--r2); }
 .titelrij h1 { min-width: 0; overflow-wrap: anywhere; }
 .titelpen { flex: none; display: inline-flex; padding: var(--r1); border: 0; border-radius: var(--rond); background: none; color: var(--zacht); cursor: pointer; }
@@ -396,7 +399,7 @@ body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst 
 @page { size: landscape; }
 @media print {
   :root { color-scheme: light; }
-  .balk, .zijbalk, .projectacties, .titelpen, .filter, .tl-leeg .knop, .tl-fasepen, .tl-schuif, dialog { display: none !important; }
+  .balk, .zijbalk, .projectacties, .titelpen, .buiten, .filter, .tl-leeg .knop, .tl-fasepen, .tl-schuif, dialog { display: none !important; }
   body { background: none; }
   main { padding: 0; }
   .kaart { box-shadow: none; }
@@ -483,6 +486,13 @@ body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst 
           <button type="button" class="knop" id="knop-taak-nieuw" data-act="taak-nieuw">Taak toevoegen</button>
           <button type="button" class="knop" id="knop-weggooien" data-act="weggooien" disabled>Wijzigingen weggooien</button>
           <button type="button" class="knop primair" id="knop-opslaan" data-act="opslaan" disabled>Opslaan</button>
+        </div>
+      </div>
+      <div class="buiten" id="buiten" role="status" hidden>
+        <p id="buiten-tekst"></p>
+        <div class="buiten-knoppen" id="buiten-knoppen">
+          <button type="button" class="knop" id="knop-buiten-laad" data-act="buiten-laad">Versie uit het bestand laden</button>
+          <button type="button" class="knop" id="knop-buiten-houd" data-act="buiten-houd">Mijn versie houden</button>
         </div>
       </div>
       <div class="filter" id="filter" role="search" aria-label="Taken zoeken, filteren en sorteren">
@@ -748,6 +758,15 @@ body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst 
       <li>Is het bestand intussen buiten de pagina gewijzigd, dan vraagt de pagina welke versie moet blijven. Ze overschrijft nooit stil.</li>
     </ul>
 
+    <h3>Wijzigingen buiten de pagina</h3>
+    <ul>
+      <li>Werk je in een map, dan kijkt de pagina om de paar seconden of daar iets is veranderd, bijvoorbeeld doordat je een bestand in een ander programma hebt bewerkt of doordat een collega het heeft bijgewerkt.</li>
+      <li>Een bestand dat is gewijzigd, laadt de pagina vanzelf opnieuw, en ze meldt dat bovenaan. Met Ongedaan maken ga je terug naar wat er stond.</li>
+      <li>Had je zelf wijzigingen die nog niet waren opgeslagen, dan laadt ze niets. Boven de tijdlijn kies je dan: Versie uit het bestand laden (je eigen versie haal je terug met Ongedaan maken) of Mijn versie houden (met Opslaan komt jouw versie dan in het bestand, over de andere heen).</li>
+      <li>Een nieuw bestand in de map komt vanzelf in de lijst. Een bestand dat uit de map is gehaald, gaat uit de lijst; heb je dat project open of staat er werk in dat niet is opgeslagen, dan blijft het in de pagina en zet je het met Opslaan terug.</li>
+      <li>Terwijl er een venster open staat of je een balk versleept, verandert de pagina niets; ze kijkt daarna opnieuw. Zonder map kan de pagina dit niet.</li>
+    </ul>
+
     <h3>Niet-opgeslagen werk</h3>
     <p>Na elke wijziging zet de pagina een reservekopie naast het bestand, met <code>.concept</code> achter de naam. Sluit de pagina onverwacht, dan vraagt ze bij het openen van het project of je dat werk wilt terugzetten. Na het opslaan verdwijnt de reservekopie.</p>
 
@@ -758,7 +777,7 @@ body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst 
       <li>Taken en projecten voeg je toe en wijzig je zoals altijd.</li>
       <li>In plaats van Opslaan staat er Downloaden: je krijgt het project als bestand in je downloads. Zet dat bestand daarna zelf op de plaats van het oude; de pagina kan dat niet voor je doen. Downloaden kan zo vaak als je wilt.</li>
       <li>Er is geen reservekopie. Sluit je de pagina voordat je hebt gedownload, dan is je werk weg; de pagina waarschuwt daarvoor waar de browser dat toelaat.</li>
-      <li>De pagina merkt het niet als het bestand intussen ergens anders is gewijzigd.</li>
+      <li>De pagina merkt het niet als het bestand intussen ergens anders is gewijzigd: dat kan alleen in een map.</li>
       <li>Verwijderen haalt een project alleen uit de pagina; het bestand op je apparaat verandert niet. Een kopie staat pas in een bestand als je haar downloadt.</li>
     </ul>
 
@@ -804,6 +823,7 @@ body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst 
 <dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
   <div class="venster tekstblok">
     <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v16</span> Wijzigingen buiten de pagina meteen zien <span class="datum">12 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>In een map kijkt de pagina om de paar seconden of er iets is veranderd. Een bestand dat buiten de pagina is gewijzigd, laadt ze vanzelf opnieuw; een nieuw bestand komt in de lijst en een bestand dat is weggehaald gaat eruit.</li><li><span class="soort nieuw">nieuw</span>Had je zelf wijzigingen die nog niet waren opgeslagen, dan laadt de pagina niets: boven de tijdlijn kies je of je de versie uit het bestand laadt of je eigen versie houdt. Wordt een bestand weggehaald waarin je aan het werk bent, dan blijft het project in de pagina en zet je het met Opslaan terug.</li><li><span class="soort herstel">herstel</span>Een project waarvan het bestand niet meer in de map staat, laat bij het weggooien geen reservekopie (.concept) meer achter.</li><li>Tests: de volledige suite; nieuw zijn tests in de kern voor elke uitkomst van de bewaking en browsertests waarin een bestand in de nagebootste map van buitenaf wordt gewijzigd, toegevoegd en weggehaald, ook met een venster open en tijdens het opslaan. De gouden uitkomsten zijn aangevuld (alleen nieuwe uitkomsten).</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v15</span> Project hernoemen, kopiëren en verwijderen <span class="datum">12 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Naast de naam van het project staat een potlood. Daarmee open je het venster Project: je geeft het project een andere naam (de naam van het bestand blijft), maakt een kopie in een eigen bestand, of verwijdert het project.</li><li><span class="soort nieuw">nieuw</span>Verwijderen gooit niets weg: het bestand blijft in je map staan met .verwijderd achter de naam, en de pagina vraagt het eerst. Zonder map gaat het project alleen uit de pagina.</li><li>Tests: de volledige suite; nieuw zijn tests voor het hernoemen van een bestand in de gegevenslaag (als één geheel, met terugzetten), voor de nieuwe functies in de kern en browsertests met en zonder map. De gouden uitkomsten zijn aangevuld (alleen nieuwe uitkomsten).</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v14</span> Presentatiestand <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Bij Stijl kies je nu ook Presentatie: grote letters en hoge rijen, om een tijdlijn of lijst op een groot scherm te laten zien. De lijst met projecten, het zoekveld en de knoppen om te wijzigen en op te slaan staan er dan niet, en een klik op een taak of een balk doet niets. Je filter, de sortering en de gekozen jaren blijven staan.</li><li>Tests: de volledige suite; nieuw zijn browsertests voor Presentatie (gemeten tegen Standaard, licht en donker, de lijst, papier, telefoonbreedte), en de structuurtest kent de derde stijl. De gouden uitkomst van de keuzelijst met stijlen is opnieuw vastgelegd: er staat een derde stijl in (1 uitkomst veranderd, 1 nieuw).</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v13</span> Lijstweergave <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Met Tijdlijn en Lijst, boven de taken, kies je hoe je het project ziet. De lijst is een tabel met per taak de naam, het begin, het einde, de status, de eigenaar, de voorganger en de toelichting, met de fasen als tussenkoppen.</li><li><span class="soort nieuw">nieuw</span>In de lijst klik je op de naam van een taak om haar te wijzigen; zoeken, filteren en sorteren werken er net zo, en afdrukken drukt de lijst af. Slepen en de pijlen voor de volgorde horen bij de tijdlijn.</li><li>Tests: de volledige suite; nieuw zijn tests voor de lijst in de kern (ook met 10.000 taken) en in de browser (licht, donker, Compact, papier, telefoonbreedte). De gouden uitkomsten zijn uitgebreid met de lijst; bij de bestaande uitkomsten zijn alleen het begin en het einde per taak bijgekomen.</li><li>Handmatige actie: geen.</li></ul></div>
@@ -1368,6 +1388,55 @@ window.TIMELINE = { hulp: {}, kern: {} };
     return nieuw ? 'Het project staat nog niet in een bestand.' : 'De naam van het bestand blijft ' + naam + '.' + (zonderMap ? '' : ' De nieuwe naam staat pas in het bestand als je opslaat.');
   }
 
+  /* ---- wijzigingen van buitenaf: de pagina leest de bestanden in de map regelmatig opnieuw ---- */
+  // welke bestanden opnieuw gelezen worden: elk project dat de pagina kent, en elk .md-bestand in de map dat ze nog niet kent
+  function buitenNamen(bekend, inMap) {
+    const heeft = Object.create(null), uit = [];
+    (bekend || []).forEach(function (n) { if (!heeft[n]) { heeft[n] = true; uit.push(n); } });
+    (inMap || []).forEach(function (n) { if (/\.md$/i.test(n) && !heeft[n]) { heeft[n] = true; uit.push(n); } });
+    return uit;
+  }
+  // Wat er met een project moet gebeuren nu zijn bestand opnieuw is gelezen. p: { basis, tekst, leesfout, buiten, open },
+  // of null als de pagina het bestand nog niet kent; r: de uitkomst van lees. Geeft { soort, tekst, melding }:
+  //   'niets'    er is niets veranderd, of het bestand is nu even niet te lezen (de volgende keer opnieuw)
+  //   'nieuw'    een bestand dat de pagina nog niet kende: het komt in de lijst
+  //   'laad'     buiten de pagina gewijzigd, en hier is niets te verliezen: de nieuwe versie laden
+  //   'gelijk'   het bestand is gelijk geworden aan de werkversie: er is niets meer op te slaan
+  //   'conflict' buiten de pagina gewijzigd terwijl hier werk staat dat niet is opgeslagen: de gebruiker kiest
+  //   'rust'     het bestand is weer zoals de pagina het kent: de openstaande keuze vervalt
+  //   'weg'      het bestand staat niet meer in de map, en hier is niets te verliezen: uit de lijst
+  //   'los'      het bestand staat niet meer in de map, maar het project is open of heeft werk: het blijft in de pagina
+  //   'leesbaar' een bestand dat niet te lezen was, is dat nu wel
+  // De pagina gooit hier nooit zelf werk weg: wat niet is opgeslagen, blijft staan tot de gebruiker kiest.
+  function buitenaf(p, r, naam) {
+    const uit = function (soort, tekst, melding) { return { soort: soort, tekst: tekst, melding: melding }; };
+    if (!r || (r.uitkomst !== 'gelezen' && r.uitkomst !== 'bestaat-niet')) return uit('niets', null, '');
+    if (!p) return r.uitkomst === 'gelezen' ? uit('nieuw', r.tekst, 'Nieuw in de map: ' + naam + '.') : uit('niets', null, '');
+    if (r.uitkomst === 'bestaat-niet') {
+      if (p.leesfout || (!p.open && p.tekst === p.basis)) return uit('weg', null, naam + ' staat niet meer in de map en is uit de lijst gehaald.');
+      if (p.basis === null) return uit('niets', null, '');
+      return uit('los', null, naam + ' staat niet meer in de map. Het project staat nog in de pagina.');
+    }
+    if (p.leesfout) return uit('leesbaar', r.tekst, naam + ' is weer te lezen.');
+    if (r.tekst === p.basis) return typeof p.buiten === 'string' ? uit('rust', null, '') : uit('niets', null, '');
+    if (r.tekst === p.tekst) return uit('gelijk', r.tekst, p.basis === null ? naam + ' staat weer in de map.' : naam + ' is buiten de pagina gewijzigd en is nu gelijk aan wat je hier had staan.');
+    if (p.tekst === p.basis) return uit('laad', r.tekst, naam + ' is buiten de pagina gewijzigd. De nieuwe versie is geladen.');
+    if (r.tekst === p.buiten) return uit('niets', null, '');
+    return uit('conflict', r.tekst, naam + ' is buiten de pagina gewijzigd. Kies boven de tijdlijn welke versie je houdt.');
+  }
+  // één regel voor alles wat de pagina in één keer zag veranderen
+  function buitenMelding(meldingen) {
+    return meldingen.length > 2 ? 'In de map zijn ' + meldingen.length + ' bestanden veranderd; de pagina is bijgewerkt.' : meldingen.join(' ');
+  }
+  // de balk boven de tijdlijn: het bestand is buiten de pagina gewijzigd (de gebruiker kiest een versie) of staat niet meer
+  // in de map. Geeft { soort: '' | 'gewijzigd' | 'weg', tekst }.
+  function buitenStand(p, naam, zonderMap) {
+    if (!p || zonderMap || p.leesfout) return { soort: '', tekst: '' };
+    if (typeof p.buiten === 'string' && p.buiten !== p.basis) return { soort: 'gewijzigd', tekst: 'Het bestand ' + naam + ' is buiten de pagina gewijzigd, en je hebt hier wijzigingen die nog niet zijn opgeslagen. Kies welke versie je houdt.' };
+    if (p.basis === null) return { soort: 'weg', tekst: 'Het bestand ' + naam + ' staat niet meer in de map. Met Opslaan zet je het er weer in; met Wijzigingen weggooien haal je het project uit de lijst.' };
+    return { soort: '', tekst: '' };
+  }
+
   // de invoer van het taakvenster controleren; geeft { ok, fouten: { naam, begin, einde }, taak }. Een mijlpaal
   // (invoer.mijlpaal) heeft geen einde: in het bestand blijft die cel leeg.
   function controleerTaak(invoer) {
@@ -1873,6 +1942,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
   TIMELINE.kern.tijdlijn = {
     CONCEPT: CONCEPT, VERWIJDERD: VERWIJDERD, STATUSSEN: STATUSSEN,
     hernoemProject: hernoemProject, kopieTitel: kopieTitel, verwijderdNaam: verwijderdNaam, verwijderVraag: verwijderVraag, verwijderFout: verwijderFout, beheerUitleg: beheerUitleg,
+    buitenNamen: buitenNamen, buitenaf: buitenaf, buitenMelding: buitenMelding, buitenStand: buitenStand,
     leesPeriode: leesPeriode, periodeTekst: periodeTekst, periodeLabel: periodeLabel, periodeBereik: periodeBereik, periodeDelen: periodeDelen,
     ontleed: ontleed, zetTaak: zetTaak, bewaarTaak: bewaarTaak, verwijderTaak: verwijderTaak, faseNaam: faseNaam, faseNamen: faseNamen, hernoemFase: hernoemFase, verplaatsTaak: verplaatsTaak, verplaatsFase: verplaatsFase, projectTitel: projectTitel, nieuwProject: nieuwProject, bestandsnaam: bestandsnaam,
     controleerTaak: controleerTaak, standaardWeergave: standaardWeergave, maakModel: maakModel, opslagStand: opslagStand, kiesStijl: kiesStijl,
@@ -1888,14 +1958,16 @@ window.TIMELINE = { hulp: {}, kern: {} };
 'use strict';
 // Het schermdeel: tekent wat de kern opbouwt, en handelt klikken en vensters af. Bestanden gaan altijd via TIMELINE.gegevens.
 (function () {
-  const { CONCEPT, hernoemProject, kopieTitel, verwijderdNaam, verwijderVraag, verwijderFout, beheerUitleg, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, kiesBeeld, tekenBeeld, tekenJaarKeuze, tekenFilterStatus, tekenSorteerKeuze, tekenEigenaarKeuze, versleep, zetPeriode, sleepSoort, sleepTekst, SLEEP_WAT, nieuweGeschiedenis, onthoud, stap, stapStand, stapToets, kiesStijl, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
+  const { CONCEPT, buitenNamen, buitenaf, buitenMelding, buitenStand, hernoemProject, kopieTitel, verwijderdNaam, verwijderVraag, verwijderFout, beheerUitleg, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, kiesBeeld, tekenBeeld, tekenJaarKeuze, tekenFilterStatus, tekenSorteerKeuze, tekenEigenaarKeuze, versleep, zetPeriode, sleepSoort, sleepTekst, SLEEP_WAT, nieuweGeschiedenis, onthoud, stap, stapStand, stapToets, kiesStijl, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
   const gegevens = TIMELINE.gegevens;
   const el = function (id) { return document.getElementById(id); };
   const ANNULEER = { sleutel: 'annuleer', tekst: 'Annuleren', soort: '' };
 
-  // projecten: [{ naam, basis, tekst, leesfout, herstel, geschiedenis }]; basis is de tekst in het bestand (null: het project
-  // staat nog in geen bestand), tekst de werkversie in de pagina, herstel een gevonden reservekopie waarover nog niet is
-  // beslist, geschiedenis de stappen voor Ongedaan maken en Opnieuw (alleen in het geheugen, tot de pagina sluit).
+  // projecten: [{ naam, basis, tekst, leesfout, herstel, geschiedenis, buiten }]; basis is de tekst in het bestand (null: het
+  // project staat nog in geen bestand, of niet meer), tekst de werkversie in de pagina, herstel een gevonden reservekopie
+  // waarover nog niet is beslist, geschiedenis de stappen voor Ongedaan maken en Opnieuw (alleen in het geheugen, tot de
+  // pagina sluit), buiten de tekst die buiten de pagina in het bestand is gezet terwijl hier niet-opgeslagen werk staat
+  // (null: er is niets te kiezen).
   // stijl geldt voor de hele pagina en alle projecten, tot de pagina sluit (er wordt niets in de browser bewaard).
   // dicht: per project (op bestandsnaam) de namen van de fasen die zijn ingeklapt. faseNaam: de fase in het fasevenster.
   // schuif: op een scherm zonder aanwijzer staan de pijlen voor de volgorde alleen aan als de gebruiker op Volgorde tikt.
@@ -1911,6 +1983,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
   // losId: na Escape is de knop van de muis nog ingedrukt; ook de klik na dat loslaten hoort bij het slepen.
   let model = null, sleep = null, slikKlik = false, losId = null;
   const LANG_DRUKKEN = 450;   // zo lang (ms) houd je een balk met een vinger vast voordat het slepen begint
+  const KIJK_ELKE = 3000;     // zo vaak (ms) kijkt de pagina of er in de map iets is veranderd
+  let kijkt = false;          // er loopt al een ronde
 
   function huidig() { return staat.projecten.find(function (p) { return p.naam === staat.huidig; }) || null; }
   function gewijzigd(p) { return !p.leesfout && p.tekst !== p.basis; }
@@ -1950,6 +2024,10 @@ window.TIMELINE = { hulp: {}, kern: {} };
     el('knop-opslaan').textContent = s.knop;
     el('knop-opslaan').disabled = !p || !s.kan;
     el('knop-weggooien').disabled = !p || !s.weg;
+    const b = buitenStand(p, p ? p.naam : '', zonderMap());
+    el('buiten').hidden = b.soort === '';
+    el('buiten-tekst').textContent = b.tekst;
+    el('buiten-knoppen').hidden = b.soort !== 'gewijzigd';
     model = null;
     if (!p) { document.title = 'Timeline'; return; }
     const project = ontleed(p.tekst, p.naam), m = model = maakModel(project, { weergave: staat.weergave, vandaag: vandaag(), dicht: staat.dicht[p.naam], filter: staat.filter, periode: staat.periode[p.naam] });
@@ -2002,7 +2080,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
       if (!/\.md$/i.test(naam)) continue;
       const r = await laag.lees(naam);
       if (r.uitkomst === 'bestaat-niet') continue;
-      const p = { naam: naam, basis: null, tekst: null, leesfout: r.uitkomst !== 'gelezen', herstel: null, geschiedenis: nieuweGeschiedenis() };
+      const p = { naam: naam, basis: null, tekst: null, leesfout: r.uitkomst !== 'gelezen', herstel: null, geschiedenis: nieuweGeschiedenis(), buiten: null };
       if (!p.leesfout) {
         p.basis = p.tekst = r.tekst;
         if (!laag.alleenLezen && l.namen.indexOf(naam + CONCEPT) >= 0) {
@@ -2073,8 +2151,10 @@ window.TIMELINE = { hulp: {}, kern: {} };
     }
     el('bestanden').click();
   }
+  // een project met deze naam dat er al staat, wordt vervangen (de bewaking kan het bestand net zelf hebben gezien)
   function voegProjectToe(naam, basis, tekst) {
-    staat.projecten.push({ naam: naam, basis: basis, tekst: tekst, leesfout: false, herstel: null, geschiedenis: nieuweGeschiedenis() });
+    staat.projecten = staat.projecten.filter(function (x) { return x.naam !== naam; });
+    staat.projecten.push({ naam: naam, basis: basis, tekst: tekst, leesfout: false, herstel: null, geschiedenis: nieuweGeschiedenis(), buiten: null });
     staat.projecten.sort(function (a, b) { return a.naam < b.naam ? -1 : a.naam > b.naam ? 1 : 0; });
   }
   async function projectNieuw() {
@@ -2153,6 +2233,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     staat.projecten = staat.projecten.filter(function (x) { return x !== p; });
     delete staat.dicht[p.naam];
     delete staat.periode[p.naam];
+    if (!zonderMap()) await staat.laag.verwijder(p.naam + CONCEPT, { eigen: true });
     const eerste = staat.projecten.find(function (x) { return !x.leesfout; });
     await toonProject(eerste ? eerste.naam : null);
   }
@@ -2180,7 +2261,6 @@ window.TIMELINE = { hulp: {}, kern: {} };
         // bestaat het bestand al niet meer (buiten de pagina verwijderd), dan hoeft er niets te gebeuren in de map
         if (r.uitkomst === 'conflict' && r.tekst === null) klaar = '‘' + ontleed(p.tekst, p.naam).titel + '’ is uit de lijst gehaald; het bestand ' + p.naam + ' bestond al niet meer.';
         else if (r.uitkomst !== 'hernoemd') { meld(verwijderFout(r, p.naam, doel), 'fout'); return; }
-        await laag.verwijder(p.naam + CONCEPT, { eigen: true });
       } finally { staat.bezig = false; }
     }
     await projectWeg(p);
@@ -2235,6 +2315,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
         const tekst = p.tekst, r = await laag.schrijf(p.naam, tekst, opties);
         if (r.uitkomst === 'geschreven' || r.uitkomst === 'ongewijzigd') {
           p.basis = tekst;
+          p.buiten = null;
           teken();
           meld('Opgeslagen in ' + p.naam + '.');
           await bewaarConcept(p);
@@ -2249,7 +2330,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
           if (a === 'mijn') { opties = { basis: r.tekst, magLeeg: opties.magLeeg }; continue; }
           if (a === 'hun') {
             p.geschiedenis = onthoud(p.geschiedenis, p.tekst, 'Versie uit het bestand geladen');
-            p.basis = p.tekst = r.tekst; teken(); meld('De versie uit het bestand is geladen.'); await bewaarConcept(p); return;
+            p.basis = p.tekst = r.tekst; p.buiten = null; teken(); meld('De versie uit het bestand is geladen.'); await bewaarConcept(p); return;
           }
           meld('Niet opgeslagen. Je wijzigingen staan nog in de pagina.');
           return;
@@ -2270,17 +2351,78 @@ window.TIMELINE = { hulp: {}, kern: {} };
     const p = huidig();
     if (!p || !gewijzigd(p)) return;
     if (p.basis === null) {
-      // een nieuw project dat nog in geen bestand staat: weggooien haalt het uit de pagina
-      const nieuw = await vraag('Nieuw project weggooien?', '‘' + ontleed(p.tekst, p.naam).titel + '’ staat nog niet in een bestand. Na het weggooien is het weg.',
-        [ANNULEER, { sleutel: 'weg', tekst: 'Weggooien', soort: 'gevaar' }], 'annuleer');
+      // een project dat in geen bestand staat (nieuw zonder map, of het bestand is uit de map gehaald): weggooien haalt het
+      // uit de pagina
+      const titel = ontleed(p.tekst, p.naam).titel;
+      const nieuw = zonderMap()
+        ? await vraag('Nieuw project weggooien?', '‘' + titel + '’ staat nog niet in een bestand. Na het weggooien is het weg.', [ANNULEER, { sleutel: 'weg', tekst: 'Weggooien', soort: 'gevaar' }], 'annuleer')
+        : await vraag('Project uit de lijst halen?', 'Het bestand van ‘' + titel + '’ staat niet meer in de map. Na het weggooien is het project ook hier weg.', [ANNULEER, { sleutel: 'weg', tekst: 'Weggooien', soort: 'gevaar' }], 'annuleer');
       if (nieuw !== 'weg') return;
       await projectWeg(p);
-      meld('Het nieuwe project is weggegooid.');
+      meld(zonderMap() ? 'Het nieuwe project is weggegooid.' : 'Het project is uit de lijst gehaald.');
       return;
     }
     const a = await vraag('Wijzigingen weggooien?', 'Je gaat terug naar de versie van ‘' + ontleed(p.tekst, p.naam).titel + '’ uit het bestand. Met Ongedaan maken haal je de wijzigingen terug, zolang de pagina open is.',
       [ANNULEER, { sleutel: 'weg', tekst: 'Weggooien', soort: 'gevaar' }], 'annuleer');
     if (a === 'weg') await wijzig(p, p.basis, 'Wijzigingen weggegooid', 'De wijzigingen zijn weggegooid.');
+  }
+
+  /* ---- wijzigingen van buitenaf: de map regelmatig opnieuw bekijken ---- */
+  // Alleen als er niets anders loopt: met een venster open of een balk in de hand verandert de pagina niets onder je handen.
+  function magKijken() { return !!staat.laag && !zonderMap() && !staat.bezig && !sleep && !document.hidden && !document.querySelector('dialog[open]'); }
+  // Eén ronde: elk bestand opnieuw lezen en per bestand doen wat de kern zegt (buitenaf). Het lezen gaat door de wachtrij
+  // van de gegevenslaag, dus nooit midden in een eigen schrijfactie; en direct na het lezen wordt vergeleken en toegepast,
+  // zonder iets ertussen. Werk dat niet is opgeslagen, wordt hier nooit vervangen: dan komt de keuze boven de tijdlijn.
+  async function kijk() {
+    if (kijkt || !magKijken()) return;
+    kijkt = true;
+    try {
+      const laag = staat.laag, l = await laag.lijst(), meldingen = [];
+      if (l.uitkomst !== 'gelezen') return;
+      for (const naam of buitenNamen(staat.projecten.map(function (x) { return x.naam; }), l.namen)) {
+        if (laag !== staat.laag || !magKijken()) break;
+        const r = await laag.lees(naam);
+        if (laag !== staat.laag || !magKijken()) break;
+        const p = staat.projecten.find(function (x) { return x.naam === naam; }) || null;
+        const s = buitenaf(p && { basis: p.basis, tekst: p.tekst, leesfout: p.leesfout, buiten: p.buiten, open: p.naam === staat.huidig }, r, naam);
+        if (s.soort === 'niets') continue;
+        if (s.melding) meldingen.push(s.melding);
+        if (s.soort === 'nieuw') voegProjectToe(naam, s.tekst, s.tekst);
+        else if (s.soort === 'weg') { staat.projecten = staat.projecten.filter(function (x) { return x !== p; }); delete staat.dicht[naam]; delete staat.periode[naam]; }
+        else if (s.soort === 'los') { p.basis = null; p.buiten = null; }
+        else if (s.soort === 'leesbaar') { p.leesfout = false; p.basis = p.tekst = s.tekst; }
+        else if (s.soort === 'rust') p.buiten = null;
+        else if (s.soort === 'conflict') p.buiten = s.tekst;
+        else if (s.soort === 'gelijk') { p.basis = s.tekst; p.buiten = null; }
+        else if (s.soort === 'laad') { p.geschiedenis = onthoud(p.geschiedenis, p.tekst, 'Versie uit het bestand geladen'); p.basis = p.tekst = s.tekst; p.buiten = null; }
+        teken();
+        // de reservekopie volgt: weg als er niets meer op te slaan is, en erbij als het bestand is verdwenen
+        if (s.soort === 'gelijk' || s.soort === 'los') await bewaarConcept(p);
+      }
+      if (meldingen.length) meld(buitenMelding(meldingen));
+      // stond er nog geen project in beeld, dan nu het eerste dat te lezen is
+      const eerste = staat.projecten.find(function (x) { return !x.leesfout; });
+      if (laag === staat.laag && !huidig() && eerste && magKijken()) await toonProject(eerste.naam);
+    } finally { kijkt = false; }
+  }
+  // de keuze boven de tijdlijn: de versie uit het bestand laden, of de eigen versie houden
+  async function buitenKies(houd) {
+    const p = huidig();
+    if (!p || typeof p.buiten !== 'string' || staat.bezig) return;
+    const buiten = p.buiten;
+    p.buiten = null;
+    if (houd) {
+      // de pagina weet nu wat er in het bestand staat: opslaan zet de eigen versie eroverheen
+      p.basis = buiten;
+      teken();
+      meld('Je houdt je eigen versie. Met Opslaan komt ze in het bestand, over de andere versie heen.');
+      return;
+    }
+    p.geschiedenis = onthoud(p.geschiedenis, p.tekst, 'Versie uit het bestand geladen');
+    p.basis = p.tekst = buiten;
+    teken();
+    meld('De versie uit het bestand is geladen. Met Ongedaan maken haal je je eigen versie terug.');
+    await bewaarConcept(p);
   }
 
   /* ---- afdrukken en pdf ---- */
@@ -2521,6 +2663,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
     'opnieuw': function () { return stapDoen(1); },
     'opslaan': opslaan,
     'weggooien': weggooien,
+    'buiten-laad': function () { return buitenKies(false); },
+    'buiten-houd': function () { return buitenKies(true); },
     'afdrukken': afdrukken,
     'vraag-antwoord': function (knop) { vraagAntwoord(knop.dataset.antwoord); },
     'hulp-open': function () { el('hulp').showModal(); },
@@ -2575,6 +2719,9 @@ window.TIMELINE = { hulp: {}, kern: {} };
   el('stijl').addEventListener('change', function (e) { staat.stijl = kiesStijl(e.target.value); teken(); });
   window.addEventListener('beforeprint', afdrukTitel);
   window.addEventListener('afterprint', teken);
+  // de bewaking: om de paar seconden, en meteen als je terugkomt op het tabblad (op de achtergrond loopt een timer traag)
+  setInterval(function () { voerUit(kijk); }, KIJK_ELKE);
+  document.addEventListener('visibilitychange', function () { voerUit(kijk); });
   el('vraag').addEventListener('cancel', function (e) { e.preventDefault(); vraagAntwoord(vraagVeilig); });
   window.addEventListener('beforeunload', function (e) {
     if (staat.projecten.some(gewijzigd)) { e.preventDefault(); e.returnValue = ''; }
