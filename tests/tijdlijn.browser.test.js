@@ -2064,3 +2064,226 @@ test('de lijst in het donker, in Compact, op papier en op telefoonbreedte', { sk
     await p.wachtTot("document.getElementById('taakvenster').open");
   }, 400, 800);
 });
+
+/* ---- het project zelf (v15): hernoemen, een kopie maken en verwijderen ---- */
+const inMap = function (p) { return p.evalJs('Object.keys(window.__map.bestanden).sort()'); };
+async function beheer(p) {
+  await klik(p, '#knop-project');
+  await p.wachtTot("document.getElementById('beheervenster').open");
+}
+const hernoemNaar = function (p, naam) { return p.evalJs('(function () { document.getElementById("beheer-naam").value = ' + q(naam) + '; return 0; })()').then(function () { return klik(p, '#beheervenster button[type="submit"]'); }); };
+
+test('het project hernoemen: het potlood naast de naam, Bewaren; ongedaan te maken, en pas na Opslaan in het bestand, dat zijn naam houdt', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE, 'kantoor.md': KANTOOR }, async function (p) {
+    await klik(p, '#projecten [data-naam="website.md"]');
+    // het potlood staat naast de naam, op dezelfde regel
+    const plek = await p.evalJs("(function () { const t = document.getElementById('project-titel').getBoundingClientRect(), k = document.getElementById('knop-project').getBoundingClientRect(); return [t.right, k.left, (t.top + t.bottom) / 2, (k.top + k.bottom) / 2, k.width, k.height]; })()");
+    assert.ok(plek[1] >= plek[0] && plek[1] - plek[0] <= 12, 'direct na de naam: ' + plek);
+    bijna(plek[2], plek[3], 1.5, 'op de regel van de naam');
+    assert.equal(await p.evalJs("document.getElementById('knop-project').getAttribute('aria-label')"), 'Project hernoemen, kopiëren of verwijderen');
+    await beheer(p);
+    assert.deepEqual(await p.evalJs("[document.getElementById('beheer-naam').value, document.activeElement.id, document.getElementById('beheer-uitleg').textContent]"), ['Website vernieuwen', 'beheer-naam', 'De naam van het bestand blijft website.md. De nieuwe naam staat pas in het bestand als je opslaat.']);
+    // zonder naam gaat het niet
+    await hernoemNaar(p, '   ');
+    assert.equal(await tekst(p, '#beheer-fout'), 'Geef het project een naam.');
+    assert.equal(await open(p, 'beheervenster'), true);
+    await hernoemNaar(p, '  Website   2027 ');
+    await p.wachtTot("!document.getElementById('beheervenster').open");
+    assert.equal(await tekst(p, '#project-titel'), 'Website 2027');
+    assert.deepEqual(await projecten(p), ['Kantoor verhuizen', 'Website 2027● *']);
+    assert.equal(await melding(p), 'Project hernoemd. Nog niet opgeslagen.');
+    assert.equal(await p.evalJs('document.title'), '● Website 2027 – Timeline');
+    // het bestand is nog niet veranderd; het niet-opgeslagen werk staat in de reservekopie
+    assert.equal(await bestand(p, 'website.md'), WEBSITE);
+    await p.wachtTot("'website.md.concept' in window.__map.bestanden");
+    assert.equal(await bestand(p, 'website.md.concept'), WEBSITE.replace('# Website vernieuwen', '# Website 2027'));
+    // ongedaan maken en opnieuw
+    assert.equal(await p.evalJs("document.getElementById('knop-ongedaan').title"), 'Ongedaan maken: project hernoemd (Ctrl+Z)');
+    await klik(p, '#knop-ongedaan');
+    assert.equal(await tekst(p, '#project-titel'), 'Website vernieuwen');
+    await p.wachtTot("!('website.md.concept' in window.__map.bestanden)");
+    await klik(p, '#knop-opnieuw');
+    assert.equal(await tekst(p, '#project-titel'), 'Website 2027');
+    // opslaan: alleen de regel met de naam is anders, en er komt geen bestand bij
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('melding').textContent === 'Opgeslagen in website.md.'");
+    assert.equal(await bestand(p, 'website.md'), WEBSITE.replace('# Website vernieuwen', '# Website 2027'));
+    await p.wachtTot("!('website.md.concept' in window.__map.bestanden)");
+    assert.deepEqual(await inMap(p), ['kantoor.md', 'website.md']);
+    // dezelfde naam bewaren is geen wijziging; Escape sluit het venster zonder iets te doen
+    await beheer(p);
+    await hernoemNaar(p, 'Website 2027');
+    await p.wachtTot("!document.getElementById('beheervenster').open");
+    assert.equal(await p.evalJs("document.getElementById('knop-opslaan').disabled"), true);
+    await beheer(p);
+    await p.evalJs("document.getElementById('beheer-naam').value = 'Iets anders'; 0");
+    await escape(p);
+    await p.wachtTot("!document.getElementById('beheervenster').open");
+    assert.equal(await tekst(p, '#project-titel'), 'Website 2027');
+    assert.deepEqual(await p.evalJs('window.__geschreven.filter(function (n) { return n === "website.md"; }).length'), 1);
+  });
+});
+
+test('een kopie maken: een tweede project in een eigen bestand, met de taken zoals je ze nu ziet', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE, 'kantoor.md': KANTOOR }, async function (p) {
+    await klik(p, '#projecten [data-naam="website.md"]');
+    // eerst een wijziging die nog niet is opgeslagen: de kopie krijgt haar ook
+    await klik(p, '#knop-taak-nieuw');
+    await p.wachtTot("document.getElementById('taakvenster').open");
+    await vulTaak(p, { naam: 'Nazorg', 'begin-deel': '08', 'begin-jaar': '2027', 'einde-deel': '09', 'einde-jaar': '2027' });
+    await p.wachtTot("!document.getElementById('taakvenster').open");
+    const werkversie = await p.evalJs("window.__map.bestanden['website.md.concept']") || await (async function () { await p.wachtTot("'website.md.concept' in window.__map.bestanden"); return bestand(p, 'website.md.concept'); })();
+    await beheer(p);
+    await klik(p, '#knop-project-kopie');
+    await p.wachtTot("!document.getElementById('beheervenster').open && document.getElementById('project-titel').textContent === 'Website vernieuwen (kopie)'");
+    assert.deepEqual(await projecten(p), ['Kantoor verhuizen', 'Website vernieuwen (kopie) *', 'Website vernieuwen●']);
+    assert.equal(await melding(p), 'Kopie gemaakt: ‘Website vernieuwen (kopie)’, in website-vernieuwen-kopie.md.');
+    assert.deepEqual(await namen(p), ['Ontwerp', 'Bouw', 'Livegang', 'Nazorg']);
+    // de kopie staat meteen in haar bestand en heeft dus niets op te slaan; het origineel is niet aangeraakt
+    assert.equal(await bestand(p, 'website-vernieuwen-kopie.md'), werkversie.replace('# Website vernieuwen', '# Website vernieuwen (kopie)'));
+    assert.equal(await bestand(p, 'website.md'), WEBSITE);
+    assert.equal(await bestand(p, 'website.md.concept'), werkversie);
+    assert.equal(await p.evalJs("document.getElementById('knop-opslaan').disabled"), true);
+    assert.equal(await p.evalJs("document.getElementById('knop-ongedaan').disabled"), true, 'de kopie begint zonder geschiedenis');
+    // nog een kopie van het origineel: een volgnummer in de naam en in het bestand
+    await klik(p, '#projecten [data-naam="website.md"]');
+    await beheer(p);
+    await klik(p, '#knop-project-kopie');
+    await p.wachtTot("document.getElementById('project-titel').textContent === 'Website vernieuwen (kopie 2)'");
+    assert.deepEqual(await inMap(p), ['kantoor.md', 'website-vernieuwen-kopie-2.md', 'website-vernieuwen-kopie.md', 'website.md', 'website.md.concept']);
+    // lukt het schrijven niet, dan blijft het venster open met de reden en komt er geen project bij
+    await p.evalJs("window.__schrijfFout = { 'kantoor-verhuizen-kopie.md': true }; 0");
+    await klik(p, '#projecten [data-naam="kantoor.md"]');
+    await beheer(p);
+    await klik(p, '#knop-project-kopie');
+    await p.wachtTot("document.getElementById('beheer-fout').textContent !== ''");
+    assert.equal(await tekst(p, '#beheer-fout'), 'De kopie kon niet worden gemaakt. Controleer of je in deze map mag schrijven.');
+    assert.equal(await open(p, 'beheervenster'), true);
+    assert.equal((await projecten(p)).length, 4);
+    assert.equal(await bestand(p, 'kantoor-verhuizen-kopie.md'), null, 'er blijft geen leeg bestand achter');
+    await p.evalJs('window.__schrijfFout = {}; 0');
+    await klik(p, '#knop-project-kopie');
+    await p.wachtTot("document.getElementById('project-titel').textContent === 'Kantoor verhuizen (kopie)'");
+    assert.equal(await bestand(p, 'kantoor-verhuizen-kopie.md'), KANTOOR.replace('# Kantoor verhuizen', '# Kantoor verhuizen (kopie)'));
+  });
+});
+
+test('een project verwijderen: eerst een vraag met Annuleren voorop; het bestand krijgt .verwijderd en is terug te halen', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE, 'kantoor.md': KANTOOR, 'website.md.verwijderd': 'eerder verwijderd\n' }, async function (p) {
+    assert.deepEqual(await projecten(p), ['Kantoor verhuizen *', 'Website vernieuwen'], 'een verwijderd project staat niet in de lijst');
+    await klik(p, '#projecten [data-naam="website.md"]');
+    await beheer(p);
+    assert.match(await p.evalJs("document.getElementById('knop-project-verwijder').className"), /\bgevaar\b/);
+    await klik(p, '#knop-project-verwijder');
+    await p.wachtTot("document.getElementById('vraag').open");
+    assert.equal(await open(p, 'beheervenster'), false);
+    assert.equal(await tekst(p, '#vraag-kop'), 'Project verwijderen?');
+    // er stond al een verwijderd bestand met die naam: dat blijft, het nieuwe krijgt een volgnummer
+    assert.equal(await tekst(p, '#vraag-uitleg'), '‘Website vernieuwen’ gaat uit de lijst. Het bestand blijft in je map staan als website.md.verwijderd-2; haal .verwijderd van de naam af om het project terug te halen.');
+    assert.deepEqual(await p.evalJs("[document.activeElement.id, Array.from(document.querySelectorAll('#vraag-knoppen button')).map(function (b) { return b.textContent + (b.classList.contains('gevaar') ? '!' : ''); }).join(' ')]"), ['vraag-annuleer', 'Annuleren Verwijderen!']);
+    // Escape is Annuleren: er gebeurt niets
+    await escape(p);
+    await p.wachtTot("!document.getElementById('vraag').open");
+    assert.deepEqual(await inMap(p), ['kantoor.md', 'website.md', 'website.md.verwijderd']);
+    assert.deepEqual(await projecten(p), ['Kantoor verhuizen', 'Website vernieuwen *']);
+    // nu echt
+    await beheer(p);
+    await klik(p, '#knop-project-verwijder');
+    await antwoord(p, 'weg');
+    await p.wachtTot("document.getElementById('project-titel').textContent === 'Kantoor verhuizen'");
+    assert.deepEqual(await projecten(p), ['Kantoor verhuizen *']);
+    assert.equal(await melding(p), '‘Website vernieuwen’ is verwijderd. Het bestand heet nu website.md.verwijderd-2.');
+    assert.deepEqual(await inMap(p), ['kantoor.md', 'website.md.verwijderd', 'website.md.verwijderd-2']);
+    assert.equal(await bestand(p, 'website.md.verwijderd-2'), WEBSITE, 'het bestand is letterlijk hetzelfde');
+    assert.equal(await bestand(p, 'website.md.verwijderd'), 'eerder verwijderd\n');
+    // een project met werk dat niet is opgeslagen: de vraag zegt dat het verloren gaat; het bestand houdt de opgeslagen versie
+    await klik(p, '#knop-taak-nieuw');
+    await p.wachtTot("document.getElementById('taakvenster').open");
+    await vulTaak(p, { naam: 'Inrichten', 'begin-deel': '01', 'begin-jaar': '2027', 'einde-deel': '02', 'einde-jaar': '2027' });
+    await p.wachtTot("'kantoor.md.concept' in window.__map.bestanden");
+    await beheer(p);
+    await klik(p, '#knop-project-verwijder');
+    await p.wachtTot("document.getElementById('vraag').open");
+    assert.match(await tekst(p, '#vraag-uitleg'), /als kantoor\.md\.verwijderd; .* De wijzigingen die je nog niet hebt opgeslagen, gaan verloren\.$/);
+    await klik(p, '#vraag-weg');
+    await p.wachtTot("!document.getElementById('geen-project').hidden");
+    assert.deepEqual(await projecten(p), []);
+    assert.deepEqual(await inMap(p), ['kantoor.md.verwijderd', 'website.md.verwijderd', 'website.md.verwijderd-2']);
+    assert.equal(await bestand(p, 'kantoor.md.verwijderd'), KANTOOR);
+    assert.equal(await zichtbaar(p, '#project'), false);
+    assert.equal(await p.evalJs("(function () { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; })()"), false, 'er is geen niet-opgeslagen werk meer');
+    // terughalen: .verwijderd van de naam af (buiten de pagina) en de map opnieuw kiezen
+    await p.evalJs("(function () { const b = window.__map.bestanden; b['website.md'] = b['website.md.verwijderd-2']; delete b['website.md.verwijderd-2']; return 0; })()");
+    await klik(p, '#zijbalk [data-act="map-kies"]');
+    await p.wachtTot("document.getElementById('project-titel').textContent === 'Website vernieuwen'");
+    assert.deepEqual(await projecten(p), ['Website vernieuwen *']);
+    assert.deepEqual(await namen(p), ['Ontwerp', 'Bouw', 'Livegang']);
+  });
+});
+
+test('verwijderen dat niet lukt laat alles staan: van buitenaf gewijzigd, niet weg te halen; en een bestand dat al weg is', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE, 'kantoor.md': KANTOOR, 'plan.md': '# Plan\n' }, async function (p) {
+    const verwijder = async function () { await beheer(p); await klik(p, '#knop-project-verwijder'); await antwoord(p, 'weg'); };
+    // buiten de pagina gewijzigd: niet verwijderen
+    await klik(p, '#projecten [data-naam="website.md"]');
+    await p.evalJs("window.__map.zetVanBuiten('website.md', '# Website van buiten\\n'); 0");
+    await verwijder();
+    await p.wachtTot("document.getElementById('melding').classList.contains('fout')");
+    assert.equal(await melding(p), 'website.md is buiten de pagina gewijzigd en is daarom niet verwijderd.');
+    assert.deepEqual(await inMap(p), ['kantoor.md', 'plan.md', 'website.md']);
+    assert.equal(await bestand(p, 'website.md'), '# Website van buiten\n');
+    assert.deepEqual(await projecten(p), ['Kantoor verhuizen', 'Plan', 'Website vernieuwen *']);
+    // het oude bestand is niet weg te halen: de kopie gaat weer weg, het project blijft
+    await klik(p, '#projecten [data-naam="kantoor.md"]');
+    await p.evalJs("window.__verwijderFout = { 'kantoor.md': true }; 0");
+    await verwijder();
+    await p.wachtTot("document.getElementById('melding').classList.contains('fout')");
+    assert.equal(await melding(p), 'Verwijderen is niet gelukt. Het project staat er nog. Controleer of je in deze map mag schrijven.');
+    assert.deepEqual(await inMap(p), ['kantoor.md', 'plan.md', 'website.md']);
+    assert.deepEqual(await projecten(p), ['Kantoor verhuizen *', 'Plan', 'Website vernieuwen']);
+    // daarna werkt de pagina gewoon door: een taak toevoegen en opslaan
+    await p.evalJs('window.__verwijderFout = {}; 0');
+    await klik(p, '#knop-taak-nieuw');
+    await p.wachtTot("document.getElementById('taakvenster').open");
+    await vulTaak(p, { naam: 'Inrichten', 'begin-deel': '01', 'begin-jaar': '2027', 'einde-deel': '02', 'einde-jaar': '2027' });
+    await p.wachtTot("!document.getElementById('taakvenster').open");
+    await klik(p, '#knop-opslaan');
+    await p.wachtTot("document.getElementById('melding').textContent === 'Opgeslagen in kantoor.md.'");
+    // het bestand is buiten de pagina al weggehaald: het project gaat uit de lijst, en er komt niets bij in de map
+    await klik(p, '#projecten [data-naam="plan.md"]');
+    await p.evalJs("delete window.__map.bestanden['plan.md']; 0");
+    await verwijder();
+    await p.wachtTot("document.getElementById('melding').textContent.indexOf('bestond al niet meer') > 0");
+    assert.equal(await melding(p), '‘Plan’ is uit de lijst gehaald; het bestand plan.md bestond al niet meer.');
+    assert.deepEqual(await inMap(p), ['kantoor.md', 'website.md']);
+    assert.deepEqual(await projecten(p), ['Kantoor verhuizen *', 'Website vernieuwen']);
+  });
+});
+
+test('het potlood van het project: niet in Presentatie en niet op papier; in Compact en op telefoonbreedte past het naast de naam', { skip: overslaan }, async function () {
+  await metMap({ 'website.md': WEBSITE }, async function (p) {
+    const maat = function () { return p.evalJs("(function () { const t = document.querySelector('.titelrij').getBoundingClientRect(), h = document.getElementById('project-titel').getBoundingClientRect(); return [Math.round(t.height * 10) / 10, Math.round(h.height * 10) / 10]; })()"); };
+    // het potlood maakt de regel van de naam niet hoger
+    let m = await maat();
+    assert.equal(m[0], m[1], 'Standaard: ' + m);
+    await kiesStijl(p, 'compact');
+    m = await maat();
+    assert.equal(m[0], m[1], 'Compact: ' + m);
+    assert.equal(await zichtbaar(p, '#knop-project'), true);
+    await kiesStijl(p, 'presentatie');
+    assert.equal(await zichtbaar(p, '#knop-project'), false);
+    await kiesStijl(p, 'standaard');
+    await p.cdp('Emulation.setEmulatedMedia', { media: 'print' });
+    assert.equal(await zichtbaar(p, '#knop-project'), false);
+    await p.cdp('Emulation.setEmulatedMedia', { media: '' });
+    assert.equal(await zichtbaar(p, '#knop-project'), true);
+  });
+  await metMap({ 'lang.md': '# Een project met een heel lange naam die op een telefoon niet op één regel past\n' }, async function (p) {
+    const r = await p.evalJs("(function () { const k = document.getElementById('knop-project').getBoundingClientRect(); return [k.left, k.right, document.documentElement.scrollWidth - window.innerWidth]; })()");
+    assert.ok(r[0] >= 0 && r[1] <= 400 && r[2] <= 0, 'het potlood blijft in beeld en de pagina schuift niet opzij: ' + r);
+    await beheer(p);
+    const v = await p.evalJs("(function () { const d = document.getElementById('beheervenster').getBoundingClientRect(); return [d.left, d.right].concat(Array.from(document.querySelectorAll('#beheervenster button')).map(function (b) { const x = b.getBoundingClientRect(); return x.left >= d.left && x.right <= d.right; })); })()");
+    assert.ok(v[0] >= 0 && v[1] <= 400, 'het venster past: ' + v);
+    assert.deepEqual(v.slice(2), [true, true, true, true], 'alle vier de knoppen staan in het venster');
+  }, 400, 800);
+});

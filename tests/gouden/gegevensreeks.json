@@ -482,6 +482,101 @@
           "utf16.md"
         ]
       }
+    ],
+    [
+      "hernoem",
+      [
+        {
+          "uitkomst": "hernoemd"
+        },
+        {
+          "uitkomst": "bestaat-niet"
+        },
+        {
+          "uitkomst": "gelezen",
+          "tekst": "naam\n",
+          "lm": 1022
+        }
+      ]
+    ],
+    [
+      "hernoem met een verkeerde basis: conflict",
+      {
+        "uitkomst": "conflict",
+        "tekst": "x\n"
+      }
+    ],
+    [
+      "hernoem wat niet bestaat: conflict met null",
+      {
+        "uitkomst": "conflict",
+        "tekst": null
+      }
+    ],
+    [
+      "hernoem naar een naam die bestaat: geweigerd",
+      {
+        "uitkomst": "geweigerd",
+        "reden": "bestaat-al"
+      }
+    ],
+    [
+      "hernoem naar dezelfde naam: geweigerd",
+      {
+        "uitkomst": "geweigerd",
+        "reden": "zelfde-naam"
+      }
+    ],
+    [
+      "hernoem onleesbaar: niet",
+      {
+        "uitkomst": "leesfout",
+        "reden": "onleesbaar",
+        "fout": "NotReadableError"
+      }
+    ],
+    [
+      "hernoem: het oude bestand is niet weg te halen",
+      [
+        {
+          "uitkomst": "schrijffout",
+          "fout": "NotAllowedError",
+          "hersteld": true
+        },
+        {
+          "uitkomst": "gelezen",
+          "tekst": "x\n",
+          "lm": 1020
+        },
+        {
+          "uitkomst": "bestaat-niet"
+        }
+      ]
+    ],
+    [
+      "hernoem: de kopie is niet te schrijven",
+      [
+        {
+          "uitkomst": "schrijffout",
+          "fout": "NotAllowedError",
+          "hersteld": true
+        },
+        {
+          "uitkomst": "gelezen",
+          "tekst": "x\n",
+          "lm": 1020
+        },
+        {
+          "uitkomst": "bestaat-niet"
+        }
+      ]
+    ],
+    [
+      "hernoem alleen lezen: geweigerd",
+      {
+        "uitkomst": "geweigerd",
+        "reden": "alleen-lezen"
+      }
     ]
   ],
   "bestanden": {
@@ -501,6 +596,7 @@
     "leeg.md": "# Leeg\n",
     "lf.md": "mijn\n",
     "log.md": "x\n",
+    "naam.md.verwijderd": "naam\n",
     "nieuw.md": "tweede poging\n",
     "onleesbaar.md": "ONLEESBAAR",
     "rij.md": "een\n",
@@ -534,6 +630,9 @@
     "nieuw.md",
     "lf.md.concept",
     "rij.md",
-    "log.md"
+    "log.md",
+    "naam.md",
+    "naam.md.verwijderd",
+    "log2.md"
   ]
 }

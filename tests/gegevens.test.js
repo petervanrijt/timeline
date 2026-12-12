@@ -190,6 +190,76 @@ test('verwijderen: met de juiste basis, en nooit wat van buitenaf is gewijzigd',
   assert.deepEqual(o.g(o.map.bestanden), { 'c.md': 'c\n' });
 });
 
+/* ---- hernoemen (v15): een bestand een andere naam geven, als één geheel ---- */
+test('hernoemen: eerst de kopie onder de nieuwe naam, teruggelezen, dan het oude bestand weg', async function () {
+  const o = opzet({ 'a.md': '\uFEFF# A\r\n\r\nCafé 😀\r\n', 'b.md': 'b\n' });
+  o.ctx.__nepLog = [];
+  assert.deepEqual(o.g(await o.laag.hernoem('a.md', 'a.md.verwijderd', { basis: '\uFEFF# A\r\n\r\nCafé 😀\r\n' })), { uitkomst: 'hernoemd' });
+  // de inhoud is letterlijk dezelfde: BOM, regeleinden en tekens
+  assert.deepEqual(o.g(o.map.bestanden), { 'a.md.verwijderd': '\uFEFF# A\r\n\r\nCafé 😀\r\n', 'b.md': 'b\n' });
+  const stappen = log(o.ctx).filter(function (x) { return /^(lees|close|removeEntry) /.test(x); });
+  assert.deepEqual(stappen, ['lees a.md', 'close a.md.verwijderd', 'lees a.md.verwijderd', 'removeEntry a.md'], 'eerst lezen, dan de kopie, die teruglezen, dan pas het oude weg');
+  assert.deepEqual(o.g(await o.laag.lijst()), { uitkomst: 'gelezen', namen: ['a.md.verwijderd', 'b.md'] });
+});
+
+test('hernoemen: nooit wat buiten de pagina is gewijzigd of verdwenen, en nooit over een bestaand bestand heen', async function () {
+  const o = opzet({ 'a.md': 'a\n', 'b.md': 'b\n', 'stuk.md': 'ONLEESBAAR', 'ansi.md': { bytes: [0x43, 0xE9] } });
+  const voor = o.g(o.map.bestanden);
+  o.map.zetVanBuiten('a.md', 'buiten\n');
+  assert.deepEqual(o.g(await o.laag.hernoem('a.md', 'x.md', { basis: 'a\n' })), { uitkomst: 'conflict', tekst: 'buiten\n' });
+  assert.deepEqual(o.g(await o.laag.hernoem('a.md', 'x.md')), { uitkomst: 'conflict', tekst: 'buiten\n' }, 'zonder basis: conflict');
+  assert.deepEqual(o.g(await o.laag.hernoem('weg.md', 'x.md', { basis: 'a\n' })), { uitkomst: 'conflict', tekst: null }, 'het bestand bestaat niet meer');
+  assert.deepEqual(o.g(await o.laag.hernoem('b.md', 'a.md', { basis: 'b\n' })), { uitkomst: 'geweigerd', reden: 'bestaat-al' });
+  assert.deepEqual(o.g(await o.laag.hernoem('b.md', 'stuk.md', { basis: 'b\n' })), { uitkomst: 'leesfout', reden: 'onleesbaar', fout: 'NotReadableError' }, 'een onleesbaar doel is geen vrij doel');
+  assert.deepEqual(o.g(await o.laag.hernoem('stuk.md', 'x.md', { basis: 'ONLEESBAAR' })), { uitkomst: 'leesfout', reden: 'onleesbaar', fout: 'NotReadableError' });
+  assert.deepEqual(o.g(await o.laag.hernoem('ansi.md', 'x.md', { basis: '' })), { uitkomst: 'leesfout', reden: 'geen-utf8', fout: 'TypeError' });
+  assert.deepEqual(o.g(await o.laag.hernoem('b.md', 'B.MD', { basis: 'b\n' })), { uitkomst: 'geweigerd', reden: 'zelfde-naam' }, 'alleen andere hoofdletters is dezelfde naam');
+  assert.deepEqual(o.g(o.map.bestanden), Object.assign({}, voor, { 'a.md': 'buiten\n' }), 'er is niets in de map veranderd');
+});
+
+test('hernoemen: mislukt een stap, dan staat alles er weer zoals het was', async function () {
+  // de kopie is niet te schrijven: er blijft geen leeg bestand achter
+  let o = opzet({ 'a.md': 'a\n' });
+  o.ctx.__schrijfFout = { 'a.md.verwijderd': true };
+  assert.deepEqual(o.g(await o.laag.hernoem('a.md', 'a.md.verwijderd', { basis: 'a\n' })), { uitkomst: 'schrijffout', fout: 'NotAllowedError', hersteld: true });
+  assert.deepEqual(o.g(o.map.bestanden), { 'a.md': 'a\n' });
+  // de kopie komt afgekapt terug: weg ermee, het oude bestand blijft
+  o = opzet({ 'a.md': 'een lange tekst\n' });
+  o.ctx.__nepAfkap = { 'a.md.verwijderd': 3 };
+  assert.deepEqual(o.g(await o.laag.hernoem('a.md', 'a.md.verwijderd', { basis: 'een lange tekst\n' })), { uitkomst: 'schrijffout', fout: 'teruglezen', hersteld: true });
+  assert.deepEqual(o.g(o.map.bestanden), { 'a.md': 'een lange tekst\n' });
+  // het oude bestand is niet weg te halen: de kopie gaat weer weg, zodat het project er niet twee keer staat
+  o = opzet({ 'a.md': 'a\n' });
+  o.ctx.__verwijderFout = { 'a.md': true };
+  assert.deepEqual(o.g(await o.laag.hernoem('a.md', 'a.md.verwijderd', { basis: 'a\n' })), { uitkomst: 'schrijffout', fout: 'NotAllowedError', hersteld: true });
+  assert.deepEqual(o.g(o.map.bestanden), { 'a.md': 'a\n' });
+  // ook de kopie is niet weg te halen: dan staan er twee, en dat zegt de uitkomst
+  o = opzet({ 'a.md': 'a\n' });
+  o.ctx.__verwijderFout = { 'a.md': true, 'a.md.verwijderd': true };
+  assert.deepEqual(o.g(await o.laag.hernoem('a.md', 'a.md.verwijderd', { basis: 'a\n' })), { uitkomst: 'schrijffout', fout: 'NotAllowedError', hersteld: false });
+  assert.deepEqual(o.g(o.map.bestanden), { 'a.md': 'a\n', 'a.md.verwijderd': 'a\n' });
+});
+
+test('hernoemen: beide namen zijn bezet tot het klaar is, en twee tegengestelde acties wachten niet op elkaar', async function () {
+  const o = opzet({ 'a.md': 'a\n', 'b.md': 'b\n' });
+  // midden in het hernoemen (de kopie wordt net gesloten) vraagt iets anders om beide bestanden: dat komt pas daarna aan
+  // de beurt, en ziet dus de nieuwe toestand
+  let later = null;
+  o.ctx.__nepHaak = async function (moment, pad) {
+    if (moment === 'close' && pad === 'c.md' && !later) later = Promise.all([o.laag.schrijf('c.md', 'nieuw\n', { basis: null }), o.laag.lees('a.md')]);
+  };
+  assert.deepEqual(o.g(await o.laag.hernoem('a.md', 'c.md', { basis: 'a\n' })), { uitkomst: 'hernoemd' });
+  o.ctx.__nepHaak = undefined;
+  assert.deepEqual(o.g(await later), [{ uitkomst: 'conflict', tekst: 'a\n' }, { uitkomst: 'bestaat-niet' }]);
+  // tegelijk gevraagd met een schrijfactie op de nieuwe naam: wie ook eerst is, er wordt niets overschreven
+  const samen = await Promise.all([o.laag.hernoem('b.md', 'd.md', { basis: 'b\n' }), o.laag.schrijf('d.md', 'nieuw\n', { basis: null })]);
+  assert.deepEqual(o.g(samen.map(function (r) { return r.uitkomst; })), ['geweigerd', 'geschreven']);
+  // heen en terug tegelijk: geen van beide blijft hangen, en er gaat niets verloren
+  const twee = await Promise.all([o.laag.hernoem('b.md', 'c.md', { basis: 'b\n' }), o.laag.hernoem('c.md', 'b.md', { basis: 'a\n' })]);
+  assert.deepEqual(o.g(twee), [{ uitkomst: 'geweigerd', reden: 'bestaat-al' }, { uitkomst: 'geweigerd', reden: 'bestaat-al' }]);
+  assert.deepEqual(o.g(o.map.bestanden), { 'b.md': 'b\n', 'c.md': 'a\n', 'd.md': 'nieuw\n' });
+});
+
 test('alleen lezen: schrijven en verwijderen worden geweigerd, lezen werkt', async function () {
   const k = kernMetMap({ 'a.md': 'a\n' });
   const laag = k.TIMELINE.gegevens.open(k.map, { alleenLezen: true });
@@ -197,6 +267,7 @@ test('alleen lezen: schrijven en verwijderen worden geweigerd, lezen werkt', asy
   assert.deepEqual(k.gewoon(await laag.schrijf('a.md', 'x\n', { basis: 'a\n' })), { uitkomst: 'geweigerd', reden: 'alleen-lezen' });
   assert.deepEqual(k.gewoon(await laag.schrijf('nieuw.md', 'x\n', { basis: null })), { uitkomst: 'geweigerd', reden: 'alleen-lezen' });
   assert.deepEqual(k.gewoon(await laag.verwijder('a.md', { eigen: true })), { uitkomst: 'geweigerd', reden: 'alleen-lezen' });
+  assert.deepEqual(k.gewoon(await laag.hernoem('a.md', 'b.md', { basis: 'a\n' })), { uitkomst: 'geweigerd', reden: 'alleen-lezen' });
   assert.equal((await laag.lees('a.md')).tekst, 'a\n');
   assert.deepEqual(k.gewoon(k.map.bestanden), { 'a.md': 'a\n' });
   assert.equal(k.TIMELINE.gegevens.open(k.map).alleenLezen, false);

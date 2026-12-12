@@ -78,10 +78,13 @@ test('bestanden gaan alleen via de gegevenslaag', function () {
     assert.ok(!re.test(scherm), 'het schermdeel gebruikt ' + re);
     assert.ok(!re.test(deel('tijdlijn-kern')), 'de kern van de tijdlijn gebruikt ' + re);
   });
-  // in de gegevenslaag zelf is er één plek die schrijft en één die verwijdert bij het herstel
+  // in de gegevenslaag zelf is er één plek die schrijft en één die een bestand weghaalt
   const laag = deel('gegevens-kern');
   assert.equal(alle(/createWritable/g, laag, 0).length, 1);
-  assert.equal(alle(/removeEntry\(/g, laag, 0).length, 2);
+  assert.equal(alle(/removeEntry\(/g, laag, 0).length, 1);
+  assert.match(laag, /async function haalWeg\(naam\) \{ await map\.removeEntry\(naam\); \}/);
+  // het schermdeel geeft een bestand alleen een andere naam via de laag (verwijderen van een project)
+  assert.equal(alle(/laag\.hernoem\(/g, scherm, 0).length, 1);
 });
 
 test('zonder map: een download komt van één plek, en het bestandsveld laat alle bestanden kiezen', function () {
@@ -222,7 +225,7 @@ test('de hulp staat in de pagina, in de je-vorm, en noemt elke knop', function (
   const hulp = (/<dialog id="hulp"[\s\S]*?<\/dialog>/.exec(HTML) || [''])[0];
   assert.ok(hulp.length > 1000);
   assert.ok(!/\b(u|uw)\b/i.test(hulp.replace(/<[^>]+>/g, ' ')), 'de hulp spreekt je aan met je, niet met u');
-  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>', 'Omhoog en Omlaag', 'tik je eerst op Volgorde', 'Komt na', 'Te laat', 'Vertraagd', 'Vervallen', '<code>vertraagd</code>', 'Ctrl+Z', 'Ctrl+Y', 'Cmd', 'Slepen', 'ingedrukt', 'Escape annuleert', 'Zoek een taak', 'Filter wissen', 'Volgorde van het bestand', 'Nog niet af', 'verandert alleen wat je ziet', 'Bij <strong>Jaren</strong>', 'Automatisch', 'stippelrand', '<strong>Tijdlijn</strong> en <strong>Lijst</strong>', 'een tabel'].forEach(function (woord) {
+  ['Map kiezen', 'Andere map kiezen', 'Nieuw project', 'Taak toevoegen', 'Opslaan', 'Wijzigingen weggooien', 'Maanden', 'Kwartalen', 'Bestanden kiezen', 'Andere bestanden kiezen', 'Downloaden', 'Werken zonder map', '.concept', '2027-Q2', 'Edge', 'Chrome', 'Rechtsboven kies je bij Stijl', 'Opslaan als pdf', 'Kop- en voetteksten', 'Mijlpaal', 'Zonder fase', 'potlood', '<code>Fase</code>', 'Omhoog en Omlaag', 'tik je eerst op Volgorde', 'Komt na', 'Te laat', 'Vertraagd', 'Vervallen', '<code>vertraagd</code>', 'Ctrl+Z', 'Ctrl+Y', 'Cmd', 'Slepen', 'ingedrukt', 'Escape annuleert', 'Zoek een taak', 'Filter wissen', 'Volgorde van het bestand', 'Nog niet af', 'verandert alleen wat je ziet', 'Bij <strong>Jaren</strong>', 'Automatisch', 'stippelrand', '<strong>Tijdlijn</strong> en <strong>Lijst</strong>', 'een tabel', 'het venster Project', 'Kopie maken', '(kopie)', '<code>.verwijderd</code>', 'alleen uit de pagina'].forEach(function (woord) {
     assert.ok(hulp.indexOf(woord) >= 0, 'de hulp noemt ' + woord);
   });
   // de knop om af te drukken, en elke stijl uit de keuzelijst

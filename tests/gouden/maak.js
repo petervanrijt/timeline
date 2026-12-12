@@ -196,6 +196,13 @@ async function bereken() {
   bewerkingen['standen: taak 4 wordt klaar en houdt haar voorganger'] = K.bewaarTaak(STANDEN, 4, Object.assign({}, TAAK, { status: 'klaar', na: 'Op tijd' }));
   bewerkingen['project: toevoegen als vervallen'] = K.bewaarTaak(PROJECT, null, Object.assign({}, TAAK, { status: 'vervallen' }));
 
+  // het project een andere naam geven: alleen de titelregel verandert (of ze komt erbij)
+  bewerkingen['project: hernoemen'] = K.hernoemProject(PROJECT, 'Website <2.0> | nieuw');
+  bewerkingen['anders: hernoemen (BOM en CRLF)'] = K.hernoemProject(ANDERS, 'Anders');
+  bewerkingen['zonder: hernoemen'] = K.hernoemProject(ZONDER, 'Met een naam');
+  bewerkingen['uitgebreid: hernoemen'] = K.hernoemProject(UITGEBREID, 'Kantoor (kopie)');
+  bewerkingen['zonder titel: de titel komt bovenaan'] = K.hernoemProject('| Taak | Begin | Einde |\r\n| --- | --- | --- |\r\n| A | 2027-01 | 2027-02 |\r\n', 'Nieuw');
+
   // slepen: het begin en het einde van één taak zetten
   bewerkingen['uitgebreid: taak 2 versleept'] = K.zetPeriode(UITGEBREID, 2, '2027-Q2', '2027-Q3');
   bewerkingen['uitgebreid: mijlpaal 4 versleept'] = K.zetPeriode(UITGEBREID, 4, '2027-Q4', null);

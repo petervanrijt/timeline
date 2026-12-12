@@ -1280,6 +1280,81 @@ test('grote invoer: 10.000 taken ontleden, wijzigen en tekenen blijft snel', fun
   assert.equal((vf[1].match(/<option/g) || []).length, 10001);
 });
 
+/* ---- het project zelf (v15): hernoemen, kopiëren en verwijderen ---- */
+test('hernoemProject: de eerste regel met # krijgt de nieuwe naam; de rest, een BOM en de regeleinden blijven', function () {
+  const na = K.hernoemProject(PROJECT, '  Website   2.0 ');
+  assert.equal(K.ontleed(na, 'x.md').titel, 'Website 2.0');
+  // alleen de titelregel is anders
+  const voor = PROJECT.split('\n'), nu = na.split('\n');
+  assert.equal(nu.length, voor.length);
+  assert.deepEqual(nu.map(function (r, i) { return r === voor[i] ? null : [voor[i], r]; }).filter(Boolean), [['# Website vernieuwen', '# Website 2.0']]);
+  assert.deepEqual(K.ontleed(na, 'x.md').taken, K.ontleed(PROJECT, 'x.md').taken);
+  // CRLF en een BOM
+  assert.equal(K.hernoemProject('﻿# Oud\r\n\r\ntekst\r\n', 'Nieuw'), '﻿# Nieuw\r\n\r\ntekst\r\n');
+  assert.equal(K.hernoemProject('# Oud', 'Nieuw'), '# Nieuw');
+  // de titel hoeft niet bovenaan te staan; een kop van een lager niveau en een lege # zijn geen titel
+  assert.equal(K.hernoemProject('intro\n## Kop\n# \n# Oud\n# Tweede\n', 'Nieuw'), 'intro\n## Kop\n# \n# Nieuw\n# Tweede\n');
+  // zonder titel komt ze bovenaan, met de regeleinden van het bestand en na de BOM
+  assert.equal(K.hernoemProject('', 'Nieuw'), '# Nieuw\n');
+  assert.equal(K.hernoemProject('tekst\n', 'Nieuw'), '# Nieuw\n\ntekst\n');
+  assert.equal(K.hernoemProject('﻿tekst\r\nmeer\r\n', 'Nieuw'), '﻿# Nieuw\r\n\r\ntekst\r\nmeer\r\n');
+  assert.equal(K.ontleed(K.hernoemProject('| Taak | Begin | Einde |\n| --- | --- | --- |\n| A | 2027-01 | 2027-02 |\n', 'Nieuw'), 'x.md').taken.length, 1);
+  // dezelfde naam of geen naam: het bestand blijft letterlijk gelijk
+  assert.equal(K.hernoemProject(PROJECT, 'Website vernieuwen'), PROJECT);
+  ['', '   ', null, undefined].forEach(function (x) { assert.equal(K.hernoemProject(PROJECT, x), PROJECT); });
+  // tekens met een betekenis in HTML of markdown staan er letterlijk; tekenen ontsnapt ze
+  const raar = K.hernoemProject(PROJECT, '<b>Plan</b> | "A" & B');
+  assert.equal(K.ontleed(raar, 'x.md').titel, '<b>Plan</b> | "A" & B');
+  assert.match(K.tekenProjecten([{ naam: 'x.md', titel: K.ontleed(raar, 'x.md').titel, gewijzigd: false, leesfout: false }], 'x.md'), /&lt;b&gt;Plan&lt;\/b&gt; \| &quot;A&quot; &amp; B/);
+});
+
+test('kopieTitel en verwijderdNaam: een naam die nog niet bestaat', function () {
+  assert.equal(K.kopieTitel('Plan', ['Plan']), 'Plan (kopie)');
+  assert.equal(K.kopieTitel('Plan', ['Plan', 'plan (KOPIE)']), 'Plan (kopie 2)');
+  assert.equal(K.kopieTitel('Plan', ['Plan (kopie)', 'Plan (kopie 2)', 'Plan (kopie 4)']), 'Plan (kopie 3)');
+  assert.equal(K.kopieTitel('Plan (kopie)', ['Plan', 'Plan (kopie)']), 'Plan (kopie) (kopie)');
+  assert.equal(K.kopieTitel('  Plan  ', null), 'Plan (kopie)');
+  assert.equal(K.kopieTitel('x'.repeat(500), []).length, 108, 'een lange naam wordt ingekort, zodat de kopie een naam houdt die past');
+  assert.equal(K.VERWIJDERD, '.verwijderd');
+  assert.equal(K.verwijderdNaam('plan.md', ['plan.md', 'ander.md']), 'plan.md.verwijderd');
+  assert.equal(K.verwijderdNaam('plan.md', ['plan.md', 'Plan.MD.Verwijderd']), 'plan.md.verwijderd-2');
+  assert.equal(K.verwijderdNaam('plan.md', ['plan.md.verwijderd', 'plan.md.verwijderd-2']), 'plan.md.verwijderd-3');
+  assert.equal(K.verwijderdNaam('plan.md'), 'plan.md.verwijderd');
+  // een verwijderd project is geen project meer: de naam eindigt niet op .md
+  assert.ok(!/\.md$/i.test(K.verwijderdNaam('plan.md', [])) && !/\.md$/i.test(K.verwijderdNaam('plan.md', ['plan.md.verwijderd'])));
+  // een nieuw project met dezelfde naam als een verwijderd project krijgt gewoon de vrije bestandsnaam
+  assert.equal(K.bestandsnaam('Plan', ['plan.md.verwijderd']), 'plan.md');
+});
+
+test('verwijderVraag, verwijderFout en beheerUitleg: wat de pagina vraagt en meldt', function () {
+  const in_map = K.verwijderVraag({ titel: 'Plan', doel: 'plan.md.verwijderd', zonderMap: false, nieuw: false, gewijzigd: false });
+  assert.deepEqual(in_map, {
+    kop: 'Project verwijderen?',
+    uitleg: '‘Plan’ gaat uit de lijst. Het bestand blijft in je map staan als plan.md.verwijderd; haal .verwijderd van de naam af om het project terug te halen.',
+    klaar: '‘Plan’ is verwijderd. Het bestand heet nu plan.md.verwijderd.'
+  });
+  assert.equal(K.verwijderVraag({ titel: 'Plan', doel: 'plan.md.verwijderd', zonderMap: false, nieuw: false, gewijzigd: true }).uitleg, in_map.uitleg + ' De wijzigingen die je nog niet hebt opgeslagen, gaan verloren.');
+  assert.deepEqual(K.verwijderVraag({ titel: 'Plan', doel: '', zonderMap: true, nieuw: false, gewijzigd: true }), {
+    kop: 'Project uit de pagina halen?',
+    uitleg: '‘Plan’ gaat uit de pagina. Het bestand op je apparaat verandert niet. De wijzigingen die je nog niet hebt gedownload, gaan verloren.',
+    klaar: '‘Plan’ is uit de pagina gehaald. Je bestand is niet veranderd.'
+  });
+  assert.equal(K.verwijderVraag({ titel: 'Plan', doel: '', zonderMap: true, nieuw: false, gewijzigd: false }).uitleg, '‘Plan’ gaat uit de pagina. Het bestand op je apparaat verandert niet.');
+  assert.deepEqual(K.verwijderVraag({ titel: 'Plan', doel: '', zonderMap: true, nieuw: true, gewijzigd: true }), { kop: 'Project verwijderen?', uitleg: '‘Plan’ staat nog niet in een bestand. Na het verwijderen is het weg.', klaar: '‘Plan’ is verwijderd.' });
+  // elke uitkomst van de gegevenslaag die geen succes is, geeft een melding die zegt wat er aan de hand is
+  const fout = function (r) { return K.verwijderFout(r, 'plan.md', 'plan.md.verwijderd'); };
+  assert.equal(fout({ uitkomst: 'conflict', tekst: 'x' }), 'plan.md is buiten de pagina gewijzigd en is daarom niet verwijderd.');
+  assert.equal(fout({ uitkomst: 'leesfout', reden: 'onleesbaar' }), 'Niet verwijderd: plan.md is niet te lezen.');
+  assert.equal(fout({ uitkomst: 'geweigerd', reden: 'bestaat-al' }), 'Niet verwijderd: er staat al een bestand plan.md.verwijderd in de map. Probeer het opnieuw.');
+  assert.equal(fout({ uitkomst: 'schrijffout', fout: 'NotAllowedError', hersteld: false }), 'Verwijderen is niet gelukt. Kijk in de map: het project kan er twee keer staan, als plan.md en als plan.md.verwijderd.');
+  const gewoon = 'Verwijderen is niet gelukt. Het project staat er nog. Controleer of je in deze map mag schrijven.';
+  assert.equal(fout({ uitkomst: 'schrijffout', fout: 'NotAllowedError', hersteld: true }), gewoon);
+  assert.equal(fout({ uitkomst: 'geweigerd', reden: 'alleen-lezen' }), gewoon);
+  assert.equal(K.beheerUitleg('plan.md', false, false), 'De naam van het bestand blijft plan.md. De nieuwe naam staat pas in het bestand als je opslaat.');
+  assert.equal(K.beheerUitleg('plan.md', true, false), 'De naam van het bestand blijft plan.md.');
+  assert.equal(K.beheerUitleg('plan.md', true, true), 'Het project staat nog niet in een bestand.');
+});
+
 test('rare invoer: regels van 10.000 tekens lopen niet vast', function () {
   const kop = '| Taak | Begin | Einde |\n| --- | --- | --- |\n';
   const gevallen = {
@@ -1305,5 +1380,17 @@ test('rare invoer: regels van 10.000 tekens lopen niet vast', function () {
     assert.equal(K.leesPeriode(' '.repeat(10000) + '2027-03' + ' '.repeat(10000)).nr, 3);
     assert.equal(K.controleerTaak({ naam: ' x'.repeat(5000), begin: '2027-01', einde: '2027-02', status: 'bezig', eigenaar: '', toelichting: '\n'.repeat(10000) }).ok, true);
     assert.equal(K.bestandsnaam('é '.repeat(5000), []), 'e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e-e.md');
+  });
+  // het project hernoemen in een groot bestand, en een naam zoeken tussen 10.000 bestaande
+  const groot = '\n'.repeat(10000) + '# ' + 'x'.repeat(10000) + '\r\n' + 'tekst\r\n'.repeat(10000);
+  binnen(300, 'hernoemProject', function () {
+    assert.equal(K.ontleed(K.hernoemProject(groot, 'y '.repeat(5000)), 'x.md').titel.length, 9999);
+    assert.equal(K.hernoemProject('tekst\n'.repeat(10000), 'Nieuw').length, 60009);
+  });
+  binnen(300, 'kopieTitel en verwijderdNaam met 10.000 namen', function () {
+    const titels = Array.from({ length: 10000 }, function (_, i) { return i === 0 ? 'Plan (kopie)' : 'Plan (kopie ' + (i + 1) + ')'; });
+    assert.equal(K.kopieTitel('Plan', titels), 'Plan (kopie 10001)');
+    const namen = Array.from({ length: 10000 }, function (_, i) { return 'plan.md.verwijderd' + (i === 0 ? '' : '-' + (i + 1)); });
+    assert.equal(K.verwijderdNaam('plan.md', namen), 'plan.md.verwijderd-10001');
   });
 });

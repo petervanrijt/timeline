@@ -169,6 +169,16 @@ async function beelden(map, naam, breedte, hoogte, donker) {
       await foto(p, map, naam + '-' + stijl + '-lijst');
     }
     if (!donker && breedte > 1000) await pdf(p, map, naam + '-lijst', false);
+    // het venster Project (v15) en de vraag bij het verwijderen
+    await kiesStijl(p, 'standaard');
+    await p.klik('#beeld-tijdlijn');
+    await p.klik('#knop-project');
+    await p.wachtTot("document.getElementById('beheervenster').open");
+    await foto(p, map, naam + '-project');
+    await p.klik('#knop-project-verwijder');
+    await p.wachtTot("document.getElementById('vraag').open");
+    await foto(p, map, naam + '-project-vraag');
+    await p.klik('#vraag-annuleer');
     if (p.fouten.length) throw new Error('fouten in de pagina: ' + p.fouten.join(' | '));
   } finally { await p.sluit(); }
 }

@@ -311,6 +311,16 @@ async function nepReeks(maak, TIMELINE, win) {
   await stap('alleen lezen', async function () { const lees = TIMELINE.gegevens.open(map, { alleenLezen: true }); return [await lees.schrijf('rij.md', 'x\n', { basis: 'een\n' }), await lees.verwijder('rij.md', { eigen: true }), await lees.lees('rij.md')]; });
   await stap('map niet te doorlopen', async function () { win.__mapOnleesbaar = { testmap: true }; try { return await laag.lijst(); } finally { win.__mapOnleesbaar = {}; } });
   await stap('lijst aan het eind', function () { return laag.lijst(); });
+  // hernoemen (v15): als één geheel, nooit over een bestaand bestand heen, en met terugzetten als een stap mislukt
+  await stap('hernoem', async function () { await laag.schrijf('naam.md', 'naam\n', { basis: null }); return [await laag.hernoem('naam.md', 'naam.md.verwijderd', { basis: 'naam\n' }), await laag.lees('naam.md'), await laag.lees('naam.md.verwijderd')]; });
+  await stap('hernoem met een verkeerde basis: conflict', function () { return laag.hernoem('log.md', 'log2.md', { basis: 'anders\n' }); });
+  await stap('hernoem wat niet bestaat: conflict met null', function () { return laag.hernoem('naam.md', 'naam2.md', { basis: 'naam\n' }); });
+  await stap('hernoem naar een naam die bestaat: geweigerd', function () { return laag.hernoem('log.md', 'lf.md', { basis: 'x\n' }); });
+  await stap('hernoem naar dezelfde naam: geweigerd', function () { return laag.hernoem('log.md', 'LOG.md', { basis: 'x\n' }); });
+  await stap('hernoem onleesbaar: niet', function () { return laag.hernoem('onleesbaar.md', 'leesbaar.md', { basis: '' }); });
+  await stap('hernoem: het oude bestand is niet weg te halen', async function () { win.__verwijderFout = { 'log.md': true }; try { return [await laag.hernoem('log.md', 'log2.md', { basis: 'x\n' }), await laag.lees('log.md'), await laag.lees('log2.md')]; } finally { win.__verwijderFout = {}; } });
+  await stap('hernoem: de kopie is niet te schrijven', async function () { win.__schrijfFout = { 'log2.md': true }; try { return [await laag.hernoem('log.md', 'log2.md', { basis: 'x\n' }), await laag.lees('log.md'), await laag.lees('log2.md')]; } finally { win.__schrijfFout = {}; } });
+  await stap('hernoem alleen lezen: geweigerd', function () { return TIMELINE.gegevens.open(map, { alleenLezen: true }).hernoem('log.md', 'log2.md', { basis: 'x\n' }); });
 
   const sorteer = function (o) { return Object.keys(o).sort().reduce(function (u, k) { u[k] = o[k]; return u; }, {}); };
   return { stappen: uit, bestanden: sorteer(kopie(map.bestanden)), geschreven: kopie(win.__geschreven) };

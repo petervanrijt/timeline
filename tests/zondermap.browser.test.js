@@ -257,3 +257,59 @@ test('zonder map: ongedaan maken en opnieuw werken hetzelfde, in het geheugen', 
     assert.deepEqual(await namen(p), ['Schetsen', 'Bouw']);
   });
 });
+
+/* ---- het project zelf zonder map (v15): hernoemen, een kopie en uit de pagina halen ---- */
+test('zonder map: hernoemen, een kopie die je nog moet downloaden, en verwijderen haalt het project alleen uit de pagina', { skip: overslaan }, async function () {
+  await zonderMap(async function (p, map) {
+    await kies(p, [['plan.md', PLAN]]);
+    await p.klik('#knop-project');
+    await p.wachtTot("document.getElementById('beheervenster').open");
+    assert.equal(await tekst(p, '#beheer-uitleg'), 'De naam van het bestand blijft plan.md.');
+    // hernoemen: de BOM en de regeleinden blijven; downloaden geeft het bestand onder zijn oude naam
+    await p.evalJs("document.getElementById('beheer-naam').value = 'Plan 2028'; document.querySelector('#beheervenster form').requestSubmit(); 0");
+    await p.wachtTot("document.getElementById('project-titel').textContent === 'Plan 2028'");
+    assert.deepEqual(await projecten(p), ['plan.md=Plan 2028● *']);
+    assert.equal(await melding(p), 'Project hernoemd. Nog niet gedownload.');
+    await p.klik('#knop-opslaan');
+    assert.deepEqual(await downloads(map, 1), [{ naam: 'plan.md', tekst: PLAN.replace('# Plan 2027', '# Plan 2028') }]);
+    // een kopie: een tweede project dat nog in geen bestand staat
+    await p.klik('#knop-project');
+    await p.wachtTot("document.getElementById('beheervenster').open");
+    await p.klik('#knop-project-kopie');
+    await p.wachtTot("document.getElementById('project-titel').textContent === 'Plan 2028 (kopie)'");
+    assert.deepEqual(await projecten(p), ['plan-2028-kopie.md=Plan 2028 (kopie)● *', 'plan.md=Plan 2028']);
+    assert.equal(await melding(p), 'Kopie gemaakt: ‘Plan 2028 (kopie)’. Ze staat nog niet in een bestand: klik op Downloaden.');
+    assert.deepEqual(await namen(p), ['Ontwerp', 'Bouw']);
+    assert.equal(await sluitWaarschuwt(p), true);
+    assert.equal(fs.readdirSync(map).length, 1, 'een kopie wordt niet vanzelf gedownload');
+    await p.klik('#knop-project');
+    await p.wachtTot("document.getElementById('beheervenster').open");
+    assert.equal(await tekst(p, '#beheer-uitleg'), 'Het project staat nog niet in een bestand.');
+    // de kopie verwijderen: ze staat nergens, dus daarna is ze weg; eerst de vraag, Annuleren voorop
+    await p.klik('#knop-project-verwijder');
+    await p.wachtTot("document.getElementById('vraag').open");
+    assert.deepEqual(await p.evalJs("[document.getElementById('vraag-kop').textContent, document.getElementById('vraag-uitleg').textContent, document.activeElement.id]"), ['Project verwijderen?', '‘Plan 2028 (kopie)’ staat nog niet in een bestand. Na het verwijderen is het weg.', 'vraag-annuleer']);
+    await p.klik('#vraag-annuleer');
+    await p.wachtTot("!document.getElementById('vraag').open");
+    assert.equal((await projecten(p)).length, 2);
+    await p.klik('#knop-project');
+    await p.wachtTot("document.getElementById('beheervenster').open");
+    await p.klik('#knop-project-verwijder');
+    await antwoord(p, 'weg');
+    await p.wachtTot("document.getElementById('project-titel').textContent === 'Plan 2028'");
+    assert.deepEqual(await projecten(p), ['plan.md=Plan 2028 *']);
+    assert.equal(await melding(p), '‘Plan 2028 (kopie)’ is verwijderd.');
+    assert.equal(await sluitWaarschuwt(p), false);
+    // een geopend bestand verwijderen: alleen uit de pagina, met een eigen tekst
+    await p.klik('#knop-project');
+    await p.wachtTot("document.getElementById('beheervenster').open");
+    await p.klik('#knop-project-verwijder');
+    await p.wachtTot("document.getElementById('vraag').open");
+    assert.deepEqual(await p.evalJs("[document.getElementById('vraag-kop').textContent, document.getElementById('vraag-uitleg').textContent]"), ['Project uit de pagina halen?', '‘Plan 2028’ gaat uit de pagina. Het bestand op je apparaat verandert niet.']);
+    await p.klik('#vraag-weg');
+    await p.wachtTot("!document.getElementById('geen-project').hidden");
+    assert.deepEqual(await projecten(p), []);
+    assert.equal(await melding(p), '‘Plan 2028’ is uit de pagina gehaald. Je bestand is niet veranderd.');
+    assert.equal(fs.readdirSync(map).length, 1, 'verwijderen downloadt niets');
+  });
+});
