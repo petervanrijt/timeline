@@ -811,6 +811,14 @@ body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst 
       <li>Zet in het afdrukvenster Kop- en voetteksten uit als je de datum en de plaats van het bestand niet op papier wilt.</li>
     </ul>
 
+    <h3>Wat de pagina onthoudt</h3>
+    <ul>
+      <li>Werk je in een map, dan onthoudt de pagina hoe je haar bekijkt: de stijl (Standaard of Compact), Tijdlijn of Lijst, de sortering, en per project Maanden of Kwartalen, de gekozen jaren en de fasen die je hebt ingeklapt. De volgende keer dat je de map kiest, staat alles weer zo.</li>
+      <li>Dat staat in het bestand <code>timeline-instellingen.json</code> in je map, niet in de browser. Gooi je dat bestand weg, dan begint de pagina weer met de standaard. Wie dezelfde map gebruikt, deelt deze instellingen.</li>
+      <li>Presentatie onthoudt de pagina niet: de volgende keer begin je in de stijl die je daarvoor had. Wat je zoekt of filtert, onthoudt ze ook niet.</li>
+      <li>Zonder map onthoudt de pagina niets: daar kan ze geen bestand neerzetten.</li>
+    </ul>
+
     <h3>Je gegevens</h3>
     <p>De pagina werkt zonder internet en verstuurt niets. Je gegevens staan alleen in je eigen bestanden.</p>
 
@@ -823,6 +831,7 @@ body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst 
 <dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
   <div class="venster tekstblok">
     <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v17</span> De pagina onthoudt hoe je haar bekijkt <span class="datum">12 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>In een map onthoudt de pagina de stijl, Tijdlijn of Lijst, de sortering, en per project Maanden of Kwartalen, de gekozen jaren en de ingeklapte fasen. Dat staat in het bestand timeline-instellingen.json in je map; in de browser wordt nog steeds niets bewaard. Zonder map onthoudt de pagina niets.</li><li><span class="soort nieuw">nieuw</span>Kies je voor een project zelf Maanden of Kwartalen, dan blijft dat bij dat project, ook als je tussendoor een ander project bekijkt.</li><li>Tests: de volledige suite; nieuw zijn tests in de kern voor het lezen en schrijven van de instellingen (ook een bestand dat niet klopt, en sleutels die de pagina niet kent) en browsertests die de map opnieuw openen. De gouden uitkomsten zijn aangevuld (alleen nieuwe uitkomsten).</li><li>Handmatige actie: geen. Er komt een bestand timeline-instellingen.json in je map zodra je iets anders kiest dan de standaard.</li></ul></div>
     <div class="release"><h2><span class="versie">v16</span> Wijzigingen buiten de pagina meteen zien <span class="datum">12 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>In een map kijkt de pagina om de paar seconden of er iets is veranderd. Een bestand dat buiten de pagina is gewijzigd, laadt ze vanzelf opnieuw; een nieuw bestand komt in de lijst en een bestand dat is weggehaald gaat eruit.</li><li><span class="soort nieuw">nieuw</span>Had je zelf wijzigingen die nog niet waren opgeslagen, dan laadt de pagina niets: boven de tijdlijn kies je of je de versie uit het bestand laadt of je eigen versie houdt. Wordt een bestand weggehaald waarin je aan het werk bent, dan blijft het project in de pagina en zet je het met Opslaan terug.</li><li><span class="soort herstel">herstel</span>Een project waarvan het bestand niet meer in de map staat, laat bij het weggooien geen reservekopie (.concept) meer achter.</li><li>Tests: de volledige suite; nieuw zijn tests in de kern voor elke uitkomst van de bewaking en browsertests waarin een bestand in de nagebootste map van buitenaf wordt gewijzigd, toegevoegd en weggehaald, ook met een venster open en tijdens het opslaan. De gouden uitkomsten zijn aangevuld (alleen nieuwe uitkomsten).</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v15</span> Project hernoemen, kopiëren en verwijderen <span class="datum">12 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Naast de naam van het project staat een potlood. Daarmee open je het venster Project: je geeft het project een andere naam (de naam van het bestand blijft), maakt een kopie in een eigen bestand, of verwijdert het project.</li><li><span class="soort nieuw">nieuw</span>Verwijderen gooit niets weg: het bestand blijft in je map staan met .verwijderd achter de naam, en de pagina vraagt het eerst. Zonder map gaat het project alleen uit de pagina.</li><li>Tests: de volledige suite; nieuw zijn tests voor het hernoemen van een bestand in de gegevenslaag (als één geheel, met terugzetten), voor de nieuwe functies in de kern en browsertests met en zonder map. De gouden uitkomsten zijn aangevuld (alleen nieuwe uitkomsten).</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v14</span> Presentatiestand <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Bij Stijl kies je nu ook Presentatie: grote letters en hoge rijen, om een tijdlijn of lijst op een groot scherm te laten zien. De lijst met projecten, het zoekveld en de knoppen om te wijzigen en op te slaan staan er dan niet, en een klik op een taak of een balk doet niets. Je filter, de sortering en de gekozen jaren blijven staan.</li><li>Tests: de volledige suite; nieuw zijn browsertests voor Presentatie (gemeten tegen Standaard, licht en donker, de lijst, papier, telefoonbreedte), en de structuurtest kent de derde stijl. De gouden uitkomst van de keuzelijst met stijlen is opnieuw vastgelegd: er staat een derde stijl in (1 uitkomst veranderd, 1 nieuw).</li><li>Handmatige actie: geen.</li></ul></div>
@@ -1437,6 +1446,67 @@ window.TIMELINE = { hulp: {}, kern: {} };
     return { soort: '', tekst: '' };
   }
 
+  /* ---- instellingen: hoe je de pagina bekijkt, bewaard in één bestand in de map ---- */
+  const INSTELLINGEN = 'timeline-instellingen.json';
+  const INSTELLINGEN_MAX = 1000000;   // een groter bestand is niet van de pagina
+  const INSTELLINGEN_VAST = ['versie', 'stijl', 'beeld', 'sorteer', 'projecten'], PROJECT_VAST = ['weergave', 'van', 'tot', 'dicht'];
+  function isObject(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  function isJaar(x) { return typeof x === 'string' && /^[0-9]{4}$/.test(x); }
+  // de stijl die onthouden wordt: Presentatie niet (die is voor even; de volgende keer zou de lijst met projecten weg zijn)
+  function blijvendeStijl(x) { return x !== 'presentatie' && STIJLEN.some(function (st) { return st.sleutel === x; }) ? x : ''; }
+  // Het instellingenbestand lezen. tekst null: er is geen bestand. Geeft { ok, ruw, stijl, beeld, sorteer, projecten };
+  // ok false: het bestand is geen geldige JSON, en dan schrijft de pagina er ook niet in. Een waarde die niet klopt, telt
+  // als niet gekozen (''). ruw is alles wat er stond: wat de pagina niet kent, blijft bij het schrijven staan.
+  function leesInstellingen(tekst) {
+    const uit = { ok: true, ruw: null, stijl: '', beeld: '', sorteer: '', projecten: Object.create(null) };
+    if (tekst === null || tekst === undefined) return uit;
+    let ruw = null;
+    if (String(tekst).length <= INSTELLINGEN_MAX) { try { ruw = JSON.parse(String(tekst).replace(/^\uFEFF/, '')); } catch (e) { ruw = null; } }
+    if (!isObject(ruw)) { uit.ok = false; return uit; }
+    uit.ruw = ruw;
+    uit.stijl = blijvendeStijl(ruw.stijl);
+    uit.beeld = ruw.beeld === 'lijst' || ruw.beeld === 'tijdlijn' ? ruw.beeld : '';
+    uit.sorteer = typeof ruw.sorteer === 'string' && ruw.sorteer !== '' && SORTEER.some(function (x) { return x.sleutel === ruw.sorteer; }) ? ruw.sorteer : '';
+    if (isObject(ruw.projecten)) {
+      Object.keys(ruw.projecten).slice(0, 5000).forEach(function (naam) {
+        const p = ruw.projecten[naam];
+        if (!isObject(p)) return;
+        uit.projecten[naam] = {
+          weergave: p.weergave === 'maanden' || p.weergave === 'kwartalen' ? p.weergave : '',
+          van: isJaar(p.van) ? p.van : '', tot: isJaar(p.tot) ? p.tot : '',
+          dicht: Array.isArray(p.dicht) ? p.dicht.filter(function (x) { return typeof x === 'string' && x.length <= 200; }).slice(0, 500) : []
+        };
+      });
+    }
+    return uit;
+  }
+  // De tekst van het instellingenbestand bij de keuzes van nu. ruw: wat er in het bestand staat (null: er is geen bestand);
+  // k: { stijl, beeld, sorteer, projecten: { naam: { weergave, van, tot, dicht } } }, met alleen de projecten die de pagina
+  // kent. De standaard wordt niet opgeschreven. Sleutels die de pagina niet kent en projecten die ze niet kent, blijven
+  // staan. Geeft null als er geen bestand is en er ook niets te onthouden valt.
+  function instellingenTekst(ruw, k) {
+    const uit = Object.create(null), oud = isObject(ruw) ? ruw : {}, projecten = Object.create(null);
+    const stijl = k.stijl === 'presentatie' ? blijvendeStijl(oud.stijl) : blijvendeStijl(k.stijl);
+    uit.versie = 1;
+    if (stijl && stijl !== STIJLEN[0].sleutel) uit.stijl = stijl;
+    if (k.beeld === 'lijst') uit.beeld = 'lijst';
+    if (k.sorteer) uit.sorteer = k.sorteer;
+    if (isObject(oud.projecten)) Object.keys(oud.projecten).forEach(function (naam) { if (!(naam in k.projecten)) projecten[naam] = oud.projecten[naam]; });
+    Object.keys(k.projecten).forEach(function (naam) {
+      const x = k.projecten[naam], p = Object.create(null), was = isObject(oud.projecten) && isObject(oud.projecten[naam]) ? oud.projecten[naam] : {};
+      if (x.weergave) p.weergave = x.weergave;
+      if (x.van) p.van = x.van;
+      if (x.tot) p.tot = x.tot;
+      if (x.dicht && x.dicht.length) p.dicht = x.dicht.slice();
+      Object.keys(was).forEach(function (sleutel) { if (PROJECT_VAST.indexOf(sleutel) < 0) p[sleutel] = was[sleutel]; });
+      if (Object.keys(p).length) projecten[naam] = p;
+    });
+    if (Object.keys(projecten).length) uit.projecten = projecten;
+    Object.keys(oud).forEach(function (sleutel) { if (INSTELLINGEN_VAST.indexOf(sleutel) < 0) uit[sleutel] = oud[sleutel]; });
+    if (ruw === null && Object.keys(uit).length === 1) return null;
+    return JSON.stringify(uit, null, 2) + '\n';
+  }
+
   // de invoer van het taakvenster controleren; geeft { ok, fouten: { naam, begin, einde }, taak }. Een mijlpaal
   // (invoer.mijlpaal) heeft geen einde: in het bestand blijft die cel leeg.
   function controleerTaak(invoer) {
@@ -1943,6 +2013,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     CONCEPT: CONCEPT, VERWIJDERD: VERWIJDERD, STATUSSEN: STATUSSEN,
     hernoemProject: hernoemProject, kopieTitel: kopieTitel, verwijderdNaam: verwijderdNaam, verwijderVraag: verwijderVraag, verwijderFout: verwijderFout, beheerUitleg: beheerUitleg,
     buitenNamen: buitenNamen, buitenaf: buitenaf, buitenMelding: buitenMelding, buitenStand: buitenStand,
+    INSTELLINGEN: INSTELLINGEN, leesInstellingen: leesInstellingen, instellingenTekst: instellingenTekst,
     leesPeriode: leesPeriode, periodeTekst: periodeTekst, periodeLabel: periodeLabel, periodeBereik: periodeBereik, periodeDelen: periodeDelen,
     ontleed: ontleed, zetTaak: zetTaak, bewaarTaak: bewaarTaak, verwijderTaak: verwijderTaak, faseNaam: faseNaam, faseNamen: faseNamen, hernoemFase: hernoemFase, verplaatsTaak: verplaatsTaak, verplaatsFase: verplaatsFase, projectTitel: projectTitel, nieuwProject: nieuwProject, bestandsnaam: bestandsnaam,
     controleerTaak: controleerTaak, standaardWeergave: standaardWeergave, maakModel: maakModel, opslagStand: opslagStand, kiesStijl: kiesStijl,
@@ -1958,7 +2029,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
 'use strict';
 // Het schermdeel: tekent wat de kern opbouwt, en handelt klikken en vensters af. Bestanden gaan altijd via TIMELINE.gegevens.
 (function () {
-  const { CONCEPT, buitenNamen, buitenaf, buitenMelding, buitenStand, hernoemProject, kopieTitel, verwijderdNaam, verwijderVraag, verwijderFout, beheerUitleg, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, kiesBeeld, tekenBeeld, tekenJaarKeuze, tekenFilterStatus, tekenSorteerKeuze, tekenEigenaarKeuze, versleep, zetPeriode, sleepSoort, sleepTekst, SLEEP_WAT, nieuweGeschiedenis, onthoud, stap, stapStand, stapToets, kiesStijl, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
+  const { CONCEPT, INSTELLINGEN, leesInstellingen, instellingenTekst, buitenNamen, buitenaf, buitenMelding, buitenStand, hernoemProject, kopieTitel, verwijderdNaam, verwijderVraag, verwijderFout, beheerUitleg, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, kiesBeeld, tekenBeeld, tekenJaarKeuze, tekenFilterStatus, tekenSorteerKeuze, tekenEigenaarKeuze, versleep, zetPeriode, sleepSoort, sleepTekst, SLEEP_WAT, nieuweGeschiedenis, onthoud, stap, stapStand, stapToets, kiesStijl, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
   const gegevens = TIMELINE.gegevens;
   const el = function (id) { return document.getElementById(id); };
   const ANNULEER = { sleutel: 'annuleer', tekst: 'Annuleren', soort: '' };
@@ -1973,8 +2044,12 @@ window.TIMELINE = { hulp: {}, kern: {} };
   // schuif: op een scherm zonder aanwijzer staan de pijlen voor de volgorde alleen aan als de gebruiker op Volgorde tikt.
   // filter: wat er boven de tijdlijn is ingevuld (zoeken, status, eigenaar, sorteren); de kern maakt er een geldige keuze van.
   // periode: per project (op bestandsnaam) de gekozen jaren { van, tot }; leeg is automatisch.
-  // beeld: 'tijdlijn' of 'lijst'; geldt, zoals de stijl, voor alle projecten tot de pagina sluit.
-  const staat = { laag: null, mapNaam: '', projecten: [], huidig: null, weergave: null, stijl: kiesStijl(null), beeld: kiesBeeld(null), dicht: Object.create(null), schuif: false, filter: { zoek: '', status: '', eigenaar: '', sorteer: '' }, periode: Object.create(null), taakNr: null, faseNaam: null, bezig: false };
+  // beeld: 'tijdlijn' of 'lijst'; geldt, zoals de stijl, voor alle projecten.
+  // weergaven: per project (op bestandsnaam) Maanden of Kwartalen, als de gebruiker dat zelf heeft gekozen.
+  // instellingen: in een map onthoudt de pagina de stijl, het beeld, de sortering en per project de weergave, de jaren en
+  // de ingeklapte fasen in één bestand (INSTELLINGEN). ruw: wat er in dat bestand staat (null: het bestaat niet); tekst:
+  // wat de pagina er het laatst in zag of schreef; uit: niet schrijven (zonder map, of het bestand klopt niet).
+  const staat = { laag: null, mapNaam: '', projecten: [], huidig: null, weergave: null, stijl: kiesStijl(null), beeld: kiesBeeld(null), dicht: Object.create(null), schuif: false, filter: { zoek: '', status: '', eigenaar: '', sorteer: '' }, periode: Object.create(null), weergaven: Object.create(null), instellingen: { ruw: null, tekst: null, uit: true }, taakNr: null, faseNaam: null, bezig: false };
   let vraagKlaar = null, vraagVeilig = '';
   // model: de tijdlijn zoals ze nu getekend is (voor het slepen). sleep: de balk die wordt vastgehouden of versleept.
   // slikKlik: de klik die de browser na het loslaten van een versleepte balk geeft, opent het taakvenster niet. De vlag
@@ -2052,6 +2127,60 @@ window.TIMELINE = { hulp: {}, kern: {} };
     el('weergave-maanden').setAttribute('aria-pressed', String(m.weergave === 'maanden'));
     el('weergave-kwartalen').setAttribute('aria-pressed', String(m.weergave === 'kwartalen'));
     document.title = (gewijzigd(p) ? '● ' : '') + project.titel + ' – Timeline';
+    bewaarKeuzes();
+  }
+
+  /* ---- instellingen: wat je kiest om te zien, staat in een bestand in de map ---- */
+  function keuzes() {
+    const projecten = Object.create(null);
+    staat.projecten.forEach(function (p) {
+      const jaren = staat.periode[p.naam] || {};
+      projecten[p.naam] = { weergave: staat.weergaven[p.naam] || '', van: jaren.van || '', tot: jaren.tot || '', dicht: staat.dicht[p.naam] || [] };
+    });
+    return { stijl: staat.stijl, beeld: staat.beeld, sorteer: staat.filter.sorteer, projecten: projecten };
+  }
+  // Na elke keer tekenen: is er iets anders gekozen dan er in het bestand staat, dan wordt het bijgewerkt. Het is een eigen
+  // bestand van de pagina (geen vergelijking met een basis); de gegevenslaag schrijft alleen als de tekst verschilt en
+  // overschrijft niets wat niet te lezen is. Lukt het niet, dan stopt de pagina met onthouden en zegt ze dat één keer.
+  function bewaarKeuzes() {
+    const i = staat.instellingen, laag = staat.laag;
+    if (i.uit || !laag) return;
+    const tekst = instellingenTekst(i.ruw, keuzes());
+    if (tekst === null || tekst === i.tekst) return;
+    i.tekst = tekst;
+    i.ruw = JSON.parse(tekst);
+    voerUit(async function () {
+      const r = await laag.schrijf(INSTELLINGEN, tekst, { eigen: true, magLeeg: true });
+      if (laag !== staat.laag || r.uitkomst === 'geschreven' || r.uitkomst === 'ongewijzigd') return;
+      i.uit = true;
+      meld('Je instellingen konden niet worden bewaard in ' + INSTELLINGEN + '. De pagina onthoudt ze nu niet.', 'fout');
+    });
+  }
+  // een project dat uit de pagina gaat, gaat ook uit het instellingenbestand
+  function vergeetKeuzes(naam) {
+    const ruw = staat.instellingen.ruw;
+    if (ruw && ruw.projecten && typeof ruw.projecten === 'object') { delete ruw.projecten[naam]; staat.instellingen.tekst = null; }
+  }
+  // bij het openen van een map: het bestand lezen en toepassen. Geeft de melding als het bestand er is maar niet klopt.
+  async function leesKeuzes(laag) {
+    staat.dicht = Object.create(null);
+    staat.periode = Object.create(null);
+    staat.weergaven = Object.create(null);
+    staat.instellingen = { ruw: null, tekst: null, uit: true };
+    if (laag.alleenLezen) return '';
+    const r = await laag.lees(INSTELLINGEN), i = r.uitkomst === 'leesfout' ? { ok: false } : leesInstellingen(r.uitkomst === 'gelezen' ? r.tekst : null);
+    if (!i.ok) return ' ' + INSTELLINGEN + ' is niet te lezen of klopt niet; de pagina onthoudt je instellingen nu niet.';
+    if (i.stijl) staat.stijl = i.stijl;
+    if (i.beeld) staat.beeld = i.beeld;
+    if (i.ruw) staat.filter.sorteer = i.sorteer;
+    Object.keys(i.projecten).forEach(function (naam) {
+      const p = i.projecten[naam];
+      if (p.weergave) staat.weergaven[naam] = p.weergave;
+      if (p.van || p.tot) staat.periode[naam] = { van: p.van, tot: p.tot };
+      if (p.dicht.length) staat.dicht[naam] = p.dicht;
+    });
+    staat.instellingen = { ruw: i.ruw, tekst: null, uit: false };
+    return '';
   }
 
   /* ---- een vraag in een eigen venster; de veilige keuze heeft de focus en is ook Escape ---- */
@@ -2091,11 +2220,14 @@ window.TIMELINE = { hulp: {}, kern: {} };
       }
       projecten.push(p);
     }
+    const overInstellingen = await leesKeuzes(laag);
     staat.laag = laag;
     staat.mapNaam = laag.alleenLezen ? 'Zonder map: opslaan wordt downloaden' : 'Map: ' + map.name;
     staat.projecten = projecten;
+    // wat er nu in het bestand staat, in de vorm waarin de pagina het zou schrijven: alleen een andere keuze is een wijziging
+    if (!staat.instellingen.uit && staat.instellingen.ruw) staat.instellingen.tekst = instellingenTekst(staat.instellingen.ruw, keuzes());
     const eerste = projecten.find(function (p) { return !p.leesfout; });
-    meld(projecten.length === 1 ? '1 project geopend.' : projecten.length + ' projecten geopend.');
+    meld((projecten.length === 1 ? '1 project geopend.' : projecten.length + ' projecten geopend.') + overInstellingen, overInstellingen ? 'fout' : '');
     await toonProject(eerste ? eerste.naam : null);
     return true;
   }
@@ -2116,7 +2248,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
   }
   async function toonProject(naam) {
     staat.huidig = naam;
-    staat.weergave = null;
+    staat.weergave = (naam !== null && staat.weergaven[naam]) || null;
     filterWis();
     teken();
     const p = huidig();
@@ -2233,6 +2365,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
     staat.projecten = staat.projecten.filter(function (x) { return x !== p; });
     delete staat.dicht[p.naam];
     delete staat.periode[p.naam];
+    delete staat.weergaven[p.naam];
+    vergeetKeuzes(p.naam);
     if (!zonderMap()) await staat.laag.verwijder(p.naam + CONCEPT, { eigen: true });
     const eerste = staat.projecten.find(function (x) { return !x.leesfout; });
     await toonProject(eerste ? eerste.naam : null);
@@ -2388,7 +2522,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
         if (s.soort === 'niets') continue;
         if (s.melding) meldingen.push(s.melding);
         if (s.soort === 'nieuw') voegProjectToe(naam, s.tekst, s.tekst);
-        else if (s.soort === 'weg') { staat.projecten = staat.projecten.filter(function (x) { return x !== p; }); delete staat.dicht[naam]; delete staat.periode[naam]; }
+        else if (s.soort === 'weg') { staat.projecten = staat.projecten.filter(function (x) { return x !== p; }); delete staat.dicht[naam]; delete staat.periode[naam]; delete staat.weergaven[naam]; vergeetKeuzes(naam); }
         else if (s.soort === 'los') { p.basis = null; p.buiten = null; }
         else if (s.soort === 'leesbaar') { p.leesfout = false; p.basis = p.tekst = s.tekst; }
         else if (s.soort === 'rust') p.buiten = null;
@@ -2657,7 +2791,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     'fase-omlaag': function (knop) { return faseSchuif(knop.dataset.fase, 1); },
     'volgorde': function () { staat.schuif = !staat.schuif; teken(); },
     'filter-wis': function () { filterWis(); teken(); el('zoek').focus(); },
-    'weergave': function (knop) { staat.weergave = knop.dataset.weergave; teken(); },
+    'weergave': function (knop) { const p = huidig(); staat.weergave = knop.dataset.weergave; if (p) staat.weergaven[p.naam] = staat.weergave; teken(); },
     'beeld': function (knop) { staat.beeld = kiesBeeld(knop.dataset.beeld); teken(); },
     'ongedaan': function () { return stapDoen(-1); },
     'opnieuw': function () { return stapDoen(1); },
