@@ -122,6 +122,11 @@ main { flex: 1; min-width: 0; padding: var(--r5); }
 .projectkop { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--r3) var(--r4); margin-bottom: var(--r4); }
 .projectkop-tekst { flex: 1; min-width: 200px; }
 .projectkop h1 { font-size: var(--tekst-22); line-height: 1.2; }
+.titelrij { display: flex; align-items: center; gap: var(--r2); }
+.titelrij h1 { min-width: 0; overflow-wrap: anywhere; }
+.titelpen { flex: none; display: inline-flex; padding: var(--r1); border: 0; border-radius: var(--rond); background: none; color: var(--zacht); cursor: pointer; }
+.titelpen:hover { background: var(--vlak-hover); color: var(--tekst); }
+.titelpen svg { width: 16px; height: 16px; }
 .projectacties { display: flex; flex-wrap: wrap; align-items: center; gap: var(--r2); }
 .filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--r2); margin-bottom: var(--r3); }
 .zoek { flex: 0 1 260px; min-width: 0; padding: 0 var(--r2); cursor: text; }
@@ -285,6 +290,7 @@ body[data-stijl="compact"] { --r1: 3px; --r2: 5px; --r3: 8px; --r4: 10px; --r5: 
 body[data-stijl="compact"] .merk { font-size: var(--tekst-14); }
 body[data-stijl="compact"] .zijbalk { flex-basis: 190px; }
 body[data-stijl="compact"] .projectkop h1 { font-size: var(--tekst-16); }
+body[data-stijl="compact"] .titelpen { padding: 0; }
 body[data-stijl="compact"] .tl[data-weergave="kwartalen"] { --kolom-min: 40px; }
 body[data-stijl="compact"] .tl-hoek, body[data-stijl="compact"] .tl-naam { padding: 2px var(--r2); }
 body[data-stijl="compact"] .tl-hoek { font-size: var(--tekst-11); }
@@ -308,7 +314,7 @@ body[data-stijl="compact"] .lijst thead th { font-size: var(--tekst-11); }
 body[data-stijl="compact"] .lijst .tl-laat { display: inline; }
 /* de stijl Presentatie: groot en rustig, om te laten zien. Wat wijzigt staat er niet, en de taken reageren niet op de muis. */
 body[data-stijl="presentatie"] { --r4: 20px; --r5: 32px; --naam-breedte: 340px; --kolom-min: 36px; --rij-hoogte: 72px; --balk-hoogte: 32px; font-size: var(--tekst-16); }
-body[data-stijl="presentatie"] .zijbalk, body[data-stijl="presentatie"] .filter, body[data-stijl="presentatie"] .knoppaar, body[data-stijl="presentatie"] #knop-volgorde, body[data-stijl="presentatie"] #knop-taak-nieuw, body[data-stijl="presentatie"] #knop-weggooien, body[data-stijl="presentatie"] #knop-opslaan, body[data-stijl="presentatie"] .tl-schuif, body[data-stijl="presentatie"] .tl-fasepen { display: none; }
+body[data-stijl="presentatie"] .zijbalk, body[data-stijl="presentatie"] .titelpen, body[data-stijl="presentatie"] .filter, body[data-stijl="presentatie"] .knoppaar, body[data-stijl="presentatie"] #knop-volgorde, body[data-stijl="presentatie"] #knop-taak-nieuw, body[data-stijl="presentatie"] #knop-weggooien, body[data-stijl="presentatie"] #knop-opslaan, body[data-stijl="presentatie"] .tl-schuif, body[data-stijl="presentatie"] .tl-fasepen { display: none; }
 body[data-stijl="presentatie"] .tl-balk, body[data-stijl="presentatie"] .tl-ruit, body[data-stijl="presentatie"] .tl-taak { pointer-events: none; }
 body[data-stijl="presentatie"] .tl[data-weergave="kwartalen"] { --kolom-min: 72px; }
 body[data-stijl="presentatie"] .tl-taak, body[data-stijl="presentatie"] .tl-fasenaam, body[data-stijl="presentatie"] .tl-jaar { font-size: var(--tekst-18); }
@@ -390,7 +396,7 @@ body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst 
 @page { size: landscape; }
 @media print {
   :root { color-scheme: light; }
-  .balk, .zijbalk, .projectacties, .filter, .tl-leeg .knop, .tl-fasepen, .tl-schuif, dialog { display: none !important; }
+  .balk, .zijbalk, .projectacties, .titelpen, .filter, .tl-leeg .knop, .tl-fasepen, .tl-schuif, dialog { display: none !important; }
   body { background: none; }
   main { padding: 0; }
   .kaart { box-shadow: none; }
@@ -454,7 +460,10 @@ body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst 
     <section id="project" hidden>
       <div class="projectkop">
         <div class="projectkop-tekst">
-          <h1 id="project-titel"></h1>
+          <div class="titelrij">
+            <h1 id="project-titel"></h1>
+            <button type="button" class="titelpen" id="knop-project" data-act="project-beheer" title="Project hernoemen, kopiëren of verwijderen" aria-label="Project hernoemen, kopiëren of verwijderen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+          </div>
           <p class="zacht" id="project-info"></p>
         </div>
         <div class="projectacties">
@@ -573,6 +582,24 @@ body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst 
   </form>
 </dialog>
 
+<dialog id="beheervenster" aria-labelledby="beheervenster-titel">
+  <form class="venster" data-indien="project-hernoem" novalidate>
+    <h2 id="beheervenster-titel">Project</h2>
+    <div class="veld">
+      <label for="beheer-naam">Naam van het project</label>
+      <input id="beheer-naam" type="text" maxlength="120" autocomplete="off">
+    </div>
+    <p class="zacht" id="beheer-uitleg"></p>
+    <p id="beheer-fout" class="formfout" role="alert"></p>
+    <div class="venster-knoppen">
+      <button type="button" class="knop gevaar links" id="knop-project-verwijder" data-act="project-verwijder">Verwijderen</button>
+      <button type="button" class="knop" id="knop-project-kopie" data-act="project-kopie">Kopie maken</button>
+      <button type="button" class="knop" data-act="venster-sluit">Annuleren</button>
+      <button type="submit" class="knop primair">Bewaren</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="fasevenster" aria-labelledby="fasevenster-titel">
   <form class="venster" data-indien="fase-bewaar" novalidate>
     <h2 id="fasevenster-titel">Fase hernoemen</h2>
@@ -610,6 +637,9 @@ body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst 
       <li>Links staan je projecten. Elk project is één <code>.md</code>-bestand in de map; klik op een project om de tijdlijn te zien.</li>
       <li>Met Nieuw project maak je een project aan. De pagina zet het bestand meteen in je map; zonder map staat het pas in een bestand als je het downloadt.</li>
       <li>Een stip achter de naam betekent dat het project wijzigingen heeft die nog niet zijn opgeslagen.</li>
+      <li>Met het potlood naast de naam van het project open je het venster Project. Daar geef je het project een andere naam: typ de naam en klik op Bewaren. De naam van het bestand blijft zoals hij is, en de nieuwe naam staat pas in het bestand als je opslaat.</li>
+      <li>Kopie maken zet er een tweede project naast met dezelfde taken, zoals je ze nu ziet, onder de naam van het project met (kopie) erachter. In een map staat de kopie meteen in een eigen bestand.</li>
+      <li>Verwijderen haalt het project uit de lijst. De pagina vraagt het eerst. Het bestand gooit ze niet weg: het blijft in je map staan met <code>.verwijderd</code> achter de naam. Haal dat stuk in je verkenner weer van de naam af en kies de map opnieuw, dan is het project terug. Wijzigingen die je nog niet had opgeslagen, gaan bij het verwijderen wel verloren.</li>
       <li>Met Andere map kiezen open je een andere map; zonder map heet dat Andere bestanden kiezen.</li>
     </ul>
 
@@ -729,6 +759,7 @@ body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst 
       <li>In plaats van Opslaan staat er Downloaden: je krijgt het project als bestand in je downloads. Zet dat bestand daarna zelf op de plaats van het oude; de pagina kan dat niet voor je doen. Downloaden kan zo vaak als je wilt.</li>
       <li>Er is geen reservekopie. Sluit je de pagina voordat je hebt gedownload, dan is je werk weg; de pagina waarschuwt daarvoor waar de browser dat toelaat.</li>
       <li>De pagina merkt het niet als het bestand intussen ergens anders is gewijzigd.</li>
+      <li>Verwijderen haalt een project alleen uit de pagina; het bestand op je apparaat verandert niet. Een kopie staat pas in een bestand als je haar downloadt.</li>
     </ul>
 
     <h3>De bestanden</h3>
@@ -773,6 +804,7 @@ body[data-stijl="presentatie"] .lijst th, body[data-stijl="presentatie"] .lijst 
 <dialog id="releasenotes" class="breed" aria-labelledby="releasenotes-titel">
   <div class="venster tekstblok">
     <h2 id="releasenotes-titel">Versies</h2>
+    <div class="release"><h2><span class="versie">v15</span> Project hernoemen, kopiëren en verwijderen <span class="datum">12 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Naast de naam van het project staat een potlood. Daarmee open je het venster Project: je geeft het project een andere naam (de naam van het bestand blijft), maakt een kopie in een eigen bestand, of verwijdert het project.</li><li><span class="soort nieuw">nieuw</span>Verwijderen gooit niets weg: het bestand blijft in je map staan met .verwijderd achter de naam, en de pagina vraagt het eerst. Zonder map gaat het project alleen uit de pagina.</li><li>Tests: de volledige suite; nieuw zijn tests voor het hernoemen van een bestand in de gegevenslaag (als één geheel, met terugzetten), voor de nieuwe functies in de kern en browsertests met en zonder map. De gouden uitkomsten zijn aangevuld (alleen nieuwe uitkomsten).</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v14</span> Presentatiestand <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Bij Stijl kies je nu ook Presentatie: grote letters en hoge rijen, om een tijdlijn of lijst op een groot scherm te laten zien. De lijst met projecten, het zoekveld en de knoppen om te wijzigen en op te slaan staan er dan niet, en een klik op een taak of een balk doet niets. Je filter, de sortering en de gekozen jaren blijven staan.</li><li>Tests: de volledige suite; nieuw zijn browsertests voor Presentatie (gemeten tegen Standaard, licht en donker, de lijst, papier, telefoonbreedte), en de structuurtest kent de derde stijl. De gouden uitkomst van de keuzelijst met stijlen is opnieuw vastgelegd: er staat een derde stijl in (1 uitkomst veranderd, 1 nieuw).</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v13</span> Lijstweergave <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Met Tijdlijn en Lijst, boven de taken, kies je hoe je het project ziet. De lijst is een tabel met per taak de naam, het begin, het einde, de status, de eigenaar, de voorganger en de toelichting, met de fasen als tussenkoppen.</li><li><span class="soort nieuw">nieuw</span>In de lijst klik je op de naam van een taak om haar te wijzigen; zoeken, filteren en sorteren werken er net zo, en afdrukken drukt de lijst af. Slepen en de pijlen voor de volgorde horen bij de tijdlijn.</li><li>Tests: de volledige suite; nieuw zijn tests voor de lijst in de kern (ook met 10.000 taken) en in de browser (licht, donker, Compact, papier, telefoonbreedte). De gouden uitkomsten zijn uitgebreid met de lijst; bij de bestaande uitkomsten zijn alleen het begin en het einde per taak bijgekomen.</li><li>Handmatige actie: geen.</li></ul></div>
     <div class="release"><h2><span class="versie">v12</span> De jaren van de tijdlijn kiezen <span class="datum">11 dec 2026</span></h2><ul><li><span class="soort nieuw">nieuw</span>Bij Jaren, rechts boven de tijdlijn, kies je het eerste en het laatste jaar dat je ziet: korter om een deel van dichtbij te bekijken, ruimer om een taak naar een ander jaar te slepen. Automatisch toont weer de jaren van al je taken.</li><li><span class="soort nieuw">nieuw</span>Een balk die voor een deel buiten de gekozen jaren valt, is aan die kant afgesneden met een stippelrand; van een taak die er helemaal buiten valt zie je alleen de periode. Onder de naam van het project lees je hoeveel taken buiten de gekozen jaren vallen. De keuze geldt per project, tot je de pagina sluit; het bestand verandert er niet door.</li><li>Tests: de volledige suite; nieuw zijn tests voor de jaren in de kern en in de browser (kiezen, afgeknipte balken, slepen naar een later jaar, papier, telefoonbreedte). De gouden uitkomsten zijn uitgebreid met gekozen jaren; bij de bestaande uitkomsten zijn alleen de nieuwe gegevens over de jaren bijgekomen.</li><li>Handmatige actie: geen.</li></ul></div>
@@ -810,12 +842,14 @@ window.TIMELINE = { hulp: {}, kern: {} };
 <script data-deel="gegevens-kern">
 'use strict';
 // De gegevenslaag: de enige plek die bestanden leest, schrijft en verwijdert. DOM-vrij.
-// TIMELINE.gegevens.open(map, { alleenLezen }) geeft { alleenLezen, lijst, lees, schrijf, verwijder }.
+// TIMELINE.gegevens.open(map, { alleenLezen }) geeft { alleenLezen, lijst, lees, schrijf, verwijder, hernoem }.
 // Elke uitkomst is een object met 'uitkomst':
 //   lezen:      'gelezen' { tekst, lm } | 'bestaat-niet' | 'leesfout' { reden: 'onleesbaar' | 'geen-utf8', fout }
 //   schrijven:  'geschreven' { tekst, lm } | 'ongewijzigd' | 'conflict' { tekst } | 'geweigerd' { reden } |
 //               'schrijffout' { fout, hersteld } | 'leesfout'
 //   verwijderen: 'verwijderd' | 'ongewijzigd' | 'conflict' | 'geweigerd' | 'schrijffout' | 'leesfout'
+//   hernoemen:  'hernoemd' | 'conflict' { tekst } | 'geweigerd' { reden: 'alleen-lezen' | 'bestaat-al' | 'zelfde-naam' } |
+//               'schrijffout' { fout, hersteld } | 'leesfout'
 (function () {
   function niets() { }
   function foutNaam(e) { return e && e.name ? String(e.name) : 'Error'; }
@@ -866,11 +900,14 @@ window.TIMELINE = { hulp: {}, kern: {} };
       catch (e) { try { await schrijver.abort(); } catch (e2) { /* al afgebroken */ } throw e; }
     }
 
+    // de enige plek die een bestand uit de map haalt
+    async function haalWeg(naam) { await map.removeEntry(naam); }
+
     // na een mislukte schrijfactie: de oude inhoud terug (of het bestand weg, als het er niet was)
     async function herstel(naam, oud) {
       try {
         const nu = await leesNu(naam);
-        if (oud === null) { if (nu.uitkomst !== 'bestaat-niet') await map.removeEntry(naam); return true; }
+        if (oud === null) { if (nu.uitkomst !== 'bestaat-niet') await haalWeg(naam); return true; }
         if (nu.uitkomst === 'gelezen' && nu.tekst === oud) return true;
         await zetInhoud(naam, oud);
         const na = await leesNu(naam);
@@ -920,14 +957,45 @@ window.TIMELINE = { hulp: {}, kern: {} };
         if (nu.uitkomst === 'bestaat-niet') return { uitkomst: 'ongewijzigd' };
         if (nu.uitkomst === 'leesfout') return nu;
         if (!opties.eigen && nu.tekst !== opties.basis) return { uitkomst: 'conflict', tekst: nu.tekst };
-        try { await map.removeEntry(naam); }
+        try { await haalWeg(naam); }
         catch (e) { return { uitkomst: 'schrijffout', fout: foutNaam(e), hersteld: true }; }
         const na = await leesNu(naam);
         return na.uitkomst === 'bestaat-niet' ? { uitkomst: 'verwijderd' } : { uitkomst: 'schrijffout', fout: 'teruglezen', hersteld: false };
       });
     }
 
-    return { alleenLezen: alleenLezen, lijst: lijst, lees: lees, schrijf: schrijf, verwijder: verwijder };
+    // Een bestand een andere naam geven, als één geheel: eerst de kopie onder de nieuwe naam (teruggelezen en vergeleken),
+    // dan het oude bestand weg. Staat het oude er daarna nog, dan gaat de kopie weer weg, zodat er niet twee zijn.
+    // opties.basis: zoals bij schrijf; is het bestand buiten de pagina gewijzigd of verdwenen, dan 'conflict'. Een bestand
+    // dat al zo heet als de nieuwe naam, wordt nooit overschreven. Beide namen zijn bezet tot het klaar is; ze worden in
+    // een vaste volgorde vastgehouden, zodat twee acties niet op elkaar wachten.
+    function hernoem(van, naar, opties) {
+      opties = opties || {};
+      const a = String(van).toLowerCase(), b = String(naar).toLowerCase();
+      if (a === b) return Promise.resolve({ uitkomst: 'geweigerd', reden: 'zelfde-naam' });
+      async function werk() {
+        if (alleenLezen) return { uitkomst: 'geweigerd', reden: 'alleen-lezen' };
+        const nu = await leesNu(van);
+        if (nu.uitkomst === 'leesfout') return nu;
+        if (nu.uitkomst === 'bestaat-niet') return { uitkomst: 'conflict', tekst: null };
+        if (nu.tekst !== opties.basis) return { uitkomst: 'conflict', tekst: nu.tekst };
+        const doel = await leesNu(naar);
+        if (doel.uitkomst === 'leesfout') return doel;
+        if (doel.uitkomst !== 'bestaat-niet') return { uitkomst: 'geweigerd', reden: 'bestaat-al' };
+        let fout = '';
+        try { await zetInhoud(naar, nu.tekst); } catch (e) { fout = foutNaam(e); }
+        const kopie = fout ? null : await leesNu(naar);
+        if (fout || kopie.uitkomst !== 'gelezen' || kopie.tekst !== nu.tekst) return { uitkomst: 'schrijffout', fout: fout || 'teruglezen', hersteld: await herstel(naar, null) };
+        try { await haalWeg(van); } catch (e) { fout = foutNaam(e); }
+        const na = await leesNu(van);
+        if (na.uitkomst === 'bestaat-niet') return { uitkomst: 'hernoemd' };
+        // het oude bestand staat er nog. Is het niet te lezen, dan blijft de kopie staan: liever twee dan geen.
+        return { uitkomst: 'schrijffout', fout: fout || 'teruglezen', hersteld: na.uitkomst === 'gelezen' && await herstel(naar, null) };
+      }
+      return omDeBeurt(a < b ? van : naar, function () { return omDeBeurt(a < b ? naar : van, werk); });
+    }
+
+    return { alleenLezen: alleenLezen, lijst: lijst, lees: lees, schrijf: schrijf, verwijder: verwijder, hernoem: hernoem };
   }
 
   // Een map om alleen te lezen, gemaakt van losse bestanden die de gebruiker heeft gekozen (voor browsers die geen map
@@ -979,6 +1047,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
   const LIJN_MAX = 5000;
   const JAAR_MIN = 1900, JAAR_MAX = 2200;
   const CONCEPT = '.concept';   // de reservekopie van niet-opgeslagen werk staat naast het bestand: <naam>.md.concept
+  const VERWIJDERD = '.verwijderd';   // een verwijderd project blijft in de map staan, als <naam>.md.verwijderd
 
   function twee(n) { return (n < 10 ? '0' : '') + n; }
   function schoon(x) { return String(x === null || x === undefined ? '' : x).replace(/\s+/g, ' ').trim(); }
@@ -1240,6 +1309,63 @@ window.TIMELINE = { hulp: {}, kern: {} };
     let naam = basis;
     for (let i = 2; bezet[naam + '.md'] || bezet[naam + '.md' + CONCEPT]; i++) naam = basis + '-' + i;
     return naam + '.md';
+  }
+
+  // Het project een andere naam geven: de eerste regel met '# ' krijgt de nieuwe titel; is er geen, dan komt ze bovenaan.
+  // Een BOM en de regeleinden blijven zoals ze zijn; de naam van het bestand verandert niet.
+  function hernoemProject(tekst, titel) {
+    const nieuw = schoon(titel);
+    tekst = String(tekst);
+    if (!nieuw) return tekst;
+    const regels = tekst.split('\n');
+    for (let i = 0; i < regels.length; i++) {
+      const bom = i === 0 && regels[i].charCodeAt(0) === 0xFEFF ? '\uFEFF' : '', r = zonderCr(regels[i]).slice(bom.length);
+      if (r.charAt(0) !== '#' || r.charAt(1) !== ' ' || r.slice(2).trim() === '') continue;
+      regels[i] = bom + '# ' + nieuw + (r.length + bom.length < regels[i].length ? '\r' : '');
+      return regels.join('\n');
+    }
+    const bom = tekst.charCodeAt(0) === 0xFEFF ? '\uFEFF' : '', nl = tekst.indexOf('\r\n') >= 0 ? '\r\n' : '\n', rest = tekst.slice(bom.length);
+    return bom + '# ' + nieuw + nl + (rest === '' ? '' : nl + rest);
+  }
+  // de titel van een kopie: 'Naam (kopie)', en als die er al is 'Naam (kopie 2)', enzovoort
+  function kopieTitel(titel, bestaande) {
+    const bezet = Object.create(null), basis = schoon(titel).slice(0, 100);
+    (bestaande || []).forEach(function (t) { bezet[String(t).toLowerCase()] = true; });
+    let naam = basis + ' (kopie)';
+    for (let i = 2; bezet[naam.toLowerCase()]; i++) naam = basis + ' (kopie ' + i + ')';
+    return naam;
+  }
+  // de naam waaronder een verwijderd project in de map blijft staan; bestaat die al, dan met een volgnummer
+  function verwijderdNaam(naam, bestaande) {
+    const bezet = Object.create(null);
+    (bestaande || []).forEach(function (n) { bezet[String(n).toLowerCase()] = true; });
+    let doel = naam + VERWIJDERD;
+    for (let i = 2; bezet[doel.toLowerCase()]; i++) doel = naam + VERWIJDERD + '-' + i;
+    return doel;
+  }
+  // De vraag vóór het verwijderen van een project, en de melding erna. In een map krijgt het bestand een andere naam (doel)
+  // en is het terug te halen; zonder map gaat het project alleen uit de pagina.
+  function verwijderVraag(x) {
+    const wie = '‘' + x.titel + '’';
+    if (x.nieuw) return { kop: 'Project verwijderen?', uitleg: wie + ' staat nog niet in een bestand. Na het verwijderen is het weg.', klaar: wie + ' is verwijderd.' };
+    if (x.zonderMap) return { kop: 'Project uit de pagina halen?', uitleg: wie + ' gaat uit de pagina. Het bestand op je apparaat verandert niet.' + (x.gewijzigd ? ' De wijzigingen die je nog niet hebt gedownload, gaan verloren.' : ''), klaar: wie + ' is uit de pagina gehaald. Je bestand is niet veranderd.' };
+    return {
+      kop: 'Project verwijderen?',
+      uitleg: wie + ' gaat uit de lijst. Het bestand blijft in je map staan als ' + x.doel + '; haal ' + VERWIJDERD + ' van de naam af om het project terug te halen.' + (x.gewijzigd ? ' De wijzigingen die je nog niet hebt opgeslagen, gaan verloren.' : ''),
+      klaar: wie + ' is verwijderd. Het bestand heet nu ' + x.doel + '.'
+    };
+  }
+  // wat de pagina meldt als het verwijderen niet is gelukt (r: de uitkomst van hernoem in de gegevenslaag)
+  function verwijderFout(r, naam, doel) {
+    if (r.uitkomst === 'conflict') return naam + ' is buiten de pagina gewijzigd en is daarom niet verwijderd.';
+    if (r.uitkomst === 'leesfout') return 'Niet verwijderd: ' + naam + ' is niet te lezen.';
+    if (r.uitkomst === 'geweigerd' && r.reden === 'bestaat-al') return 'Niet verwijderd: er staat al een bestand ' + doel + ' in de map. Probeer het opnieuw.';
+    if (r.uitkomst === 'schrijffout' && !r.hersteld) return 'Verwijderen is niet gelukt. Kijk in de map: het project kan er twee keer staan, als ' + naam + ' en als ' + doel + '.';
+    return 'Verwijderen is niet gelukt. Het project staat er nog. Controleer of je in deze map mag schrijven.';
+  }
+  // de regel onder het naamveld in het venster van het project
+  function beheerUitleg(naam, zonderMap, nieuw) {
+    return nieuw ? 'Het project staat nog niet in een bestand.' : 'De naam van het bestand blijft ' + naam + '.' + (zonderMap ? '' : ' De nieuwe naam staat pas in het bestand als je opslaat.');
   }
 
   // de invoer van het taakvenster controleren; geeft { ok, fouten: { naam, begin, einde }, taak }. Een mijlpaal
@@ -1745,7 +1871,8 @@ window.TIMELINE = { hulp: {}, kern: {} };
   }
 
   TIMELINE.kern.tijdlijn = {
-    CONCEPT: CONCEPT, STATUSSEN: STATUSSEN,
+    CONCEPT: CONCEPT, VERWIJDERD: VERWIJDERD, STATUSSEN: STATUSSEN,
+    hernoemProject: hernoemProject, kopieTitel: kopieTitel, verwijderdNaam: verwijderdNaam, verwijderVraag: verwijderVraag, verwijderFout: verwijderFout, beheerUitleg: beheerUitleg,
     leesPeriode: leesPeriode, periodeTekst: periodeTekst, periodeLabel: periodeLabel, periodeBereik: periodeBereik, periodeDelen: periodeDelen,
     ontleed: ontleed, zetTaak: zetTaak, bewaarTaak: bewaarTaak, verwijderTaak: verwijderTaak, faseNaam: faseNaam, faseNamen: faseNamen, hernoemFase: hernoemFase, verplaatsTaak: verplaatsTaak, verplaatsFase: verplaatsFase, projectTitel: projectTitel, nieuwProject: nieuwProject, bestandsnaam: bestandsnaam,
     controleerTaak: controleerTaak, standaardWeergave: standaardWeergave, maakModel: maakModel, opslagStand: opslagStand, kiesStijl: kiesStijl,
@@ -1761,7 +1888,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
 'use strict';
 // Het schermdeel: tekent wat de kern opbouwt, en handelt klikken en vensters af. Bestanden gaan altijd via TIMELINE.gegevens.
 (function () {
-  const { CONCEPT, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, kiesBeeld, tekenBeeld, tekenJaarKeuze, tekenFilterStatus, tekenSorteerKeuze, tekenEigenaarKeuze, versleep, zetPeriode, sleepSoort, sleepTekst, SLEEP_WAT, nieuweGeschiedenis, onthoud, stap, stapStand, stapToets, kiesStijl, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
+  const { CONCEPT, hernoemProject, kopieTitel, verwijderdNaam, verwijderVraag, verwijderFout, beheerUitleg, ontleed, bewaarTaak, verwijderTaak, faseNaam, faseNamen, hernoemFase, verplaatsTaak, verplaatsFase, projectTitel, nieuwProject, bestandsnaam, controleerTaak, periodeDelen, maakModel, opslagStand, kiesBeeld, tekenBeeld, tekenJaarKeuze, tekenFilterStatus, tekenSorteerKeuze, tekenEigenaarKeuze, versleep, zetPeriode, sleepSoort, sleepTekst, SLEEP_WAT, nieuweGeschiedenis, onthoud, stap, stapStand, stapToets, kiesStijl, tekenProjecten, tekenPeriodeKeuze, tekenStatusKeuze, tekenFaseKeuze, tekenNaKeuze, tekenStijlKeuze, tekenVraagKnoppen } = TIMELINE.kern.tijdlijn;
   const gegevens = TIMELINE.gegevens;
   const el = function (id) { return document.getElementById(id); };
   const ANNULEER = { sleutel: 'annuleer', tekst: 'Annuleren', soort: '' };
@@ -1980,6 +2107,86 @@ window.TIMELINE = { hulp: {}, kern: {} };
     meld('Project aangemaakt in ' + naam + '.');
   }
 
+  /* ---- het project zelf: hernoemen, kopiëren en verwijderen ---- */
+  function projectBeheer() {
+    const p = huidig();
+    if (!p || p.leesfout) return;
+    el('beheer-naam').value = ontleed(p.tekst, p.naam).titel;
+    el('beheer-uitleg').textContent = beheerUitleg(p.naam, zonderMap(), p.basis === null);
+    el('beheer-fout').textContent = '';
+    el('beheervenster').showModal();
+    el('beheer-naam').select();
+  }
+  // hernoemen is een gewone wijziging van het project: ze is ongedaan te maken en staat pas in het bestand na Opslaan
+  async function projectHernoem() {
+    const p = huidig(), titel = projectTitel(el('beheer-naam').value);
+    if (!p) return;
+    if (!titel) { el('beheer-fout').textContent = 'Geef het project een naam.'; return; }
+    el('beheervenster').close();
+    await wijzig(p, hernoemProject(p.tekst, titel), 'Project hernoemd');
+  }
+  // een kopie van het project zoals het nu in de pagina staat, onder een eigen naam en in een eigen bestand
+  async function projectKopie() {
+    const p = huidig(), laag = staat.laag;
+    if (!p || staat.bezig) return;
+    const titel = kopieTitel(ontleed(p.tekst, p.naam).titel, staat.projecten.filter(function (x) { return !x.leesfout; }).map(function (x) { return ontleed(x.tekst, x.naam).titel; }));
+    const tekst = hernoemProject(p.tekst, titel);
+    if (zonderMap()) {
+      const los = bestandsnaam(titel, staat.projecten.map(function (x) { return x.naam; }));
+      el('beheervenster').close();
+      voegProjectToe(los, null, tekst);
+      await toonProject(los);
+      meld('Kopie gemaakt: ‘' + titel + '’. Ze staat nog niet in een bestand: klik op Downloaden.');
+      return;
+    }
+    const l = await laag.lijst();
+    if (l.uitkomst !== 'gelezen') { el('beheer-fout').textContent = 'De map is niet te lezen. Kies de map opnieuw.'; return; }
+    const naam = bestandsnaam(titel, l.namen), r = await laag.schrijf(naam, tekst, { basis: null });
+    if (r.uitkomst !== 'geschreven') { el('beheer-fout').textContent = 'De kopie kon niet worden gemaakt. Controleer of je in deze map mag schrijven.'; return; }
+    el('beheervenster').close();
+    voegProjectToe(naam, tekst, tekst);
+    await toonProject(naam);
+    meld('Kopie gemaakt: ‘' + titel + '’, in ' + naam + '.');
+  }
+  // een project uit de pagina halen, met wat de pagina erover onthield; daarna staat het eerste leesbare project in beeld
+  async function projectWeg(p) {
+    staat.projecten = staat.projecten.filter(function (x) { return x !== p; });
+    delete staat.dicht[p.naam];
+    delete staat.periode[p.naam];
+    const eerste = staat.projecten.find(function (x) { return !x.leesfout; });
+    await toonProject(eerste ? eerste.naam : null);
+  }
+  // Verwijderen: in een map krijgt het bestand .verwijderd achter de naam (terug te halen); zonder map, of als het project
+  // nog in geen bestand staat, gaat het alleen uit de pagina. Altijd eerst vragen, met Annuleren voorop.
+  async function projectVerwijder() {
+    const p = huidig(), laag = staat.laag;
+    if (!p || staat.bezig) return;
+    const los = zonderMap() || p.basis === null;
+    let doel = '';
+    if (!los) {
+      const l = await laag.lijst();
+      if (l.uitkomst !== 'gelezen') { el('beheer-fout').textContent = 'De map is niet te lezen. Kies de map opnieuw.'; return; }
+      doel = verwijderdNaam(p.naam, l.namen);
+    }
+    el('beheervenster').close();
+    const v = verwijderVraag({ titel: ontleed(p.tekst, p.naam).titel, doel: doel, zonderMap: zonderMap(), nieuw: p.basis === null, gewijzigd: gewijzigd(p) });
+    const a = await vraag(v.kop, v.uitleg, [ANNULEER, { sleutel: 'weg', tekst: 'Verwijderen', soort: 'gevaar' }], 'annuleer');
+    if (a !== 'weg') return;
+    let klaar = v.klaar;
+    if (!los) {
+      staat.bezig = true;
+      try {
+        const r = await laag.hernoem(p.naam, doel, { basis: p.basis });
+        // bestaat het bestand al niet meer (buiten de pagina verwijderd), dan hoeft er niets te gebeuren in de map
+        if (r.uitkomst === 'conflict' && r.tekst === null) klaar = '‘' + ontleed(p.tekst, p.naam).titel + '’ is uit de lijst gehaald; het bestand ' + p.naam + ' bestond al niet meer.';
+        else if (r.uitkomst !== 'hernoemd') { meld(verwijderFout(r, p.naam, doel), 'fout'); return; }
+        await laag.verwijder(p.naam + CONCEPT, { eigen: true });
+      } finally { staat.bezig = false; }
+    }
+    await projectWeg(p);
+    meld(klaar);
+  }
+
   /* ---- wijzigen en opslaan ---- */
   // de reservekopie van niet-opgeslagen werk bijwerken: er is er een zolang de werkversie afwijkt van het bestand.
   // Zonder map kan de pagina nergens een reservekopie neerzetten.
@@ -2067,9 +2274,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
       const nieuw = await vraag('Nieuw project weggooien?', '‘' + ontleed(p.tekst, p.naam).titel + '’ staat nog niet in een bestand. Na het weggooien is het weg.',
         [ANNULEER, { sleutel: 'weg', tekst: 'Weggooien', soort: 'gevaar' }], 'annuleer');
       if (nieuw !== 'weg') return;
-      staat.projecten = staat.projecten.filter(function (x) { return x !== p; });
-      const eerste = staat.projecten.find(function (x) { return !x.leesfout; });
-      await toonProject(eerste ? eerste.naam : null);
+      await projectWeg(p);
       meld('Het nieuwe project is weggegooid.');
       return;
     }
@@ -2296,6 +2501,9 @@ window.TIMELINE = { hulp: {}, kern: {} };
     'bestanden-kies': kiesBestanden,
     'project-open': function (knop) { return toonProject(knop.dataset.naam); },
     'project-nieuw': projectNieuw,
+    'project-beheer': projectBeheer,
+    'project-kopie': projectKopie,
+    'project-verwijder': projectVerwijder,
     'taak-nieuw': function () { taakOpen(null); },
     'taak-bewerk': function (knop) { taakOpen(+knop.dataset.nr); },
     'taak-verwijder': taakVerwijder,
@@ -2319,7 +2527,7 @@ window.TIMELINE = { hulp: {}, kern: {} };
     'versies-open': function () { el('releasenotes').showModal(); },
     'venster-sluit': function (knop) { knop.closest('dialog').close(); }
   };
-  const INDIENEN = { 'taak-bewaar': taakBewaar, 'fase-bewaar': faseBewaar, 'project-bewaar': projectBewaar };
+  const INDIENEN = { 'taak-bewaar': taakBewaar, 'fase-bewaar': faseBewaar, 'project-bewaar': projectBewaar, 'project-hernoem': projectHernoem };
   // de functie loopt meteen (een map of bestanden kiezen mag alleen direct na een klik); een fout komt in beeld en in de console
   function voerUit(f, knop) {
     new Promise(function (klaar) { klaar(f(knop)); }).catch(function (fout) {
